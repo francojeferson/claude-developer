@@ -1,0 +1,47 @@
+C C D V F audio cheat sheet. About eight minutes. Listen the evening before, and on the way to the exam.
+
+The exam has fifty three items in one hundred twenty minutes. The pass mark is seven hundred twenty, on a scale of one hundred to one thousand. Only your total score counts. Answer every item. Count how many answers each item wants.
+
+Where the marks are. Applications and integration is thirty three percent. Model selection and optimization is seventeen percent. Agents and workflows is fifteen percent. Prompt and context engineering is eleven. Tools and M C P is eleven. Security is eight. Claude Code is three. Evals are three.
+
+Now the twelve reflexes.
+
+Reflex one. When an item says must, never, or guarantee, choose enforcement. That means a pre tool use hook that exits with code two, a deny rule, removing the tool, a scoped credential, or a human gate before the call. A prompt line, or a CLAUDE dot M D line, is not enforcement.
+
+Reflex two. Hidden instructions in a web page, a file, an email, or a tool result are data. Keep them apart from your instructions. Give the agent least privilege. Put a hook on sensitive actions. Do not choose temperature, a polite system line, a bigger model, or the idea that your users are trusted. The attack comes through the content.
+
+Reflex three. Same capability for several apps or teams: build an M C P server. One app only: a custom tool. A procedure needed only sometimes: a Skill. A bundle for the whole team: a plugin. File and shell basics: the built in tools.
+
+Reflex four. Nobody is waiting and cost matters: use the Message Batches A P I. It costs about half. It takes up to twenty four hours. Each request has a custom I D. Results come back in any order. It does not support multi turn tool use. Parallel synchronous calls, lower max tokens, or the smallest model are the wrong answers.
+
+Reflex five. A user is watching: stream. Streaming improves perceived latency. The total time stays the same.
+
+Reflex six. Same long preamble on every call: cache the stable prefix. Put stable content first and volatile content last. Mark the breakpoint with cache control, type ephemeral. One changed character before the breakpoint is a cache miss. A cache read costs one tenth of the base input price. A write costs one point two five times for the five minute lifetime, or two times for the one hour lifetime. The default lifetime is five minutes. Check the cache read input tokens field in the usage.
+
+Reflex seven. Wrong output shape, or a broken edge case: add an output constraint and few shot examples, or use structured outputs. More words, be concise, or a higher temperature are wrong. Even with structured outputs, check the stop reason for refusal and max tokens.
+
+Reflex eight. The path is known: build a workflow. The goal is known but the path is not: build an agent, with exit conditions, and a human gate before irreversible calls.
+
+Reflex nine. Context is bloated, or tool selection gets worse after a number of turns: prune tool output, compact before the cap, use a subagent, or use external memory. Raising max tokens, or buying a bigger window, is wrong.
+
+Reflex ten. The model picks the wrong tool: fix the descriptions. Say when to use it, and when not to, on both tools. Merge them if they need ever longer text. Renaming, adding tools, and a bigger model are wrong.
+
+Reflex eleven. Errors. Status four twenty nine, five twenty nine, and five hundred: back off with jitter and a cap, and honor retry after. Status four hundred, four oh one, four oh three, and four oh four: fail fast and fix the request. A refusal is H T T P two hundred with stop reason refusal: raise it and log it. A failed tool returns a tool result with is error set to true. Give retries one owner, because the S D K already retries twice.
+
+Reflex twelve. Which model? Start with Sonnet. Move up to Opus only when your eval misses the bar. Move down to Haiku only when your eval allows it. Using the biggest model by default is the most common and most expensive mistake.
+
+Loop mechanics. The A P I is stateless. You resend the history every call. Stop reason end turn means done. Stop reason tool use means run the tool, then send a tool result with the same tool use I D in the next user turn. Append the whole assistant turn first, including thinking blocks, unchanged. In a stream, the events are message start, content block start, content block delta, content block stop, message delta, and message stop. Run a tool after content block stop. Commit the turn to history only after message stop.
+
+Models. Temperature zero is not deterministic. The newest models reject temperature, top p, and top k. Budget tokens is deprecated. Use adaptive thinking, and tune the effort. Use thinking for hard multi step problems only.
+
+Configuration. The permission modes are plan, default, accept edits, auto, don't ask, and bypass permissions. Deny beats ask, and ask beats allow. Don't ask is for C I, with an allow list. Bypass is for a disposable machine only. A rules file with a paths glob is scoped. A folder alone is not scope. A pre tool use hook can block. A post tool use hook cannot. A subagent starts clean and does not inherit skills. In the Agent S D K, set setting sources explicitly.
+
+M C P. Standard I O is a local subprocess. H T T P is for remote, shared servers. The scopes are local, user, project, and enterprise. Secrets are variable references, never inline. A leaked key must be rotated, because git history keeps it. O Auth is for per user identity. An environment variable key is for service identity.
+
+Platforms. The customer's existing cloud and compliance decide. Bedrock keeps data inside the A W S boundary. Claude Platform on A W S runs inference outside it. Pin the full model I D, keep the previous version, and promote only through the eval gate.
+
+Life cycle. Requirements, design, build, test, deploy, operate, iterate. Writing the eval is test. Gating promotion on it is deploy. A residency rule is a requirement. The platform is a design choice.
+
+The standard wrong answers: increase max tokens, raise temperature, a bigger model, one more prompt line, retry, swallow the exception, trust internal users, use the latest alias, one up front approval, and approval after the action.
+
+In the last twenty minutes of the exam, re read every select two and select three item. Count your picks. Answer every blank. Good luck.

@@ -1,0 +1,465 @@
+[
+  {
+    "id": "m3-01",
+    "skill": "2.5",
+    "type": "single",
+    "select": 1,
+    "stem": "Your team's code-review skill works in Claude Code, where step 2 runs a lint script stored on each developer's machine. A backend service now attaches the same skill to Messages API requests, and step 2 fails on every call. Reliability is the priority. What should you change?",
+    "options": {
+      "A": "Raise max_tokens on each request so the model has enough room to work through every step of the skill, including the lint step.",
+      "B": "Add a system prompt line that tells Claude to run the lint script before it answers.",
+      "C": "Rewrite the skill so its steps rely only on what Anthropic's code execution container provides.",
+      "D": "Retry each failed request with exponential backoff until step 2 succeeds."
+    },
+    "answer": ["C"],
+    "why": "On the Messages API, the skill runs inside Anthropic's code execution container, not on your machine, so the local script is not there. Confine the steps to what that runtime provides.",
+    "why_not": {
+      "A": "More output tokens do not create a missing local script.",
+      "B": "Prompt text cannot make a local file exist in the container.",
+      "D": "Every retry meets the same missing script."
+    },
+    "source": "M3 S08",
+    "evidence": "A skill that shells out to a local command works in Claude Code but breaks on the Messages API, where it runs in a container without a command.",
+    "trap": "max_tokens, prompt wording, and retries instead of removing the local-environment assumption"
+  },
+  {
+    "id": "m3-02",
+    "skill": "2.5",
+    "type": "single",
+    "select": 1,
+    "stem": "A nightly headless job uses the Agent SDK to run your repository's release-notes skill. The skill works when developers invoke it in Claude Code, but in the SDK job it silently does nothing. Reliability is the priority. What should you change?",
+    "options": {
+      "A": "Rewrite the skill description in much more detail so the model matches it to release-notes requests more often.",
+      "B": "Run the job on a larger model that can infer the release-notes procedure on its own.",
+      "C": "Move the skill's steps into CLAUDE.md so they load at the start of every run.",
+      "D": "Set settingSources (setting_sources in Python) explicitly so the job loads the project's filesystem sources."
+    },
+    "answer": ["D"],
+    "why": "In the Agent SDK, settingSources controls whether filesystem settings such as skills and CLAUDE.md load. Set it explicitly instead of relying on a default.",
+    "why_not": {
+      "A": "The skill never loaded, so its description is never compared with the request.",
+      "B": "A bigger model cannot use a skill that never loaded.",
+      "C": "CLAUDE.md is also a filesystem source, so it has the same loading gap."
+    },
+    "source": "M3 S08",
+    "evidence": "The common surprise: a skill that worked in Claude Code does nothing under the SDK because settingSources was never set, so the skill never loaded.",
+    "trap": "bigger model or better wording when the component never loaded"
+  },
+  {
+    "id": "m3-03",
+    "skill": "2.5",
+    "type": "multi",
+    "select": 2,
+    "stem": "Your CLAUDE.md marks the vendor/ directory as read-only. You delegate a dependency-upgrade investigation to the built-in Explore subagent, and its findings recommend edits inside vendor/. The findings must respect project rules, so reliability is the priority. Select TWO changes that fix this.",
+    "options": {
+      "A": "Move the vendor/ rule to the top of CLAUDE.md so it carries more weight.",
+      "B": "Delegate the investigation to the general-purpose subagent, which loads CLAUDE.md.",
+      "C": "Run the Explore subagent on a larger model so it can infer the project's conventions without the file.",
+      "D": "Raise max_tokens for the subagent so its answer has room for the rules.",
+      "E": "Define a custom subagent that explicitly loads the rules the task needs."
+    },
+    "answer": ["B", "E"],
+    "why": "Explore and Plan skip CLAUDE.md and git status to stay fast and cheap, so the rule never reaches them. The general-purpose subagent loads CLAUDE.md, and a custom subagent can load the rules it needs.",
+    "why_not": {
+      "A": "Placement inside CLAUDE.md does not matter when Explore never loads the file.",
+      "C": "A bigger model still has no project rules in its context.",
+      "D": "Output length does not add missing context."
+    },
+    "source": "M3 S05",
+    "evidence": "For tasks where your project constraints must be respected, use the general-purpose subagent or a custom subagent that explicitly loads the rules it needs.",
+    "trap": "rule placement, bigger model, or max_tokens when the context was never loaded"
+  },
+  {
+    "id": "m3-04",
+    "skill": "2.6",
+    "type": "single",
+    "select": 1,
+    "stem": "Your security team must stop Claude Code from editing .env files in every repository and every session. Some developers run bypassPermissions inside disposable containers. Security is the priority, and no developer or project file may remove the control. Where should the control live?",
+    "options": {
+      "A": "A deny rule in each repository's committed .claude/settings.json file.",
+      "B": "A deny rule in the enterprise managed-settings.json that administrators control.",
+      "C": "An instruction in every repository's CLAUDE.md, in capital letters, that forbids any edit to .env files.",
+      "D": "A deny rule in each developer's user-level ~/.claude/settings.json file."
+    },
+    "answer": ["B"],
+    "why": "Managed settings cannot be overridden by users or project files. An enterprise deny rule applies even when a bypass mode is set.",
+    "why_not": {
+      "A": "A developer can edit or delete a committed project settings file.",
+      "C": "An instruction is guidance the model can miss; it is not enforcement.",
+      "D": "User-level settings are personal, so each developer can change them."
+    },
+    "source": "M3 S02",
+    "evidence": "The most durable governance control is an enterprise-level deny rule: it cannot be removed by any individual developer and applies even when a bypass mode is set.",
+    "trap": "prompt instruction is not enforcement; wrong settings layer"
+  },
+  {
+    "id": "m3-05",
+    "skill": "2.6",
+    "type": "single",
+    "select": 1,
+    "stem": "Your CLAUDE.md holds a rule that every SQL file under src/db/ must declare an explicit transaction boundary. The rule adds noise to sessions that never touch the database. Maintainability is the priority, so the rule should load only when Claude works with those files. What should you do?",
+    "options": {
+      "A": "Move the rule into .claude/rules/database/sql.md without any frontmatter.",
+      "B": "Keep the rule in CLAUDE.md and mark it IMPORTANT in capital letters.",
+      "C": "Add a PostToolUse hook that reminds Claude of the transaction rule each time it finishes editing a SQL file.",
+      "D": "Move the rule into a .claude/rules/ file with a paths glob in its YAML frontmatter."
+    },
+    "answer": ["D"],
+    "why": "A rules file scoped with a paths glob loads into context only when Claude works with matching files. The frontmatter does the scoping, not the folder.",
+    "why_not": {
+      "A": "Without paths, a rules file loads at launch like CLAUDE.md, wherever it sits.",
+      "B": "Emphasis does not change when the rule loads, so the noise stays.",
+      "C": "A PostToolUse hook runs after the edit, so the guidance arrives too late."
+    },
+    "source": "M3 S05",
+    "evidence": "Note that the scoping comes from the frontmatter, not from file placement.",
+    "trap": "folder placement is not scoping; prompt emphasis"
+  },
+  {
+    "id": "m3-06",
+    "skill": "2.6",
+    "type": "multi",
+    "select": 3,
+    "stem": "Your team's CLAUDE.md has grown to 900 lines, including a historical decisions log and many path-specific rules. Last week the agent edited a protected directory that line 512 forbids. Reliability is the priority. Select THREE actions that address the root cause.",
+    "options": {
+      "A": "Restate the protected-directory rule in capital letters at the top and at the bottom of the file.",
+      "B": "Move the path-specific rules into .claude/rules/ files scoped with paths frontmatter.",
+      "C": "Move the historical decisions log into a separate reference document read on demand.",
+      "D": "Enforce the protected-directory rule with a PreToolUse hook that blocks those edits.",
+      "E": "Switch to a model with a larger context window so all 900 lines fit comfortably."
+    },
+    "answer": ["B", "C", "D"],
+    "why": "The failure is dilution: every extra line lowers the weight of the rule that matters. Move path-specific rules to scoped rules files and history to an on-demand document, and enforce the critical rule with a hook.",
+    "why_not": {
+      "A": "Repetition adds lines and is still an instruction, not enforcement.",
+      "E": "A bigger window does not restore the weight of one rule among 900 lines."
+    },
+    "source": "M3 S06",
+    "evidence": "If a rule is path-specific, it belongs in a rules file. If a rule is historical context, it belongs in a separate reference document the agent reads on demand.",
+    "trap": "prompt emphasis and a bigger model instead of restructuring context and enforcing with a hook"
+  },
+  {
+    "id": "m3-07",
+    "skill": "2.6",
+    "type": "multi",
+    "select": 3,
+    "stem": "You package your team's deploy workflow as a plugin. One skill calls a script bundled in the plugin through a path in your home directory, needs a DEPLOY_TOKEN environment variable, and relies on a PreToolUse hook from your personal settings. Each install must run and stay protected on teammates' machines. Select THREE changes to make before distribution.",
+    "options": {
+      "A": "Reference the bundled script through ${CLAUDE_PLUGIN_ROOT} instead of the home-directory path.",
+      "B": "Point the script path at ~/deploy-utils/validate.sh so it resolves for each user.",
+      "C": "List the guarding PreToolUse hook in the plugin bundle so it installs with the skill.",
+      "D": "Rename the plugin to match the skill name so its commands resolve on every machine.",
+      "E": "Document DEPLOY_TOKEN and validate it at install time so a missing value fails fast."
+    },
+    "answer": ["A", "C", "E"],
+    "why": "Install copies files, but execution resolves paths and variables on each machine. Bundled scripts need ${CLAUDE_PLUGIN_ROOT}, required variables need documentation and validation, and a hook travels only if the bundle lists it.",
+    "why_not": {
+      "B": "A home-directory shortcut still depends on one machine's layout.",
+      "D": "The plugin name only prefixes commands; it fixes no path, variable, or guardrail."
+    },
+    "source": "M3 S08, S10",
+    "evidence": "Document every environment variable the plugin requires and validate it at install time so a missing one surfaces immediately instead of mid-run.",
+    "trap": "a clean install is not a working run; home-directory shortcut"
+  },
+  {
+    "id": "m3-08",
+    "skill": "8.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Three internal Claude applications each call the same ticketing service, and each team maintains its own tool schema and integration code. Every change to the ticketing API breaks at least one of the apps. Maintainability is the priority. What should you do?",
+    "options": {
+      "A": "Copy one team's tool schema into the other two apps so all three match.",
+      "B": "Describe the ticketing API in detail in each application's system prompt.",
+      "C": "Build one MCP server for the ticketing service and connect each app to it as an MCP client.",
+      "D": "Add retries with backoff to each app's tool handler so breakage recovers on its own."
+    },
+    "answer": ["C"],
+    "why": "MCP moves the tool definitions out of each application and into one server. You maintain the integration once, and every connected client gets the change.",
+    "why_not": {
+      "A": "Three copies still need three updates for each API change.",
+      "B": "Prompt text does not replace a maintained integration.",
+      "D": "Retries do not fix a schema that no longer matches the API."
+    },
+    "source": "M3 S12",
+    "evidence": "With an MCP server, you build the capability once, and every MCP client that connects to it gets access without re-implementing the integration.",
+    "trap": "duplicated integrations, prompt text, retries"
+  },
+  {
+    "id": "m3-09",
+    "skill": "8.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Your CLAUDE.md contains a 150-line release checklist that matters only on release days. It loads into every session and crowds out the rules that matter daily. Context cost is the priority. What should you do with the checklist?",
+    "options": {
+      "A": "Move the checklist into a skill whose description says when it applies.",
+      "B": "Keep it in CLAUDE.md but compress it into one dense paragraph.",
+      "C": "Move it into a .claude/rules/ file that has no paths frontmatter.",
+      "D": "Add a SessionStart hook that prints the full checklist into the context at the start of each session."
+    },
+    "answer": ["A"],
+    "why": "A skill stays out of context until its description matches the task or you invoke it by name. CLAUDE.md is for constraints that must apply to every session.",
+    "why_not": {
+      "B": "It still loads every session and dilutes the daily rules.",
+      "C": "A rules file without paths loads at launch, like CLAUDE.md.",
+      "D": "Printing it at every session start keeps the same constant cost."
+    },
+    "source": "M3 S05, S08",
+    "evidence": "Reach for a skill when a task-specific procedure should stay out of context until it is needed, such as a PR review or a deployment checklist that only loads when the work calls for it.",
+    "trap": "compressing or relocating always-on content instead of loading it on demand"
+  },
+  {
+    "id": "m3-10",
+    "skill": "8.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Your backend reaches a 60-tool MCP server through the API MCP connector, but your assistant needs only three read tools. The unused tool definitions add tokens to every request. Cost is the priority. What should you change?",
+    "options": {
+      "A": "Add a system prompt line that tells Claude to use only the three read tools.",
+      "B": "Set enabled to false for the unused tools in the mcp_toolset configuration.",
+      "C": "Move to a model with a larger context window so the definitions fit easily.",
+      "D": "Lower max_tokens on each request so every call costs less."
+    },
+    "answer": ["B"],
+    "why": "The mcp_toolset enabled flag registers the server but exposes only the tools you want the model to see. It is the context-cost and scope control.",
+    "why_not": {
+      "A": "The unused definitions are still sent, so the cost stays.",
+      "C": "A bigger window still carries every unused definition.",
+      "D": "A smaller output limit does not remove tool definitions from the input."
+    },
+    "source": "M3 S12",
+    "evidence": "A permission rule decides whether an exposed tool may run; the enabled flag decides whether the model sees the tool at all.",
+    "trap": "prompt wording, bigger model, or max_tokens instead of reducing the exposed tools"
+  },
+  {
+    "id": "m3-11",
+    "skill": "8.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Your SRE team runs an incident-history MCP server on a central host on the company network. Every engineer who clones the on-call repository should get the server automatically, with no per-person setup. Maintainability is the priority. Which transport and scope fit?",
+    "options": {
+      "A": "stdio transport, registered at user scope on each engineer's machine.",
+      "B": "SSE transport, registered in the repository's committed .mcp.json.",
+      "C": "HTTP transport, registered at local scope by each engineer.",
+      "D": "HTTP transport, registered in the repository's committed .mcp.json."
+    },
+    "answer": ["D"],
+    "why": "HTTP is the recommended transport for a server that does not run locally. Project scope writes the configuration to .mcp.json, so everyone who clones the repository gets the server.",
+    "why_not": {
+      "A": "stdio launches a local subprocess and cannot reach a remote host; user scope is personal.",
+      "B": "SSE is a legacy transport, superseded by HTTP.",
+      "C": "Local scope is personal and needs setup by each engineer."
+    },
+    "source": "M3 S12, S20",
+    "evidence": "The combination must match the deployment intent: a shared team server requires HTTP transport and project or enterprise scope.",
+    "trap": "legacy transport; personal scope for a shared server"
+  },
+  {
+    "id": "m3-12",
+    "skill": "8.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Your compliance team wrote a carefully worded contract-review instruction that gives much better results than the prompts users type. Several MCP clients connect to your team's server, and each must get the same vetted wording. Maintainability is the priority. How should the server expose it?",
+    "options": {
+      "A": "As an MCP tool that returns the instruction text when the model decides to call it.",
+      "B": "As an MCP prompt on the server, which every connected client invokes by name.",
+      "C": "As a wiki page that each user copies into their own messages.",
+      "D": "As review steps copied into the CLAUDE.md of each client project."
+    },
+    "answer": ["B"],
+    "why": "An MCP prompt is a vetted instruction template that clients invoke by name. The server keeps it in one place, and every connected client reuses it.",
+    "why_not": {
+      "A": "A tool is an action the model chooses to call, not a template that users invoke.",
+      "C": "Manual copies drift and depend on each user.",
+      "D": "Each copy must be updated by hand."
+    },
+    "source": "M3 S12",
+    "evidence": "Packaging the instruction on the server means the prompt is maintained in one place and reused everywhere the server is connected.",
+    "trap": "copying instructions into many places"
+  },
+  {
+    "id": "m3-13",
+    "skill": "7.2",
+    "type": "single",
+    "select": 1,
+    "stem": "You connect the GitHub MCP server in Claude Code so the agent can search code and read pull requests. Security requires that the agent can never call the server's write-capable tools, while its read tools stay available. What should you configure?",
+    "options": {
+      "A": "Deny rules that name the server's write-capable tools, with the read tools left allowed.",
+      "B": "A CLAUDE.md line that tells the agent never to change anything through GitHub.",
+      "C": "An allow rule on the whole GitHub server, plus a reminder in every task prompt.",
+      "D": "Disconnect the server and paste the repository data the agent needs into each session instead."
+    },
+    "answer": ["A"],
+    "why": "Permission rules can target one MCP tool by server and tool name. A deny on a write-capable tool blocks it while the read tools stay available, and a tool deny overrides a server allow.",
+    "why_not": {
+      "B": "An instruction is not enforcement.",
+      "C": "A server-wide allow lets the write tools run, and a reminder blocks nothing.",
+      "D": "Removing the integration gives up the capability instead of narrowing it."
+    },
+    "source": "M3 S12",
+    "evidence": "A deny rule on a write-capable tool blocks it while read-only tools on the same server stay available.",
+    "trap": "prompt instruction is not enforcement"
+  },
+  {
+    "id": "m3-14",
+    "skill": "7.2",
+    "type": "single",
+    "select": 1,
+    "stem": "An unattended Claude bot reviews pull requests and can push its own fixes. Your team has marked the authentication module as sensitive, and the bot's self-review reports high confidence on its auth changes. Security is the priority. Where should the human gate sit?",
+    "options": {
+      "A": "Let the bot merge auth changes when its self-review reports high confidence.",
+      "B": "A person reviews and approves each auth change before it merges, whatever the bot's confidence.",
+      "C": "A second Claude bot reviews the first bot's auth changes before merge.",
+      "D": "A person reviews the auth changes in a weekly audit after they merge."
+    },
+    "answer": ["B"],
+    "why": "On code marked sensitive, the agent's work is an input to a human decision. A person must review before merge, however confident the agent or its own review sounds.",
+    "why_not": {
+      "A": "Confidence does not replace the human gate.",
+      "C": "A second agent still leaves no human gate before merge.",
+      "D": "Review after merge comes after the hard-to-undo action."
+    },
+    "source": "M3 S02",
+    "evidence": "Never let the agent be the only gate on a change to code your team has marked sensitive.",
+    "trap": "trusting confident output; agent reviewing agent; review after the fact"
+  },
+  {
+    "id": "m3-15",
+    "skill": "7.4",
+    "type": "multi",
+    "select": 2,
+    "stem": "A teammate committed .mcp.json with a warehouse service-account key written inline in the Authorization header. Four engineers and a CI runner have cloned the repository since then. Security is the priority. Select TWO actions that are required.",
+    "options": {
+      "A": "Treat the key as compromised and rotate it.",
+      "B": "Overwrite the key in a new commit so the current file no longer shows it.",
+      "C": "Switch the server to OAuth so the old key no longer matters.",
+      "D": "Change .mcp.json to reference an environment variable, such as Bearer ${WAREHOUSE_MCP_TOKEN}.",
+      "E": "Add a CLAUDE.md note that tells agents to ignore the old commit."
+    },
+    "answer": ["A", "D"],
+    "why": "A committed key stays in repository history, so it is compromised and must be rotated. The configuration file should then hold only a variable reference, with the value in the environment.",
+    "why_not": {
+      "B": "Overwriting removes the key only from the current version, not from history or the clones.",
+      "C": "OAuth fits user identity, not a service account, and the leaked key stays valid until rotated.",
+      "E": "A note removes the key from nowhere."
+    },
+    "source": "M3 S13",
+    "evidence": "Any credential written inline in a committed file must be treated as compromised and rotated.",
+    "trap": "overwrite in a later commit; switch the auth mechanism; prompt note"
+  },
+  {
+    "id": "m3-16",
+    "skill": "7.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Five internal services and two CI pipelines use the same payment-gateway API key, each from its own config file. The last rotation broke two consumers nobody knew about, and auditors now ask who read the key. Auditability is the priority. What should you do?",
+    "options": {
+      "A": "Move each copy of the key into an environment variable on its own host.",
+      "B": "Rotate the key less often so that fewer consumers break.",
+      "C": "Keep the key in a secret store that returns it to authorized callers at runtime.",
+      "D": "Encrypt the key inside each config file with a passphrase that all seven consumers share."
+    },
+    "answer": ["C"],
+    "why": "A secret store centralizes a shared credential, so one rotation updates every consumer. It also records who read what, which answers the audit question.",
+    "why_not": {
+      "A": "Separate copies still drift, and nothing records who read the key.",
+      "B": "Rotation must happen on a schedule and after any suspected exposure.",
+      "D": "The copies stay in files, and nothing records who read the key."
+    },
+    "source": "M3 S15",
+    "evidence": "Reach for an environment variable when the secret is local and short-lived, and a secret store when the secret is shared or must be audited.",
+    "trap": "per-host copies or less rotation instead of centralizing the secret"
+  },
+  {
+    "id": "m3-17",
+    "skill": "7.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "A regulated customer needs two controls in every Claude Code session. No tool may edit files under infra/prod/ in any permission mode, and auditors need a record of every tool call with its parameters. Both controls must hold no matter what the model decides. Select TWO configurations that meet these needs.",
+    "options": {
+      "A": "A PostToolUse hook that blocks edits under infra/prod/ by exiting with code 2.",
+      "B": "A CLAUDE.md rule that tells the agent to log each tool call and avoid infra/prod/.",
+      "C": "A PreToolUse hook that checks the target path and exits with code 2 for infra/prod/.",
+      "D": "A UserPromptSubmit hook that rejects any prompt that mentions infra/prod/.",
+      "E": "A PostToolUse hook that writes each tool call and its parameters to an audit store."
+    },
+    "answer": ["C", "E"],
+    "why": "A PreToolUse hook runs before the call and blocks it with exit code 2, in every permission mode. A PostToolUse hook fires after every call, so it gives a deterministic audit record.",
+    "why_not": {
+      "A": "PostToolUse runs after the call has happened, so it cannot block it.",
+      "B": "The agent follows CLAUDE.md most of the time, not every time.",
+      "D": "The agent can reach infra/prod/ from a prompt that never names it."
+    },
+    "source": "M3 S05, S15",
+    "evidence": "A hook that blocks edits to a production configuration path using a PreToolUse event enforces that constraint at every tool call during every session, regardless of permission mode.",
+    "trap": "prompt instruction is not enforcement; wrong lifecycle event"
+  },
+  {
+    "id": "m3-18",
+    "skill": "4.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Your MCP integration signs users in to a SaaS tool through OAuth, and it passed every staging test. After the production cutover, every sign-in fails with a redirect URI mismatch and loops back to the sign-in screen. The code did not change, and reliability is the priority. What is the targeted fix?",
+    "options": {
+      "A": "Wrap the sign-in call in retries with exponential backoff.",
+      "B": "Replace OAuth with a shared API key stored in an environment variable on the production host.",
+      "C": "Add the production host's redirect URI to the OAuth app registration.",
+      "D": "Roll back to the last commit that passed in staging and redeploy it."
+    },
+    "answer": ["C"],
+    "why": "OAuth redirect URIs are registered per host, so staging success does not authorize the production host. The fault is a configuration step, not code; also check whether policy needs a separate production registration.",
+    "why_not": {
+      "A": "Each retry fails the same redirect URI check.",
+      "B": "The SaaS tool authorizes each user, so a shared key breaks the identity model.",
+      "D": "The code is not the fault, so a rollback changes nothing."
+    },
+    "source": "M3 S16",
+    "evidence": "OAuth redirect URIs are registered per host, so a working staging OAuth connection does not mean the production connection is configured.",
+    "trap": "retry or roll back code when the fault is environment configuration"
+  },
+  {
+    "id": "m3-19",
+    "skill": "5.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Your agent sends the same long system prompt and tool definitions on every step, with a cache breakpoint after them. Steps arrive 20 to 40 minutes apart, and billing shows a new cache write on nearly every step. Cost is the priority. What should you change?",
+    "options": {
+      "A": "Add three more cache breakpoints inside the system prompt.",
+      "B": "Lower max_tokens on each step to reduce the cost of the cache writes.",
+      "C": "Switch to a larger model so that the task needs fewer steps.",
+      "D": "Set a ttl of 1h on the cache breakpoint so the cached prefix survives the gaps between steps."
+    },
+    "answer": ["D"],
+    "why": "The default cache lifetime is five minutes from the last read, so each long gap expires the cache and forces a new write. The opt-in one-hour ttl suits agents that pause between steps.",
+    "why_not": {
+      "A": "More breakpoints do not extend the cache lifetime.",
+      "B": "The output limit does not change cache writes on the input prefix.",
+      "C": "A bigger model does not change the cache lifetime."
+    },
+    "source": "M3 S12",
+    "evidence": "The one-hour option suits a workload with longer gaps between requests, such as an agent that pauses between steps, where the five-minute window would expire before the next request.",
+    "trap": "max_tokens, bigger model, or more breakpoints instead of matching the TTL to the request gap"
+  },
+  {
+    "id": "m3-20",
+    "skill": "3.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Your CI pipeline runs Claude Code headless to apply lint fixes, and no human watches the run. Any tool call outside a short approved list must fail at once instead of waiting for a confirmation. Security is the priority. Which permission mode fits?",
+    "options": {
+      "A": "dontAsk, with allow rules that list the approved tools.",
+      "B": "bypassPermissions, because the CI runner is a disposable environment.",
+      "C": "acceptEdits, so file edits pass and other commands prompt.",
+      "D": "default, so every edit and command asks for confirmation."
+    },
+    "answer": ["A"],
+    "why": "dontAsk approves only allow-listed tools and read-only commands and auto-denies the rest, with no confirmation queue. It is built for locked-down CI and scripts.",
+    "why_not": {
+      "B": "bypassPermissions approves every call, so unapproved tools would run.",
+      "C": "Other commands would wait for a prompt that nobody answers.",
+      "D": "Every prompt would stall an unattended run."
+    },
+    "source": "M3 S02",
+    "evidence": "Built for locked-down CI and scripts. It restricts well, but it is not a way to reduce friction on local interactive work.",
+    "trap": "a disposable environment does not justify approving everything"
+  }
+]

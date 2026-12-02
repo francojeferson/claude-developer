@@ -1,0 +1,466 @@
+[
+  {
+    "id": "m2a-01",
+    "skill": "6.2",
+    "type": "single",
+    "select": 1,
+    "stem": "A ticket router accepts exactly one of four labels: REFUND, BUG, ACCOUNT, or OTHER. Claude picks the right category, but it replies \"Refund\", \"refund\", or a full sentence, so the router rejects about 5% of tickets. Reliability is the priority. What should the developer change first?",
+    "options": {
+      "A": "Add a paragraph that describes each of the four categories in more detail.",
+      "B": "Switch to a larger model, because larger models follow format instructions more consistently.",
+      "C": "Add an output constraint that lists the four labels and says to return only the label.",
+      "D": "Add a retry loop that re-sends the ticket each time the router rejects the reply."
+    },
+    "answer": ["C"],
+    "why": "The content is right but the shape is wrong, so the missing piece is an output constraint. An output constraint controls the form of the reply, independent of its content.",
+    "why_not": {
+      "A": "More description is the S03 diagnostic failure: a longer prompt with the same broken shape.",
+      "B": "A bigger model does not add the missing structural piece.",
+      "D": "A retry re-sends the same unconstrained prompt and only adds cost and latency."
+    },
+    "source": "M2 S02",
+    "evidence": "An output constraint controls the form of the response independent of its content. Without one, Claude returns plausible text that the downstream parser was not built to accept.",
+    "trap": "more prompt text, bigger model, or retry instead of a structural fix"
+  },
+  {
+    "id": "m2a-02",
+    "skill": "6.2",
+    "type": "single",
+    "select": 1,
+    "stem": "An HR assistant stays on topic early in a session, but after about ten turns it answers wider questions than asked and its tone shifts. Its output format stays correct. Maintainability matters, so the team wants one fix that holds on every turn. What should they change?",
+    "options": {
+      "A": "Write a more specific system prompt that fixes role, scope, and rules for all replies.",
+      "B": "Turn on extended thinking, so Claude reasons about the scope before each reply.",
+      "C": "Add a JSON schema with structured outputs, so that every reply has a fixed shape.",
+      "D": "Add few-shot examples to each user turn that show the right tone for common questions."
+    },
+    "answer": ["A"],
+    "why": "Scope and tone drift that grows across turns means the system prompt is underspecified. The system prompt is the persistent contract that holds role, scope, and format steady on every turn.",
+    "why_not": {
+      "B": "Thinking adds reasoning cost but does not supply the missing behavioral contract.",
+      "C": "The format is already correct; a schema controls shape, not scope.",
+      "D": "Few-shot examples fix invented structure, not drift across turns."
+    },
+    "source": "M2 S02",
+    "evidence": "The system prompt sets the rules that apply to every response regardless of the user turn. When it is underspecified, there is nothing holding role, scope, and format steady as the conversation runs on.",
+    "trap": "right technique, wrong failure type"
+  },
+  {
+    "id": "m2a-03",
+    "skill": "6.2",
+    "type": "multi",
+    "select": 2,
+    "stem": "A code-review prompt puts a user's source file and the team's style guide into one user turn with no separators. Claude sometimes reviews style-guide lines as if they were code, and its findings come back in a different layout on each run. Reliability matters more than prompt length. Which TWO changes fix these failures? (Select TWO.)",
+    "options": {
+      "A": "Repeat the line \"Do not review the style guide\" at the start, middle, and end of the prompt.",
+      "B": "Wrap each input in a descriptive tag, such as <source_code> and <style_guide>.",
+      "C": "Raise max_tokens, so Claude has more room to keep the two documents separate.",
+      "D": "Rewrite the instruction with emphatic words, such as IMPORTANT and MUST.",
+      "E": "Add one sample input and ideal output pair, in consistent tags, showing the layout."
+    },
+    "answer": ["B", "E"],
+    "why": "Mixed inputs need XML tags, so the boundary between code and documentation is clear. Output with an invented layout needs a few-shot pair that shows the exact structure.",
+    "why_not": {
+      "A": "Repeating an instruction is rewording; it adds no structural boundary.",
+      "C": "max_tokens limits output length; it does not separate the inputs.",
+      "D": "Emphatic wording is phrasing, and clearer wording does not fix a boundary problem."
+    },
+    "source": "M2 S02",
+    "evidence": "A prompt that asks Claude to debug code using provided documentation is a good example; without tags, the code and the documentation look the same to Claude.",
+    "trap": "prompt wording is not structure"
+  },
+  {
+    "id": "m2a-04",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A nightly job extracts invoice fields as JSON and loads them into a database. The prompt says \"Return only valid JSON\" and passed every test, but malformed JSON from rare inputs breaks the load about once a week. Reliability is the constraint. What is the best change?",
+    "options": {
+      "A": "Wrap the parser in a retry loop that re-sends the request until the JSON parses.",
+      "B": "Prefill the assistant turn with an opening brace, and also set a JSON schema on that same request.",
+      "C": "Add examples of malformed JSON to the prompt, and tell Claude to avoid each of those patterns.",
+      "D": "Set output_config.format with type json_schema and the schema, and check stop_reason before parsing."
+    },
+    "answer": ["D"],
+    "why": "Structured outputs use constrained decoding, so the API enforces the schema on every token instead of trusting a prompt request. Code still checks stop_reason, because refusals and truncation can occur.",
+    "why_not": {
+      "A": "Retries add cost and latency and still depend on a prompt-level request.",
+      "B": "JSON outputs and assistant prefill cannot run on the same request.",
+      "C": "More prompt text is still a request, not enforcement."
+    },
+    "source": "M2 S02",
+    "evidence": "A schema constraint does not slip, because the API enforces it on every token rather than trusting the model to remember the instruction.",
+    "trap": "prompt wording is not enforcement; retry"
+  },
+  {
+    "id": "m2a-05",
+    "skill": "6.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "A claims extractor now uses JSON outputs with a fixed schema. A developer wants to delete all response checks before parsing, because \"the schema is guaranteed\". Reliability is the constraint. Which TWO response cases must the code still handle? (Select TWO.)",
+    "options": {
+      "A": "A response with stop_reason refusal, where the model declines for safety reasons.",
+      "B": "A response whose field names differ from the schema because the input was unusual.",
+      "C": "A response that starts with a sentence of preamble before the JSON object.",
+      "D": "A response with stop_reason max_tokens that stops in the middle of the structure.",
+      "E": "A response in which a required field holds a value of the wrong JSON type, such as a string."
+    },
+    "answer": ["A", "D"],
+    "why": "Constrained decoding blocks schema violations, but a refusal or a max_tokens truncation can still return output that does not match. Code checks stop_reason instead of assuming every response parses.",
+    "why_not": {
+      "B": "Constrained decoding cannot produce field names outside the schema.",
+      "C": "JSON outputs return valid JSON that matches the schema, so no preamble text appears.",
+      "E": "Types are enforced token by token against the schema."
+    },
+    "source": "M2 S02",
+    "evidence": "A guaranteed schema is not a guaranteed success. Two cases still return output that does not match: a refusal, where the model declines for safety reasons",
+    "trap": "a guaranteed schema is not a guaranteed success"
+  },
+  {
+    "id": "m2a-06",
+    "skill": "5.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A retailer labels 200,000 product reviews each night as positive, negative, or mixed. A developer proposes to turn on extended thinking at high effort \"to be safe\". Cost is the main constraint. What should the team do?",
+    "options": {
+      "A": "Turn on extended thinking at low effort, so each review still gets a short reasoning pass.",
+      "B": "Leave extended thinking off, and put an output constraint on the label in the prompt.",
+      "C": "Turn on extended thinking with a small fixed budget_tokens value on each call.",
+      "D": "Retry a review with extended thinking on only when its first label fails to parse."
+    },
+    "answer": ["B"],
+    "why": "A one-word label is a mechanical task, and reasoning does not improve it. Thinking tokens cost the same as output tokens, so at this volume the cost multiplies for no gain.",
+    "why_not": {
+      "A": "Any reasoning pass adds output-priced tokens to every call, with no accuracy gain on a label task.",
+      "C": "budget_tokens is a deprecated control, and this task does not need thinking at all.",
+      "D": "A parse failure is a format problem; an output constraint fixes it, not thinking plus retries."
+    },
+    "source": "M2 S05",
+    "evidence": "For classification, extraction, and format tasks, a well-constrained prompt is cheaper and just as accurate.",
+    "trap": "turn on thinking to be safe"
+  },
+  {
+    "id": "m2a-07",
+    "skill": "5.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A team moves its planning agent to the newest model generation. The code still sets a fixed budget_tokens value for thinking, and every request now fails with a 400 error. The team must keep control of reasoning depth. What should they change?",
+    "options": {
+      "A": "Lower budget_tokens to the smallest value that the new model accepts.",
+      "B": "Turn thinking off, and add \"think step by step\" to the system prompt.",
+      "C": "Remove budget_tokens, and tune reasoning depth with the effort setting.",
+      "D": "Raise max_tokens, so that the thinking budget fits under the output limit."
+    },
+    "answer": ["C"],
+    "why": "Current models use adaptive thinking, and the model decides how much to reason per request. Depth is tuned with the effort setting; budget_tokens is deprecated and returns a 400 error on the newest generations.",
+    "why_not": {
+      "A": "Any budget_tokens value uses the deprecated control that returns the 400 error.",
+      "B": "A multi-step planning task benefits from thinking; a prompt line does not replace it.",
+      "D": "max_tokens does not bring back the deprecated budget_tokens control."
+    },
+    "source": "M2 S05",
+    "evidence": "You tune depth with the effort setting rather than a fixed token budget.",
+    "trap": "parameter tweak instead of the current control"
+  },
+  {
+    "id": "m2a-08",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "An agent uses extended thinking with tools. To cut context cost, a developer makes the history builder replace each thinking block with a one-line summary, and the next request in the tool loop now fails. Reliability matters. What is the correct fix?",
+    "options": {
+      "A": "Send every thinking block back unchanged, and manage context growth with context engineering.",
+      "B": "Keep the one-line summaries, but move the agent to a model with a larger context window.",
+      "C": "Drop the thinking blocks completely, because the API checks only the blocks that are present.",
+      "D": "Keep the summaries, and request readable thinking through the display setting instead."
+    },
+    "answer": ["A"],
+    "why": "Each thinking block carries a signature, so an edit, a summary, or a drop makes the API reject the request. Return the blocks unchanged and manage accumulated reasoning with context engineering.",
+    "why_not": {
+      "B": "A larger window does not repair the broken signature.",
+      "C": "Dropping a block breaks the carry-back rule in the same way as editing it.",
+      "D": "The display setting controls what you can read; it does not make edited blocks valid."
+    },
+    "source": "M2 S05",
+    "evidence": "If you edit it, summarize it, or drop it, the signature stops matching and the API rejects the request.",
+    "trap": "strip or edit reasoning to save context"
+  },
+  {
+    "id": "m2a-09",
+    "skill": "8.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A retail assistant has two tools, lookup_order and lookup_shipment, whose descriptions both say \"Use this to get information about a customer purchase\". Both take one order_id string, and Claude often calls the wrong one on ambiguous questions. Maintainability matters. What is the best fix?",
+    "options": {
+      "A": "Rename the tools to fetch_order_details and fetch_shipment_status, and keep the descriptions.",
+      "B": "Add a system prompt line that tells Claude to think carefully before it picks a tool.",
+      "C": "Move the assistant to a larger model that reasons better about similar tools.",
+      "D": "Rewrite both descriptions to say when to use each tool and when not to use it."
+    },
+    "answer": ["D"],
+    "why": "With identical parameters, routing falls back to the descriptions, and these say the same thing. Each description needs a when-to-use sentence and a when-not-to-use sentence, on both tools.",
+    "why_not": {
+      "A": "When descriptions overlap, a distinct name alone does not disambiguate.",
+      "B": "A generic reminder gives Claude no decision boundary between the tools.",
+      "C": "A larger model still sees two descriptions that say the same thing."
+    },
+    "source": "M2 S07",
+    "evidence": "You should always write the description in two parts, including when to and when not to use the tool",
+    "trap": "rename or bigger model instead of a description boundary"
+  },
+  {
+    "id": "m2a-10",
+    "skill": "8.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A create_ticket tool lists all eight of its fields in the required array, including customer_phone and due_date. Logs show that Claude passes made-up phone numbers and dates when the user gave none. Data quality is the constraint. What should the developer change?",
+    "options": {
+      "A": "Add \"never invent values\" to the tool description, and retry calls whose values look invented.",
+      "B": "List only the fields the call cannot work without as required, and default the rest in code.",
+      "C": "Set strict to true on the tool, so the API rejects calls that contain invented values.",
+      "D": "Remove customer_phone and due_date from the schema, so Claude can never send them."
+    },
+    "answer": ["B"],
+    "why": "Marking every field required forces Claude to invent values it has no basis for. Optional fields let Claude leave out what it does not know, and the function supplies defaults.",
+    "why_not": {
+      "A": "A prompt rule plus retries leaves the schema demand that causes the invention.",
+      "C": "Strict mode checks arguments against the schema; while the fields stay required, Claude must still fill them.",
+      "D": "Removing the fields loses real data when users do supply it."
+    },
+    "source": "M2 S07",
+    "evidence": "Marking everything required forces Claude to fabricate values for fields it has no basis to fill in.",
+    "trap": "enforcement at the wrong layer; prompt rule plus retry"
+  },
+  {
+    "id": "m2a-11",
+    "skill": "8.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "An operations agent has 28 registered tools, many added \"just in case\", and its tool-selection quality keeps falling. Three tools, export_csv, export_pdf, and export_xlsx, differ only in file format, and their descriptions keep growing to stay apart. Which TWO changes best restore reliable routing? (Select TWO.)",
+    "options": {
+      "A": "Add a fourth paragraph with more input examples to each of the three export descriptions.",
+      "B": "Connect more MCP servers, so Claude has every tool it might ever need.",
+      "C": "Merge the three export tools into one tool with a format type parameter.",
+      "D": "Move to a larger model that can reason over a larger tool surface.",
+      "E": "Remove tools the task does not need, and add one back only for a confirmed gap."
+    },
+    "answer": ["C", "E"],
+    "why": "Selection quality degrades as the tool surface grows, so start from the minimum set and add tools only for confirmed gaps. Similar tools that need ever-longer descriptions should merge into one tool with a type parameter.",
+    "why_not": {
+      "A": "Longer descriptions bury the trigger conditions; the course says to merge instead.",
+      "B": "More tools add surface area and context cost, which makes routing worse.",
+      "D": "A larger model does not remove the overlap that confuses selection."
+    },
+    "source": "M2 S16",
+    "evidence": "Start with the minimum set required for the task and add tools only when a specific gap in capability is confirmed.",
+    "trap": "more tools, more text, or a bigger model"
+  },
+  {
+    "id": "m2a-12",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Claude issues two tool_use blocks in one assistant turn: get_stock and get_price. The price service times out, so the code sends back only the get_stock result, and the next request fails with invalid_request_error. Reliability is the constraint. What should the code do?",
+    "options": {
+      "A": "Retry the failed API request with exponential backoff until the API accepts it.",
+      "B": "Send the get_stock result now, and send the get_price result in a later user turn when it recovers.",
+      "C": "Return a tool_result for both IDs in the next user turn, with is_error true on get_price.",
+      "D": "Add a clearer description to get_price, so Claude avoids it when the service is slow."
+    },
+    "answer": ["C"],
+    "why": "Every tool_use block needs a matching tool_result in the immediately following user turn, and all calls from one assistant turn are resolved together. A failed call still gets a result, flagged with is_error.",
+    "why_not": {
+      "A": "The request is structurally invalid, so a retry fails the same way.",
+      "B": "A tool_result sent in a later turn, not the immediately following one, fails validation.",
+      "D": "Routing is not the defect; the pairing rule is."
+    },
+    "source": "M2 S16",
+    "evidence": "Your code handles every tool-use block Claude issues and returns a tool-result block for each one before the next assistant turn. All tool-use blocks from a single assistant turn must be resolved together.",
+    "trap": "retry or prompt fix for a structural error"
+  },
+  {
+    "id": "m2a-13",
+    "skill": "2.3",
+    "type": "multi",
+    "select": 3,
+    "stem": "A help-desk app streams Claude's replies so users see text as it forms, and it runs the tools that Claude calls. On unstable networks some streams drop mid-reply, and later requests fail validation on a malformed tool_use block in the history. Reliability is the constraint. Which THREE handler rules keep partial output from corrupting state? (Select THREE.)",
+    "options": {
+      "A": "Append the assistant turn to history as soon as the read loop exits, even after a network error.",
+      "B": "Parse a tool_use input and run the tool only after content_block_stop for that block.",
+      "C": "Append the assistant turn to history only after message_stop arrives.",
+      "D": "Parse each content_block_delta as soon as it arrives, so that tools can start running sooner.",
+      "E": "On an interrupted stream, discard the partial turn and retry from the last complete turn."
+    },
+    "answer": ["B", "C", "E"],
+    "why": "A stream ending is not a message completing. Tool input is partial JSON until content_block_stop, only message_stop proves the turn is whole, and an interrupted turn is discarded, not saved.",
+    "why_not": {
+      "A": "A read loop can exit early on a dropped connection; this is the exact bug in the S11 postmortem.",
+      "D": "Deltas carry partial JSON, so acting on them runs tools with missing arguments."
+    },
+    "source": "M2 S10",
+    "evidence": "On an interrupted stream, throw away the partial assistant turn instead of saving it to history, then retry the request. Committing a half-built turn is exactly what breaks the following request.",
+    "trap": "the read loop ended, so the message is complete"
+  },
+  {
+    "id": "m2a-14",
+    "skill": "6.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A research agent picks the right tools for six turns, then calls the wrong ones from turn seven onward. Each fetch_page result is about 6,000 tokens and stays in the history, and the tool descriptions have not changed since the agent passed its tests. Reliability is the constraint. What is the best fix?",
+    "options": {
+      "A": "Prune each fetch_page result after use, and compact the history before the budget fills.",
+      "B": "Rewrite the research tool descriptions with when-to-use and when-not-to-use sentences.",
+      "C": "Raise max_tokens, so Claude has more room when it reasons about which tool to call.",
+      "D": "Move to a model with a larger context window, and keep the full history in every request."
+    },
+    "answer": ["A"],
+    "why": "Correct early choices prove the schema works. Degradation after a fixed number of turns points to unpruned tool output that crowds out the instructions, so prune results and compact before the budget fills.",
+    "why_not": {
+      "B": "The first six turns show that the descriptions already route correctly.",
+      "C": "max_tokens controls how much Claude writes, not how much context it reads.",
+      "D": "A bigger window is not the solution; unpruned output still crowds the instructions and raises cost."
+    },
+    "source": "M2 S14",
+    "evidence": "If you see tool selection degrade after a fixed number of turns, check whether the context window is filling before you start debugging the schema.",
+    "trap": "fix the schema, raise max_tokens, or buy a bigger window"
+  },
+  {
+    "id": "m2a-15",
+    "skill": "6.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A coding agent compacts its API session by hand, with the summarizer prompt \"Summarize the conversation so far.\" After each compaction, the agent re-edits files it already changed and re-fixes errors it already solved. Maintainability matters. What should the team change?",
+    "options": {
+      "A": "Compact less often, so that fewer summaries replace the full history.",
+      "B": "Use a larger model for the summarizer step, so that its general summaries carry more detail.",
+      "C": "Clear the session after each compaction, and restart with an empty context.",
+      "D": "Make the summarizer keep modified file paths, decisions, and errors with their fixes."
+    },
+    "answer": ["D"],
+    "why": "In manual compaction, the summarizer prompt decides what the agent knows next. A generic prompt drops task-critical state, so the prompt must name file paths, decisions, and errors with resolutions.",
+    "why_not": {
+      "A": "Less frequent compaction loses the same state each time and risks the ceiling.",
+      "B": "A larger model still follows a prompt that never asks for the critical state.",
+      "C": "Clearing discards all context and loses even more state."
+    },
+    "source": "M2 S13",
+    "evidence": "This is not an edge case; task-critical state loss from an under-specified summarizer is one of the most common sources of multi-session agent failures.",
+    "trap": "bigger model, or less of the right technique"
+  },
+  {
+    "id": "m2a-16",
+    "skill": "1.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A migration agent must scan 400 source files for calls to a deprecated API, then plan the change. The scan floods the main context with file contents, but the plan needs only the list of call sites. Cost per turn is the constraint. What is the best design?",
+    "options": {
+      "A": "Move to a model with a 1M-token context window, so that the full scan fits in one session.",
+      "B": "Give the scan to a subagent with its own context, and return only the call-site list.",
+      "C": "Clear the session after the scan, and start the planning step with no scan results.",
+      "D": "Raise max_tokens, so the agent can write a longer plan from the full scan results."
+    },
+    "answer": ["B"],
+    "why": "A bigger window does not solve an oversized task. A subagent explores in its own context and returns a short result, which keeps the per-turn cost of the main session low.",
+    "why_not": {
+      "A": "The course rejects a bigger window as the fix; every turn would still carry the full scan.",
+      "C": "Clearing throws away the call-site list that the plan needs.",
+      "D": "max_tokens limits output length; it does not reduce context cost."
+    },
+    "source": "M2 S13",
+    "evidence": "When a task is too large for a single context window, increasing the window is not a solution. The solution is to decompose the task and pass only the relevant context to each subagent.",
+    "trap": "bigger context window"
+  },
+  {
+    "id": "m2a-17",
+    "skill": "1.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A data-cleanup agent keeps calling tools after its task is done, which inflates the cost of long runs. Its loop ends only when Claude sends a final text reply. Cost is the constraint. What should the developer add?",
+    "options": {
+      "A": "A system prompt line that says \"Stop as soon as the task is done.\"",
+      "B": "A lower max_tokens value, so that each turn ends sooner and every call costs less.",
+      "C": "A stop criterion in code, such as a completion check and an iteration cap.",
+      "D": "A larger model that judges more accurately when the task is complete."
+    },
+    "answer": ["C"],
+    "why": "Without explicit exit conditions, an agent keeps requesting tool calls beyond what the task needs. The stopping criterion belongs in the loop and must not depend on Claude volunteering to stop.",
+    "why_not": {
+      "A": "A prompt line still relies on Claude volunteering to stop.",
+      "B": "max_tokens limits each reply, not the number of loop iterations.",
+      "D": "A larger model still has no defined finish line."
+    },
+    "source": "M2 S16",
+    "evidence": "The loop has a clear stopping criterion that does not depend on Claude volunteering to stop.",
+    "trap": "prompt wording is not enforcement"
+  },
+  {
+    "id": "m2a-18",
+    "skill": "1.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "A team must decide whether its new IT-helpdesk assistant should be an agent or a workflow. Requests range from password resets to multi-system outages, and each one needs a different mix of twelve diagnostic tools. Maintainability is the main concern. Which TWO facts favor an agent? (Select TWO.)",
+    "options": {
+      "A": "The goal and the tools are known, but the exact path cannot be listed in advance.",
+      "B": "Every request follows the same sequence of steps from start to finish.",
+      "C": "Auditors require standard operational logs for each step of every request.",
+      "D": "User requests vary unpredictably in content and in structure.",
+      "E": "The team can write each step as code before the assistant goes live."
+    },
+    "answer": ["A", "D"],
+    "why": "An agent fits when the goal and tools are known but the path cannot be enumerated, and when inputs vary too much for fixed branches. A workflow here would need dozens of conditional branches.",
+    "why_not": {
+      "B": "A fixed sequence of steps is a workflow signal.",
+      "C": "Observability with standard operational logs is a workflow signal; agents need transcript-level tooling.",
+      "E": "Steps that you can write as code call for a workflow."
+    },
+    "source": "M2 S16",
+    "evidence": "Goal-directed tasks where the exact path cannot be enumerated in advance. Handling variable inputs that would require dozens of conditional branches in a workflow.",
+    "trap": "workflow signals presented as agent reasons"
+  },
+  {
+    "id": "m2a-19",
+    "skill": "1.2",
+    "type": "single",
+    "select": 1,
+    "stem": "A health-tech startup needs an agent that runs up to two hours per session over records that contain PHI, and the team would rather not build a sandbox. Compliance is the hard constraint: its review confirms that Claude Managed Agents sessions are stored server-side and fall outside the BAA. Which wiring path fits?",
+    "options": {
+      "A": "The Agent SDK or a raw Messages API loop, on a BAA-covered configuration.",
+      "B": "Claude Managed Agents, because it is built for long sessions and gives a managed sandbox.",
+      "C": "Claude Managed Agents, with a system prompt rule that tells the agent not to keep PHI.",
+      "D": "Claude Managed Agents, with a human approval step before each tool call that reads a record."
+    },
+    "answer": ["A"],
+    "why": "The governing constraint picks the path before convenience does. PHI rules out Managed Agents however well it fits operationally, so the agent runs on the Agent SDK or a raw loop on a covered configuration.",
+    "why_not": {
+      "B": "Operational fit does not override the compliance constraint.",
+      "C": "A prompt rule does not change where sessions are stored.",
+      "D": "A human approval step does not change where session data is stored."
+    },
+    "source": "M2 S16",
+    "evidence": "if your workload carries PHI or falls under a ZDR requirement, this path is ruled out no matter how well it fits operationally, and you route to the Agent SDK or a raw loop on a covered configuration instead.",
+    "trap": "convenience over the governing constraint"
+  },
+  {
+    "id": "m2a-20",
+    "skill": "1.2",
+    "type": "single",
+    "select": 1,
+    "stem": "An ops agent can read logs, summarize incidents, and delete old database snapshots. It always chose well in staging, so the team plans to ship it with no review step. Safety in production is the constraint. Where should the first human-in-the-loop checkpoint go?",
+    "options": {
+      "A": "After each read_logs call, so that a person checks every log excerpt before the next step.",
+      "B": "Only when the loop reaches its iteration cap without finishing the task.",
+      "C": "Nowhere; add \"never delete snapshots that are still needed\" to the system prompt.",
+      "D": "Before each delete_snapshot call runs, with the proposed deletion shown for approval."
+    },
+    "answer": ["D"],
+    "why": "Ask what the worst outcome is if a step runs without a human check. A deletion is irreversible, so the checkpoint goes before that call runs.",
+    "why_not": {
+      "A": "Reads are low risk; reviewing them adds cost without blocking the irreversible action.",
+      "B": "A cap does not stop a wrong deletion on the first iteration.",
+      "C": "A prompt rule is not enforcement for an irreversible action."
+    },
+    "source": "M2 S17",
+    "evidence": "If a tool can take an irreversible action in production, it needs a checkpoint before it runs.",
+    "trap": "prompt wording is not enforcement"
+  }
+]

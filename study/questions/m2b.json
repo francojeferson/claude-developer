@@ -1,0 +1,466 @@
+[
+  {
+    "id": "m2b-01",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A nightly job classifies 60,000 support tickets, and the team must keep API spend low; nobody reads the results before morning. The script splits the list into chunks of 500 and calls the synchronous Messages API once per ticket. It hits rate-limit errors at about the same point every night. What should the developer change?",
+    "options": {
+      "A": "Reduce the chunk size to 100 and add a pause between chunks, so the calls spread out across the whole night.",
+      "B": "Wrap each call in exponential-backoff retries, so that rate-limited requests eventually succeed before morning.",
+      "C": "Submit the tickets as one Message Batches API job, keep the batch_id, and poll until the batch is done.",
+      "D": "Run the chunks in parallel worker threads, so the whole job finishes before the rate-limit window resets."
+    },
+    "answer": ["C"],
+    "why": "However the list is chunked, the synchronous endpoint still sees one request per ticket, so the rate limit keeps firing. The Message Batches API is a different submission model with a lower per-token cost, and this job has no latency need.",
+    "why_not": {
+      "A": "Smaller chunks still make one synchronous call per item: serialization with extra steps.",
+      "B": "Retries add calls against the same limit and do not change the submission model.",
+      "D": "Parallel synchronous calls mean thousands of concurrent connections against the same rate limits."
+    },
+    "source": "M2 S25",
+    "evidence": "Chunking a list and looping over the synchronous API is not batching, even though it feels like it should be. It produces the same number of API calls as the un-chunked version and runs into the same rate limits.",
+    "trap": "chunking is not batching; retries; parallel synchronous calls"
+  },
+  {
+    "id": "m2b-02",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A team moves its nightly scoring of 20,000 product reviews to the Message Batches API. The result writer assumes that the nth result belongs to the nth submitted review, and audits now find scores attached to the wrong reviews. Data integrity is the priority. Which change makes the mapping reliable?",
+    "options": {
+      "A": "Sort the downloaded results by their line position in the results file before writing them to the database.",
+      "B": "Give each request a custom_id built from the review's primary key, and join results to inputs on it.",
+      "C": "Split the job into twenty batches of 1,000 reviews, so that each smaller batch keeps submission order.",
+      "D": "Tell Claude to repeat the review text in every answer, then match results to reviews by text similarity."
+    },
+    "answer": ["B"],
+    "why": "Batch results return in arbitrary order, not in submission order. A custom_id on each request is the stable key that matches each result back to its input.",
+    "why_not": {
+      "A": "Line position in the results file still reflects the arbitrary return order.",
+      "C": "Smaller batches also return their results in arbitrary order.",
+      "D": "Fuzzy text matching is fragile; the custom_id field exists for this job."
+    },
+    "source": "M2 S25",
+    "evidence": "Results return in arbitrary order, not the order requests were submitted in. Use the custom_id field on each request to match results back to inputs.",
+    "trap": "assuming submission order; a smaller batch size as a fix"
+  },
+  {
+    "id": "m2b-03",
+    "skill": "2.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "A platform team must cut Claude API spend without slowing any experience where a person waits for a reply. They list five workloads that now call the synchronous API. Which TWO should move to the Message Batches API? Select TWO.",
+    "options": {
+      "A": "A mobile feature that tags a photo the moment the user takes it.",
+      "B": "A weekly job that re-scores 40,000 archived support tickets for a quality report.",
+      "C": "An in-app assistant that drafts a reply while a customer waits in live chat.",
+      "D": "A pull-request bot that posts review comments while the author watches the check run.",
+      "E": "A regression eval that runs a new prompt version against 3,000 labeled cases before next week's release."
+    },
+    "answer": ["B", "E"],
+    "why": "Batch fits offline, high-volume work and costs less per token. Its latency is non-deterministic and can reach 24 hours, so every flow where a person waits stays synchronous.",
+    "why_not": {
+      "A": "The user waits for the tag, so batch latency is unacceptable.",
+      "C": "A live customer waits; batch would add unacceptable delay.",
+      "D": "The author waits on the check, and a batch can take hours."
+    },
+    "source": "M2 S24",
+    "evidence": "The pattern suits offline pipelines, evaluation runs, and data processing jobs, not real-time user interactions.",
+    "trap": "cost pressure pushes user-facing flows into batch"
+  },
+  {
+    "id": "m2b-04",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A design-review assistant calls the Claude API directly and receives one 3 MB floor-plan image at the start of each conversation. Conversations often run 30 turns, and the app resends the full history on every turn, so request size and latency climb. Which change cuts this payload overhead the most?",
+    "options": {
+      "A": "Upload the floor plan once through the Files API and reference its file_id in the conversation.",
+      "B": "Keep the image as inline base64, but drop older assistant text turns from the history as it grows.",
+      "C": "Replace the image with a presigned URL that expires after five minutes, and let Claude fetch it.",
+      "D": "Raise max_tokens on each request so the model has room for both the image and the long history."
+    },
+    "answer": ["A"],
+    "why": "With the Files API, the upload is a one-time cost, and each later request carries only the ID. The image then adds no payload weight as the history grows.",
+    "why_not": {
+      "B": "Pruning text turns still leaves the full image bytes in every request.",
+      "C": "A short-expiry link can be unreachable when Claude fetches it.",
+      "D": "max_tokens limits the output; it does not shrink the request payload."
+    },
+    "source": "M2 S24",
+    "evidence": "The upload is a one-time cost; every later request carries the ID instead of the bytes, so payload overhead drops to near-zero from that point on.",
+    "trap": "pruning or a bigger max_tokens instead of changing the encoding"
+  },
+  {
+    "id": "m2b-05",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "An insurance app sends one photo of vehicle damage per claim, and each photo is analyzed exactly once. The photos sit in storage behind the company's single sign-on, and security forbids making them public. Which way of sending each photo fits best?",
+    "options": {
+      "A": "Pass the internal storage URL in a URL source block, so Claude fetches each photo at request time.",
+      "B": "Upload each photo through the Files API first, then reference the returned file_id in the request.",
+      "C": "Create a public link that expires after ten minutes, and pass it to Claude as a URL reference.",
+      "D": "Encode the photo bytes as base64 and include them directly in the image block of the request."
+    },
+    "answer": ["D"],
+    "why": "Inline base64 fits a one-off image and needs no public URL. Nothing is reused, so an upload step adds work without a payoff.",
+    "why_not": {
+      "A": "Claude cannot fetch a URL that sits behind authentication.",
+      "B": "A Files API upload adds a round trip for an asset that is used only once.",
+      "C": "It makes the photo public, which security forbids, and a short expiry can fail at fetch time."
+    },
+    "source": "M2 S24",
+    "evidence": "Best for one-off images where adding an upload step would add complexity without a payoff.",
+    "trap": "URL reference for private or expiring images; Files API for a one-off"
+  },
+  {
+    "id": "m2b-06",
+    "skill": "2.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "A ticket-triage agent streams its responses with adaptive thinking and runs a tool loop. After network drops, its retries fail with tool-use errors, and on normal runs the request after a tool call is rejected. The code appends the assistant turn as soon as the event loop exits and filters out thinking blocks to save tokens. Which TWO changes fix these defects? Select TWO.",
+    "options": {
+      "A": "Append the assistant turn only after message_stop; on an interrupted stream, discard the partial turn and retry.",
+      "B": "Rewrite the tool's input schema, because tool-use errors on a retry point to a schema defect.",
+      "C": "Raise max_tokens so that each stream finishes before the network has a chance to drop.",
+      "D": "Keep every thinking block, unchanged, in the assistant turn that you append to the history.",
+      "E": "Replace each thinking block with a short text summary of its reasoning to save tokens."
+    },
+    "answer": ["A", "D"],
+    "why": "A stream ending is not a message completing, so commit only after message_stop and discard partial turns. Thinking blocks must return to the API unchanged, or the next request fails.",
+    "why_not": {
+      "B": "The retry error traces to a half-built block from the dropped stream, not to the schema.",
+      "C": "max_tokens limits output length; it cannot prevent a network drop.",
+      "E": "A summary changes the thinking block, and the next request then fails."
+    },
+    "source": "M2 S22",
+    "evidence": "An interrupted stream writes a partial, possibly half-built tool_use, block into history; the stripped thinking block breaks the carry-back rule and the API rejects the next request",
+    "trap": "misreading a stream defect as a schema bug; editing thinking blocks to save tokens"
+  },
+  {
+    "id": "m2b-07",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "To cut token use, a developer changes an agent loop so that it no longer stores assistant turns in history. After each tool call, the loop appends only a user turn that holds the tool_result block. Now the request after every tool call fails validation. What is the correct fix?",
+    "options": {
+      "A": "Generate a fresh tool_use_id for every tool_result block, so the API always sees a unique ID on each new request.",
+      "B": "Retry each failed request up to three times with exponential backoff before the loop gives up on the task.",
+      "C": "Append the full assistant turn, with its tool_use blocks, before the user turn with the matching tool_result.",
+      "D": "Raise max_tokens, so that Claude has room to restate its tool call inside its next response to the loop."
+    },
+    "answer": ["C"],
+    "why": "The API rejects a tool_result whose tool_use block it never received as a complete assistant turn. The assistant turn must come first, and the IDs must match exactly.",
+    "why_not": {
+      "A": "A tool_result must carry the same ID as its tool_use block, not a new one.",
+      "B": "The history is invalid, so every retry fails the same way.",
+      "D": "max_tokens does not repair a malformed message history."
+    },
+    "source": "M2 S22",
+    "evidence": "Context layer: The API sees a tool_result referencing a tool_use block it never received as a complete assistant turn and rejects the request.",
+    "trap": "retries and max_tokens for a structural message-history error"
+  },
+  {
+    "id": "m2b-08",
+    "skill": "1.3",
+    "type": "multi",
+    "select": 3,
+    "stem": "An architect picks memory scopes for three agents and wants to avoid any state cost that a task does not need. The agents are an invoice extractor that handles each PDF alone and exits, a coach that resumes each user's plan at weekly check-ins, and a helper for one three-hour workshop that reuses exact earlier queries, fits the context window, and never resumes. Which THREE pairings are correct? Select THREE.",
+    "options": {
+      "A": "Invoice extractor: no persistent memory (stateless).",
+      "B": "Weekly coach: in-context memory only.",
+      "C": "Weekly coach: external storage, read back at session start.",
+      "D": "Workshop helper: summarized memory, to cut token cost.",
+      "E": "Workshop helper: in-context memory."
+    },
+    "answer": ["A", "C", "E"],
+    "why": "Self-contained jobs run stateless, threads that continue across sessions need external storage, and a session that fits the window and ends for good stays in-context.",
+    "why_not": {
+      "B": "In-context state is lost when each weekly session ends, so each check-in starts from zero.",
+      "D": "A summary would drop the exact query text that the workshop still reuses."
+    },
+    "source": "M2 S19",
+    "evidence": "Use external storage when the agent continues a thread across sessions. Use stateless when each job is self-contained. Use in-context when the session is short and does not need to survive a restart.",
+    "trap": "in-context memory for multi-session continuity; summarizing to save tokens when exact detail matters"
+  },
+  {
+    "id": "m2b-09",
+    "skill": "1.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A customer-onboarding chat agent holds long conversations, and testing shows the full history outgrows the context budget before a conversation is done. Cost per conversation must stay low, and the team accepts losing some fine detail from early turns. Which memory design fits best?",
+    "options": {
+      "A": "In-context memory that replays the complete history on every call until the conversation ends.",
+      "B": "No persistent memory, so each turn starts fresh and carries no history cost at all.",
+      "C": "In-context memory on a model with a larger context window, with max_tokens raised as history grows.",
+      "D": "Summarized memory, built by a well-specified summarizer prompt."
+    },
+    "answer": ["D"],
+    "why": "Summarized memory is the course pattern for conversations whose full history outgrows the context budget. It cuts token cost, and the accepted loss is the detail the summarizer did not keep.",
+    "why_not": {
+      "A": "Full replay overflows the window before the conversation ends.",
+      "B": "Stateless drops all prior context, so the agent loses the conversation.",
+      "C": "A bigger window only delays the overflow while cost grows each turn, and max_tokens limits only the output."
+    },
+    "source": "M2 S19",
+    "evidence": "Long-running conversational agents where the full history would outgrow the context budget before the conversation is done.",
+    "trap": "a bigger window or max_tokens instead of a memory pattern"
+  },
+  {
+    "id": "m2b-10",
+    "skill": "1.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A platform team keeps a 3,000-token security-review checklist in CLAUDE.md, so it loads into every Claude Code session. The checklist applies only to changes in authentication code, about one task in ten. The team must cut per-session token overhead without losing the checklist where it applies. What should they do?",
+    "options": {
+      "A": "Move the checklist into a Skill (SKILL.md) whose description matches authentication-review requests.",
+      "B": "Keep the checklist in CLAUDE.md, but compress it into fewer and denser bullet points.",
+      "C": "Paste the checklist into the first user message of each session instead of into CLAUDE.md.",
+      "D": "Delete the checklist, and add one CLAUDE.md line that asks Claude to review all authentication code with extra care."
+    },
+    "answer": ["A"],
+    "why": "A Skill loads its full instructions only when a request matches its description; until then, only its name and description use context. That suits instructions for a recurring subset of tasks.",
+    "why_not": {
+      "B": "CLAUDE.md stays a fixed overhead on every session, only slightly smaller.",
+      "C": "In-context instructions still load in every session and grow with it.",
+      "D": "A vague one-line reminder loses the checklist content where it applies."
+    },
+    "source": "M2 S19",
+    "evidence": "For instruction sets that apply to specific recurring tasks rather than to every session, Skills are a lower-overhead pattern than either alternative.",
+    "trap": "compressing always-on instructions instead of loading them on demand"
+  },
+  {
+    "id": "m2b-11",
+    "skill": "1.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "An orchestrator agent runs with write access to a production storage bucket and has an invoice-format Skill loaded. It delegates a log-cleanup subtask to a new subagent. Which TWO statements should shape this design? Select TWO.",
+    "options": {
+      "A": "The subagent resets to read-only permissions at delegation, so the parent's write access cannot reach it.",
+      "B": "The subagent starts without the parent's history or Skills, so the orchestrator must configure what it needs.",
+      "C": "The subagent continues the parent's conversation, so it already knows the bucket layout discussed earlier.",
+      "D": "The subagent inherits the parent's permission context, so the parent's write access also applies to it.",
+      "E": "The subagent should run on a larger model than the orchestrator, because delegated subtasks need more reasoning."
+    },
+    "answer": ["B", "D"],
+    "why": "A subagent starts clean, with no conversation history and no Skills unless you configure them. Permission scope does not reset at delegation, so the parent's write access carries over.",
+    "why_not": {
+      "A": "The course says permission scope is not reset at delegation.",
+      "C": "Conversation history does not carry over to a subagent.",
+      "E": "Delegation does not call for a larger model; this is an unrelated quick fix."
+    },
+    "source": "M2 S19",
+    "evidence": "Note that while Skills and conversation history do not carry over, subagents do inherit the permission context from the parent session; permission scope is not reset at delegation.",
+    "trap": "assuming that Skills and history carry over, or that permissions reset"
+  },
+  {
+    "id": "m2b-12",
+    "skill": "1.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Every vendor invoice goes through the same five steps: extract fields, validate totals, match the purchase order, flag mismatches, and post to the ledger. Inputs arrive in three known formats, and a wrong posting is expensive to undo. The team wants the most reliable and maintainable design. What should they build?",
+    "options": {
+      "A": "An agent with the five step tools registered, so that Claude chooses the order of steps for each invoice.",
+      "B": "A workflow that runs the five steps in code and calls Claude only inside the steps that need it.",
+      "C": "A planner agent and an executor agent that hand off each invoice through a structured plan artifact.",
+      "D": "An agent with every finance tool registered, so that it can also handle invoice types nobody has seen yet."
+    },
+    "answer": ["B"],
+    "why": "When you can write the exact steps in code, a workflow is the right call. An agent here adds context cost and transcript-only behavior without adding capability.",
+    "why_not": {
+      "A": "The path is known, so letting the model choose it adds non-determinism and cost.",
+      "C": "A multi-agent handoff adds coordination overhead to a fixed sequence.",
+      "D": "Registering every tool degrades tool selection, and the inputs are a known set."
+    },
+    "source": "M2 S27",
+    "evidence": "A workflow is the right call when you can write the exact steps in code, and an agent is the right call when you can specify the goal and the tools but not the path between them.",
+    "trap": "an agent or multi-agent design for a fixed sequence; over-tooling"
+  },
+  {
+    "id": "m2b-13",
+    "skill": "1.1",
+    "type": "single",
+    "select": 1,
+    "stem": "An IT help-desk assistant was built as a fixed pipeline of branches. Requests vary widely in content and structure, and the pipeline breaks whenever a request falls outside its predefined path. The team can state the goal and the tools, but not the exact sequence of steps. What change fits?",
+    "options": {
+      "A": "Add a new conditional branch to the pipeline each time an unhandled request type appears in the logs.",
+      "B": "Keep the pipeline, but move every step to a larger model so that it copes with unusual requests.",
+      "C": "Rebuild it as an agent: a tool-use loop over a scoped tool set with explicit exit conditions.",
+      "D": "Expand the system prompt so that it describes every request type the pipeline might receive."
+    },
+    "answer": ["C"],
+    "why": "An agent is the right call when you can specify the goal and the tools but not the path. Workflows where agents are needed break the first time an input falls outside the path.",
+    "why_not": {
+      "A": "Each new branch patches one case; the next off-path input breaks the pipeline again.",
+      "B": "A larger model does not change the fixed path that the inputs fall outside.",
+      "D": "More prompt text does not change the pipeline's fixed control flow."
+    },
+    "source": "M2 S27",
+    "evidence": "workflows where agents are needed break the first time an input falls outside the path.",
+    "trap": "more branches, a bigger model, or more prompt text for a path problem"
+  },
+  {
+    "id": "m2b-14",
+    "skill": "8.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A support agent has two tools: search_kb takes a query string, and lookup_order takes an order ID and a customer ID. Both descriptions say 'Use this to find information,' and logs show Claude often calls search_kb for order-status questions. Routing must be reliable. What should the developer change?",
+    "options": {
+      "A": "Rewrite both descriptions to state each tool's purpose, and add a line that names when not to call it.",
+      "B": "Add more required fields to lookup_order, so that its input schema looks even more different from search_kb's schema.",
+      "C": "Switch to a larger model, which can infer the right tool from the parameter names on their own.",
+      "D": "Add retry logic that re-sends the request whenever Claude calls search_kb for an order question."
+    },
+    "answer": ["A"],
+    "why": "Claude selects a tool by matching its description to the request, so identical descriptions are indistinguishable. An exclusion condition in each description resolves most wrong-tool bugs.",
+    "why_not": {
+      "B": "Tools with identical descriptions stay indistinguishable even when their input schemas look nothing alike.",
+      "C": "A larger model still routes on the descriptions, and they are identical.",
+      "D": "Retries repeat the same ambiguous choice; they do not fix the schema."
+    },
+    "source": "M2 S27",
+    "evidence": "The one sentence that resolves most wrong-tool bugs is the exclusion condition: a line in every description naming when not to call the tool",
+    "trap": "distinct schemas, a bigger model, or retries instead of fixing the description"
+  },
+  {
+    "id": "m2b-15",
+    "skill": "8.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "A CRM agent gets a new change_plan tool that edits a customer's subscription plan. In tests, the agent calls change_plan before it reads the current plan, and once it tried to change every account in a region at once. The team wants the tool schema itself to steer routing. Which TWO lines belong in the change_plan description? Select TWO.",
+    "options": {
+      "A": "\"IMPORTANT: be very careful whenever you use this tool.\"",
+      "B": "\"Takes customer_id and new_plan as strings and returns the updated record.\"",
+      "C": "\"Only call this tool after a read has confirmed the customer's current plan.\"",
+      "D": "\"Use this tool whenever a plan change might help the customer.\"",
+      "E": "\"Do not use this for bulk changes across many accounts.\""
+    },
+    "answer": ["C", "E"],
+    "why": "A restrictive description states what must be true before the call and what the tool must never be used for. The model can route on that language.",
+    "why_not": {
+      "A": "A vague warning gives no condition the model can route on.",
+      "B": "Restating the input fields adds no rule about when to call the tool.",
+      "D": "This widens routing, so the agent calls the tool whenever it infers a change might help."
+    },
+    "source": "M2 S18",
+    "evidence": "The restrictive description tells the agent when not to call the tool, what must be true before it is called, and what it should never be used for, in language the model can route on.",
+    "trap": "emphasis words or schema restatement instead of preconditions and exclusions"
+  },
+  {
+    "id": "m2b-16",
+    "skill": "8.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A file-management agent pauses before each delete_file call and asks an operator to approve it. When the operator declines, the code skips the call and appends nothing for that block, and the next API request fails. The loop must keep running after a rejection. What is the correct fix?",
+    "options": {
+      "A": "Append a tool_result with the same tool_use_id, whose content says the operator rejected the deletion.",
+      "B": "Run the deletion anyway, so every tool_use block gets a real result, and then log the operator's objection.",
+      "C": "Retry the same request with a higher max_tokens value, so that Claude can propose a different action.",
+      "D": "Send a plain-text user message saying that the deletion was declined, with no tool_result block in it."
+    },
+    "answer": ["A"],
+    "why": "Every tool_use block needs a matching tool_result in the next user turn, even when the call does not run. A rejection result keeps the history valid and tells the model what happened.",
+    "why_not": {
+      "B": "Running a rejected destructive call defeats the approval gate.",
+      "C": "The history stays malformed, so the retry fails the same way.",
+      "D": "A plain message leaves the tool_use block without its matching tool_result."
+    },
+    "source": "M2 S28",
+    "evidence": "Every tool_use block must be answered by a matching tool_result block in the immediately following user turn, with the same ID preserved exactly.",
+    "trap": "dropping the tool_result on rejection; retries; bypassing the gate"
+  },
+  {
+    "id": "m2b-17",
+    "skill": "6.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A claims pipeline was tested with 400 × 300-pixel thumbnails, but production will send the original high-resolution photos, several per request. Leadership wants no context-budget surprises at launch. What should the developer do before writing the ingestion code?",
+    "options": {
+      "A": "Raise max_tokens on each request, so that the larger production photos have more room in the budget.",
+      "B": "Run the visual-token formula on the largest expected production photo, and add a resize step if needed.",
+      "C": "Keep the thumbnail-based estimate, because the model downscales every large photo to thumbnail cost.",
+      "D": "Move to the newest and largest model tier, and rely on its extra capacity to absorb the larger photo tokens."
+    },
+    "answer": ["B"],
+    "why": "Images use context budget before Claude reads any text, and an original can cost many times a thumbnail. Measure with the largest production input; a resize step is often the fix.",
+    "why_not": {
+      "A": "max_tokens limits the output; image tokens use the input budget.",
+      "C": "Downscaling applies only above the model's limit; an original can still cost many times a thumbnail.",
+      "D": "The newest models accept larger images, so the originals can cost even more."
+    },
+    "source": "M2 S27",
+    "evidence": "so the formula needs to run against the largest input you expect in production rather than the inputs you have on hand.",
+    "trap": "testing with thumbnails; a bigger max_tokens or a bigger model"
+  },
+  {
+    "id": "m2b-18",
+    "skill": "6.1",
+    "type": "single",
+    "select": 1,
+    "stem": "An account-management agent injects the full transcript of every earlier session at the start of each new one. It worked in development, which used one long continuous session. In production, by the fifth short session it returns incomplete analyses, and the team plans to rewrite the tool descriptions. What should they do instead?",
+    "options": {
+      "A": "Rewrite each tool description with an exclusion condition, because incomplete results point to wrong tool choice.",
+      "B": "Move to a model with a larger context window, so that the accumulated transcripts fit for more sessions.",
+      "C": "Add a system-prompt line that tells the agent to ignore older sessions unless the user mentions them.",
+      "D": "Persist session history in external storage, and inject only the relevant subset at session start."
+    },
+    "answer": ["D"],
+    "why": "Accumulated in-context history fills the window before the agent can finish, which is a memory-architecture fault. External storage with selective injection fixes the cause.",
+    "why_not": {
+      "A": "The symptom looks like tool selection, but the cause is accumulated history in the window.",
+      "B": "A bigger window only delays the failure, and cost still grows with each session.",
+      "C": "A prompt line does not remove tokens; the full history is still sent."
+    },
+    "source": "M2 S20",
+    "evidence": "The fix was a one-hour refactor to external storage: pull accumulated session history out of the live context, persist it to a database, and inject only the relevant subset at session start.",
+    "trap": "misdiagnosis as tool selection; a bigger window; more prompt text"
+  },
+  {
+    "id": "m2b-19",
+    "skill": "7.2",
+    "type": "single",
+    "select": 1,
+    "stem": "A refund agent's issue_refund tool moves money and cannot be undone, and compliance requires human approval for every refund. The team proposes to ship now and add checks after the pilot shows where they are needed. Which design meets the requirement?",
+    "options": {
+      "A": "At session start, show the operator the agent's overall plan, and ask for one approval that covers the session.",
+      "B": "Let issue_refund run, then show each result to an operator, who can file a reversal request if needed.",
+      "C": "In the loop, pause on each issue_refund tool_use block, show its arguments, and run it only on approval.",
+      "D": "Add a system-prompt rule that tells Claude to always confirm with the user before it issues a refund."
+    },
+    "answer": ["C"],
+    "why": "An irreversible tool needs an in-loop gate, keyed to that tool, before it runs, and the gate belongs in the design now. Only that gate sees each concrete call the model proposes.",
+    "why_not": {
+      "A": "One up-front approval cannot gate a refund the model has not proposed yet.",
+      "B": "Approval after execution comes after the irreversible work is done.",
+      "D": "A prompt rule asks the model; it does not enforce a human check."
+    },
+    "source": "M2 S18",
+    "evidence": "A single up-front approval cannot gate a specific update the model has not yet proposed. Approving after execute_tool has run means the irreversible work is already done.",
+    "trap": "up-front or after-the-fact approval; a prompt rule as enforcement; adding HITL after launch"
+  },
+  {
+    "id": "m2b-20",
+    "skill": "6.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A contract-extraction service asks Claude to 'return only JSON that matches this schema' and then parses the reply. About 2% of untested contracts still break the parser, and the team has reworded the instruction three times. Downstream systems need every response to parse. What should the team do?",
+    "options": {
+      "A": "Reword the instruction once more in capital letters, and repeat it again at the very end of the prompt.",
+      "B": "Wrap the parser in try/except, and silently skip each contract whose reply fails to parse.",
+      "C": "Set temperature to 0, so that the model returns the same valid structure on every single call.",
+      "D": "Use structured outputs, so the API constrains the final response against the schema."
+    },
+    "answer": ["D"],
+    "why": "When prompt-level instructions still let untested inputs break the parser, output control belongs in the API. JSON outputs constrain the final response against a schema.",
+    "why_not": {
+      "A": "The failure is not a phrasing problem, so more rewording rarely works.",
+      "B": "Swallowing errors hides lost contracts instead of preventing bad output.",
+      "C": "Temperature changes sampling; it does not enforce a schema."
+    },
+    "source": "M2 S27",
+    "evidence": "When prompt-level instructions are not enough because untested inputs still break the parser, move output control into the API with structured outputs",
+    "trap": "more prompt text, temperature 0, or a try/except that swallows errors"
+  }
+]

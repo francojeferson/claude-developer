@@ -1,0 +1,88 @@
+# CCDV-F recall drill: bilingual audio script (Portuguese first, then English).
+# Built by study/tools/build_audio.py. Same syntax as cheatsheet-script.pt-en.txt.
+# Each question is followed by a silent pause for you to answer out loud. Then you hear the answer.
+# Every answer comes from ../cheatsheet.md. Nothing new is taught here.
+
+@section Rodada de recuperação | Recall round
+PT: Agora, uma rodada de recuperação. Eu faço a pergunta. Você responde em voz alta, durante a pausa. Depois, você ouve a resposta. Se errar, não se preocupe. Ouça a resposta com atenção, e siga em frente.
+EN: Now, a recall round. I ask the question. You answer out loud, during the pause. Then you hear the answer. If you miss one, do not worry. Listen to the answer carefully, and move on.
+
+@mark Reflex 1: enforcement
+PT: Reflexo um. A questão diz {must}, {never} ou {guarantee}. O que você escolhe?[[5s]] {Enforcement}. Um {PreToolUse hook} com {exit code} dois | uma regra de {deny} | a ferramenta removida | uma credencial com escopo limitado | ou um portão humano antes da chamada. Uma linha no {prompt} não é imposição.
+EN: Reflex one. The item says must, never, or guarantee. What do you choose?[[3s]] Enforcement. A PreToolUse hook with exit code two | a deny rule | the tool removed | a scoped credential | or a human gate before the call. A prompt line is not enforcement.
+
+@mark Reflex 2: hidden instructions
+PT: Reflexo dois. Instruções escondidas numa página {web}, num arquivo, num {email} ou no resultado de uma ferramenta. O que elas são?[[5s]] Dados. Não são ordens. Dê ao agente o {least privilege}, e coloque um {hook} nas ações sensíveis.
+EN: Reflex two. Hidden instructions in a web page, a file, an email, or a tool result. What are they?[[3s]] Data. Not commands. Give the agent least privilege, and put a hook on sensitive actions.
+
+@mark Reflex 3: building blocks
+PT: Reflexo três. A mesma capacidade, para vários {apps} ou times. O que você constrói?[[5s]] Um servidor {MCP}. Para um {app} só, uma {custom tool}. Para um procedimento de vez em quando, uma {Skill}. Para o time inteiro, um {plugin}.
+EN: Reflex three. The same capability for several apps or teams. What do you build?[[3s]] An MCP server. For one app only, a custom tool. For a procedure needed only sometimes, a Skill. For the whole team, a plugin.
+
+@mark Reflex 4: Batches API
+PT: Reflexo quatro. Ninguém está esperando, e o custo importa. O que você usa? E quanto tempo pode levar?[[5s]] A {Message Batches API}. Cerca de metade do preço. Até vinte e quatro horas. Cada requisição tem um {custom ID}, e os resultados voltam em qualquer ordem. Sem {multi-turn tool use}.
+EN: Reflex four. Nobody is waiting, and cost matters. What do you use? And how long can it take?[[3s]] The Message Batches API. About half the price. Up to twenty-four hours. Each request has a custom ID, and results come back in any order. No multi-turn tool use.
+
+@mark Reflex 5: streaming
+PT: Reflexo cinco. Um usuário está olhando a tela. O que você usa? E o que isso melhora?[[5s]] {Streaming}. Melhora a latência percebida. O tempo total continua o mesmo.
+EN: Reflex five. A user is watching. What do you use? And what does it improve?[[3s]] Streaming. It improves perceived latency. The total time stays the same.
+
+@mark Reflex 6: prompt caching
+PT: Reflexo seis. O mesmo preâmbulo longo em toda chamada. O que você faz? E quanto custa ler do {cache}, e escrever nele?[[6s]] Faça {cache} do prefixo estável. Conteúdo estável primeiro, volátil por último, com {cache_control} do tipo {ephemeral}. Ler custa um décimo do preço base. Escrever custa um vírgula vinte e cinco vezes esse preço, ou duas vezes esse preço na duração de uma hora. A duração padrão é de cinco minutos.
+EN: Reflex six. The same long preamble on every call. What do you do? And what does it cost to read from the cache, and to write to it?[[4s]] Cache the stable prefix. Stable content first, volatile content last, with cache control, type ephemeral. Reading costs one tenth of the base price. Writing costs one point two five times that price, or two times that price for the one-hour lifetime. The default lifetime is five minutes.
+
+@mark Reflex 7: output shape
+PT: Reflexo sete. A saída tem o formato errado, ou um caso de borda quebrou. O que você faz?[[5s]] Uma restrição de saída, com exemplos {few-shot}. Ou {structured outputs}. E confira o {stop_reason}.
+EN: Reflex seven. The output has the wrong shape, or an edge case breaks. What do you do?[[3s]] An output constraint, with few-shot examples. Or structured outputs. And check the stop reason.
+
+@mark Reflex 8: workflow or agent
+PT: Reflexo oito. Você conhece o caminho. O que você constrói? E se você conhece o objetivo, mas não o caminho?[[5s]] Caminho conhecido: um {workflow}. Objetivo conhecido, caminho não: um agente, com condições de saída, e um portão humano antes das chamadas irreversíveis.
+EN: Reflex eight. The path is known. What do you build? And if the goal is known, but the path is not?[[3s]] Known path: a workflow. Known goal, unknown path: an agent, with exit conditions, and a human gate before irreversible calls.
+
+@mark Reflex 9: context bloat
+PT: Reflexo nove. O contexto está inchado, ou a escolha de ferramentas piora depois de vários turnos. O que você faz?[[5s]] Enxugue a saída das ferramentas. Compacte antes do limite. Use um {subagent}, ou memória externa. Aumentar o {max tokens} está errado.
+EN: Reflex nine. The context is bloated, or tool selection gets worse after several turns. What do you do?[[3s]] Prune the tool output. Compact before the cap. Use a subagent, or external memory. Raising max tokens is wrong.
+
+@mark Reflex 10: wrong tool
+PT: Reflexo dez. O modelo escolhe a ferramenta errada. O que você corrige?[[5s]] As descrições. Diga quando usar e quando não usar, nas duas ferramentas. Se precisarem de textos cada vez mais longos, junte as ferramentas.
+EN: Reflex ten. The model picks the wrong tool. What do you fix?[[3s]] The descriptions. Say when to use and when not to, on both tools. If they need ever longer text, merge the tools.
+
+@mark Reflex 11: errors, part 1
+PT: Reflexo onze. Status quatrocentos e vinte e nove, quinhentos e vinte e nove, ou quinhentos. O que você faz? E com status quatrocentos, quatrocentos e um, quatrocentos e três, ou quatrocentos e quatro?[[6s]] Nos três primeiros: {backoff} com {jitter} e um teto, e respeite o {retry-after}. Nos quatro últimos: falhe rápido, e corrija a requisição.
+EN: Reflex eleven. Status four twenty-nine, five twenty-nine, or five hundred. What do you do? And with status four hundred, four oh one, four oh three, or four oh four?[[4s]] For the first three: back off with jitter and a cap, and honor retry after. For the last four: fail fast, and fix the request.
+
+@mark Reflex 11: errors, part 2
+PT: Ainda o reflexo onze. Uma recusa. Que status, e que {stop_reason}? E uma ferramenta que falhou: o que ela devolve? E quem é o dono dos {retries}?[[6s]] {HTTP} duzentos, com {stop_reason} {refusal}. Levante o erro e registre no {log}. A ferramenta devolve um {tool_result} com {is_error} igual a {true}. Os {retries} têm um único dono, porque o {SDK} já tenta de novo duas vezes.
+EN: Still reflex eleven. A refusal. Which status, and which stop reason? And a failed tool: what does it return? And who owns the retries?[[4s]] HTTP two hundred, with stop reason refusal. Raise it, and log it. The tool returns a tool result with is error set to true. Retries have one owner, because the SDK already retries twice.
+
+@mark Reflex 12: which model
+PT: Reflexo doze. Qual modelo? Quando você sobe, e quando você desce?[[5s]] Comece com o {Sonnet}. Suba para o {Opus} só quando a sua {eval} não atingir a meta. Desça para o {Haiku} só quando a sua {eval} permitir.
+EN: Reflex twelve. Which model? When do you move up, and when do you move down?[[3s]] Start with Sonnet. Move up to Opus only when your eval misses the bar. Move down to Haiku only when your eval allows it.
+
+@mark Loop: tool use
+PT: Agora, a mecânica. O {stop_reason} é {tool_use}. O que você faz?[[5s]] Acrescente o turno inteiro do assistente ao histórico, sem alterar nada. Execute a ferramenta. Envie um {tool_result}, com o mesmo {tool_use_id}, no próximo turno do usuário.
+EN: Now, the mechanics. The stop reason is tool use. What do you do?[[3s]] Append the whole assistant turn to the history, unchanged. Run the tool. Send a tool result, with the same tool use ID, in the next user turn.
+
+@mark Loop: stream
+PT: Em um {stream}, quando você executa a ferramenta? E quando grava o turno no histórico?[[5s]] Execute depois do {content_block_stop}. Grave o turno só depois do {message_stop}.
+EN: In a stream, when do you run the tool? And when do you commit the turn to history?[[3s]] Run it after content block stop. Commit the turn only after message stop.
+
+@mark Models: temperature
+PT: {Temperature} zero é determinístico? E o que mudou nos modelos mais novos?[[5s]] Não, não é. Os modelos mais novos rejeitam {temperature}, {top_p} e {top_k}. O {budget_tokens} está obsoleto. Use {adaptive thinking}, e ajuste o {effort}.
+EN: Is temperature zero deterministic? And what changed in the newest models?[[3s]] No, it is not. The newest models reject temperature, top p, and top k. Budget tokens is deprecated. Use adaptive thinking, and tune the effort.
+
+@mark Configuration: precedence and hooks
+PT: {Deny}, {ask} e {allow}. Quem vence? E qual {hook} pode bloquear?[[5s]] {Deny} vence {ask}, e {ask} vence {allow}. O {PreToolUse hook} pode bloquear. O {PostToolUse hook} não pode.
+EN: Deny, ask, and allow. Which one wins? And which hook can block?[[3s]] Deny beats ask, and ask beats allow. The PreToolUse hook can block. The PostToolUse hook cannot.
+
+@mark MCP: leaked key
+PT: Uma chave vazou no repositório. O que você faz?[[5s]] Rotacione a chave. O histórico do {git} guarda a chave.
+EN: A key leaked into the repository. What do you do?[[3s]] Rotate the key. Git history keeps it.
+
+@mark Life cycle
+PT: Escrever a {eval} é qual fase do ciclo de vida? E condicionar a promoção a ela?[[5s]] Escrever a {eval} é a fase {test}. Condicionar a promoção a ela é a fase {deploy}.
+EN: Writing the eval is which life cycle phase? And gating promotion on it?[[3s]] Writing the eval is test. Gating promotion on it is deploy.
+
+@section Fim da rodada | End of the round
+PT: Fim da rodada. Nos últimos vinte minutos da prova, revise todas as questões de selecionar duas ou selecionar três respostas. Boa sorte.
+EN: End of the round. In the last twenty minutes of the exam, go back over every select two and select three item. Good luck.

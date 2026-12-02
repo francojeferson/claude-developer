@@ -1,0 +1,21 @@
+00:00  Recall round (Rodada de recuperação)
+00:51  Reflex 1: enforcement
+02:01  Reflex 2: hidden instructions
+02:55  Reflex 3: building blocks
+03:53  Reflex 4: Batches API
+05:05  Reflex 5: streaming
+05:53  Reflex 6: prompt caching
+07:27  Reflex 7: output shape
+08:18  Reflex 8: workflow or agent
+09:21  Reflex 9: context bloat
+10:23  Reflex 10: wrong tool
+11:14  Reflex 11: errors, part 1
+12:29  Reflex 11: errors, part 2
+13:55  Reflex 12: which model
+14:46  Loop: tool use
+15:43  Loop: stream
+16:23  Models: temperature
+17:20  Configuration: precedence and hooks
+18:08  MCP: leaked key
+18:40  Life cycle
+19:22  End of the round (Fim da rodada)

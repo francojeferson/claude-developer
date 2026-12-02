@@ -1,0 +1,464 @@
+[
+  {
+    "id": "m5-01",
+    "skill": "2.5",
+    "type": "multi",
+    "select": 3,
+    "stem": "A working code-review agent will go to teams that never spoke to its author. Maintainability is the goal: each team must adapt it for a new customer without rewriting it. Select THREE things the package must include.",
+    "options": {
+      "A": "Customer-specific values exposed as parameters with documented defaults",
+      "B": "The first customer's values left hardcoded, so the template runs out of the box",
+      "C": "A written record of environment assumptions, expected inputs, and handled failure modes",
+      "D": "A bundled eval that proves the asset still works in a new context",
+      "E": "The agent split into loose scripts, so each team copies only the files it needs"
+    },
+    "answer": ["A", "C", "D"],
+    "why": "A template that runs is not yet packaged for reuse. Parameters, documented assumptions, and a bundled eval are the three things whose absence makes a template a dead end.",
+    "why_not": {
+      "B": "Hardcoded values force the next team to read and edit the loop; that is why the course's template could not be reused.",
+      "E": "Loose scripts are the most common wrong approach: teams copy and diverge them instead of configuring one asset."
+    },
+    "source": "M5 S03",
+    "evidence": "no parameters where customer-specific values belong, no documentation describing the assumptions, and no bundled eval proving the asset still works in a different context",
+    "trap": "'it runs, so it is reusable'; loose scripts look reusable"
+  },
+  {
+    "id": "m5-02",
+    "skill": "2.5",
+    "type": "single",
+    "select": 1,
+    "stem": "An accelerator passes every customer demo, but it stalls at a bank's first security review. The reviewer asks what data it touches, what identity it acts under, and what log it leaves. Which change gets the accelerator through the review?",
+    "options": {
+      "A": "Record more demo scenarios that show the agent handling edge cases correctly and safely",
+      "B": "Bundle the data touched, the identity acted under, and the action log into the package",
+      "C": "Add a system-prompt instruction that tells the agent to follow the bank's data-handling policy",
+      "D": "Move the accelerator to a larger model that has stronger built-in safety behavior"
+    },
+    "answer": ["B"],
+    "why": "A regulated reviewer needs the data touched, the identity, and the log. The course treats the audit log as part of the package, not as an extra.",
+    "why_not": {
+      "A": "Demos show behavior; they do not say what data, identity, and log the asset has.",
+      "C": "A prompt instruction creates no audit record and names no identity.",
+      "D": "A bigger model does not tell the reviewer what the asset touched or under which identity."
+    },
+    "source": "M5 S02",
+    "evidence": "An accelerator without these passes a demo and stalls at the first security review. Treat the audit log as part of the package.",
+    "trap": "more demos, prompt instructions, or a bigger model instead of an audit package"
+  },
+  {
+    "id": "m5-03",
+    "skill": "8.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Your team packaged an MCP server that reaches a document store. Each new customer must edit the server's source code to change which folders it can reach and to paste in credentials. Maintainability is the problem. Which packaging change fixes it?",
+    "options": {
+      "A": "Fork the server for each customer, and keep each customer's folders and keys on a separate branch",
+      "B": "Turn the server into an agent template, so the folder list and the keys live in the system prompt",
+      "C": "Expose scopes, per-customer paths, and credentials by reference as parameters, and document each tool input",
+      "D": "Give the server read access to the entire document store, so that no customer ever needs to change its scope"
+    },
+    "answer": ["C"],
+    "why": "An MCP server package documents each tool input and lets the installing team set the scope. Credentials go in by reference, so the server installs without code edits.",
+    "why_not": {
+      "A": "Forks copy and diverge, so each customer ends up with its own unmaintained version.",
+      "B": "This picks the wrong asset type, and keys in a prompt are not credentials by reference.",
+      "D": "Broad access breaks least privilege, and the installing team should control the scope."
+    },
+    "source": "M5 S02",
+    "evidence": "Document each tool input and let the installing team set the scope, so the server installs into a new environment without code edits.",
+    "trap": "fork per customer; wrong asset type; widen access instead of parameterizing scope"
+  },
+  {
+    "id": "m5-04",
+    "skill": "2.4",
+    "type": "multi",
+    "select": 3,
+    "stem": "Your pull request adds a pagination helper to an open-source tool's repository. The code does one thing, and you use it every day, but a month has passed with no review. Select THREE additions that let the maintainer verify it quickly.",
+    "options": {
+      "A": "A longer pull request description that explains in prose how the helper works",
+      "B": "The rest of your engagement application, so reviewers can see the helper in context",
+      "C": "A runnable example that shows the helper working",
+      "D": "A test that proves the helper's behavior",
+      "E": "A short statement of what the code assumes about its environment"
+    },
+    "answer": ["C", "D", "E"],
+    "why": "A maintainer accepts what they can verify. An example, a test, and an assumptions statement leave nothing for the reviewer to reverse-engineer.",
+    "why_not": {
+      "A": "The bar is a runnable example plus a test that proves the behavior, not a description of it.",
+      "B": "A sprawling contribution forces the reviewer to reconstruct your intent before evaluating it."
+    },
+    "source": "M5 S06",
+    "evidence": "Before opening a contribution, add the example that shows it running, the test that proves the behavior, and the short statement naming what it assumes.",
+    "trap": "more prose or more context instead of verifiable proof"
+  },
+  {
+    "id": "m5-05",
+    "skill": "2.4",
+    "type": "single",
+    "select": 1,
+    "stem": "During a customer engagement, you fixed a bug in an open-source MCP server. The fix is one line, and its test and example are ready. You want to open the pull request today. What must happen first?",
+    "options": {
+      "A": "Open the pull request now, because the maintainer's review will flag any licensing problem",
+      "B": "Remove the customer's name from the commit message and comments, then open the pull request",
+      "C": "Grow the fix into a full sample application, so that the maintainer sees the bug in context",
+      "D": "Confirm you have the right to contribute the engagement code, and attribute prior work"
+    },
+    "answer": ["D"],
+    "why": "Rights and attribution decide whether a contribution can be accepted at all, so they come before technical review. If you cannot clear the constraint, escalate to the owner.",
+    "why_not": {
+      "A": "The rights check is a gate before technical review; it is not the reviewer's job.",
+      "B": "Removing names does not confirm that you have the right to contribute engagement code.",
+      "C": "A bigger contribution is harder to verify; the fix should stay focused."
+    },
+    "source": "M5 S05",
+    "evidence": "Licensing and attribution decide whether a contribution can be accepted at all, which is why they come before the technical review.",
+    "trap": "letting technical review catch licensing; anonymizing is not rights clearance"
+  },
+  {
+    "id": "m5-06",
+    "skill": "2.1",
+    "type": "single",
+    "select": 1,
+    "stem": "An insurer asks for an agent that will 'help adjusters close claims faster.' You are writing the requirements record before design starts. Which statement is a valid functional requirement?",
+    "options": {
+      "A": "The agent makes adjusters noticeably more productive, so the team closes claims faster than today",
+      "B": "Claim data is processed only in the insurer's home country, as the insurance regulator requires",
+      "C": "The agent sorts each claim into one of four severity tiers and never approves a payout without sign-off",
+      "D": "The agent runs on Amazon Bedrock under the insurer's existing AWS role and is billed to its current AWS account"
+    },
+    "answer": ["C"],
+    "why": "A functional requirement is a checkable statement of what the system must do. The tier sorting and the sign-off rule can each become an eval line and a review criterion.",
+    "why_not": {
+      "A": "This restates the business goal; nobody can design against it or verify it.",
+      "B": "Data residency is an infrastructure requirement, not a functional one.",
+      "D": "The platform and identity are design choices, not functional requirements."
+    },
+    "source": "M5 S07A",
+    "evidence": "A functional requirement names what the system must do, stated with enough detail to check.",
+    "trap": "vague goal or infrastructure constraint posing as a functional requirement"
+  },
+  {
+    "id": "m5-07",
+    "skill": "2.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "A hospital network wants an agent that drafts discharge summaries for clinicians. Before anyone picks a platform, you must derive the infrastructure requirements. Select TWO valid infrastructure requirements.",
+    "options": {
+      "A": "Each draft cites the chart entries that it used",
+      "B": "Patient data is processed only in the hospital's country, as its health-data law requires",
+      "C": "The assistant should feel quick and dependable to the clinicians who use it",
+      "D": "The prompt includes three example summaries written by senior clinicians",
+      "E": "Responses return within 4 seconds at the 95th percentile, measured from the hospital network"
+    },
+    "answer": ["B", "E"],
+    "why": "Infrastructure requirements are checkable non-functional constraints. Residency tied to its regulation and latency measured where the users are both qualify.",
+    "why_not": {
+      "A": "Citing chart entries is a system behavior, so it is a functional requirement.",
+      "C": "This is not checkable; it names no measurable target.",
+      "D": "A prompt with examples is a design choice, not an infrastructure requirement."
+    },
+    "source": "M5 S07A",
+    "evidence": "Latency, scale, residency, and identity are the infrastructure requirements that most often decide the deployment platform",
+    "trap": "uncheckable wording; functional behavior or design choice posing as infrastructure"
+  },
+  {
+    "id": "m5-08",
+    "skill": "2.2",
+    "type": "single",
+    "select": 1,
+    "stem": "A team is in the design phase for a regulated customer whose data must be processed in its own region. Nobody has confirmed that the preferred platform's regional option meets this rule. The deadline is close, so the lead wants to start building on the team's usual platform now. What should the team do?",
+    "options": {
+      "A": "Hold the design-to-build gate until the chosen platform is confirmed to meet the residency rule",
+      "B": "Start building on the usual platform now, and move the workload at deployment if review flags it",
+      "C": "Start building now, and add a system-prompt rule that tells the model to keep the data in-region",
+      "D": "Merge design and build into one phase to recover time, with a single gate before deployment"
+    },
+    "answer": ["A"],
+    "why": "A gate is where a regulated engagement keeps control. The team does not move from design to build until the platform satisfies the residency requirement.",
+    "why_not": {
+      "B": "A residency failure found at review forces a rebuild, the most expensive place to find it.",
+      "C": "The platform answers where data is processed; code and prompt text do not.",
+      "D": "A one-off experiment may collapse phases, but a regulated deployment cannot."
+    },
+    "source": "M5 S07C",
+    "evidence": "You do not move from design to build until the platform satisfies the residency requirement",
+    "trap": "skipping a gate under deadline; prompt text as a residency control"
+  },
+  {
+    "id": "m5-09",
+    "skill": "2.2",
+    "type": "single",
+    "select": 1,
+    "stem": "After launch, the operations dashboards show that a new user group in another region now sends 30% of traffic. Latency for that group misses the target. Under the systems life cycle, what is the right next step?",
+    "options": {
+      "A": "Lower max_tokens in production right away, so the slow region gets shorter replies sooner",
+      "B": "Switch that region's traffic to another platform directly in production, since operate owns live changes",
+      "C": "Note the finding in the operations runbook, and keep watching the dashboard until the annual review",
+      "D": "Feed the finding back into requirements, then take the change through design, test, and deploy gates"
+    },
+    "answer": ["D"],
+    "why": "The iterate phase feeds production findings back into requirements. The new latency constraint then passes through the normal phases and gates.",
+    "why_not": {
+      "A": "A parameter tweak skips the life cycle and does not change where the platform runs.",
+      "B": "A platform change is a design decision; making it directly in production skips the gates.",
+      "C": "Operate observes, but iterate must feed the finding back into requirements, not park it."
+    },
+    "source": "M5 S07C",
+    "evidence": "Iterate: feed production findings back into requirements",
+    "trap": "hotfix in production instead of closing the life-cycle loop"
+  },
+  {
+    "id": "m5-10",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A regulated insurer runs all production workloads on AWS. Its compliance agreement says prompts and outputs must stay inside its own AWS boundary, under AWS identity. The team is starting a new Messages API integration. Which deployment meets the constraint?",
+    "options": {
+      "A": "Claude Platform on AWS, accessed and billed through the insurer's AWS account with Anthropic model IDs",
+      "B": "Claude in Amazon Bedrock, with AWS identity and regional routing inside the insurer's AWS boundary",
+      "C": "The first-party Claude API, with the Anthropic API key stored in the insurer's AWS secret store",
+      "D": "Google Vertex AI with a regional endpoint in the same geography as the insurer's AWS region"
+    },
+    "answer": ["B"],
+    "why": "Bedrock uses AWS identity and keeps data inside the customer's AWS boundary. That matches the existing compliance agreement, so no new residency review is needed.",
+    "why_not": {
+      "A": "Claude Platform on AWS is reached through the AWS account, but Anthropic runs its inference outside the AWS boundary.",
+      "C": "An Anthropic key on the first-party API moves identity and data outside the AWS boundary, wherever the key is stored.",
+      "D": "Vertex AI uses the Google Cloud identity and boundary, so the data leaves the AWS boundary the insurer cleared."
+    },
+    "source": "M5 S08",
+    "evidence": "Bedrock uses AWS identity and keeps data inside the customer's AWS boundary; Vertex uses Google Cloud identity and boundary.",
+    "trap": "'on AWS' is not 'inside the AWS boundary'; where a key is stored does not change where inference runs"
+  },
+  {
+    "id": "m5-11",
+    "skill": "5.3",
+    "type": "multi",
+    "select": 3,
+    "stem": "A ticket classifier calls Claude through the alias `sonnet`. Last night the alias advanced to a new version: the JSON now carries an extra wrapper field, and the downstream schema validator rejects every response. No application code changed. Select THREE changes that stop the next upstream update from becoming a production incident.",
+    "options": {
+      "A": "Loosen the schema validator so that it accepts both the old and the new output shapes",
+      "B": "Reference a pinned full model ID instead of the moving alias",
+      "C": "Keep the prior pinned version available as a rollback target",
+      "D": "Add a system-prompt rule that tells the model never to change its output format",
+      "E": "Run each new version through the eval suite against the pinned baseline before promotion"
+    },
+    "answer": ["B", "C", "E"],
+    "why": "The root cause is an unpinned deployment. A pin makes updates deliberate, a retained prior version turns a regression into a rollback, and the eval gate catches shape changes before production.",
+    "why_not": {
+      "A": "A validator hotfix repairs the symptom and leaves the unpinned deployment in place.",
+      "D": "Prompt text does not stop the alias from resolving to a new version, so the change stays untracked."
+    },
+    "source": "M5 S09",
+    "evidence": "Keep the prior pinned version available so a regression is a rollback rather than a hotfix. Gate the new version through your eval before you promote it",
+    "trap": "hotfix the parser; prompt wording is not version control"
+  },
+  {
+    "id": "m5-12",
+    "skill": "5.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A contract-review agent runs on a pinned model version that scores well on its bundled eval suite. A newer snapshot is now available, and the team wants it in production. Reliability is the priority. Which rollout should the team use?",
+    "options": {
+      "A": "Point the model setting at the family alias, so the service always runs the newest snapshot",
+      "B": "Replace the pinned ID in every environment at once, because newer snapshots lead public benchmarks",
+      "C": "Send some traffic to the new version, compare with the pinned baseline, then promote or roll back",
+      "D": "Promote the new version after some manual spot checks, and delete the old pinned ID to keep config clean"
+    },
+    "answer": ["C"],
+    "why": "The eval suite is the deployment gate. A portion of traffic goes to the new version, the results are compared with the pinned baseline, and the team promotes or rolls back.",
+    "why_not": {
+      "A": "An alias is a moving target, so every later update becomes an untracked production change.",
+      "B": "Public benchmarks are not your eval, and a full switch removes the comparison and the safe rollback.",
+      "D": "Spot checks are not the eval gate, and deleting the prior pinned version removes the rollback target."
+    },
+    "source": "M5 S08",
+    "evidence": "Gate promotion on the eval suite. Send a new version to a portion of traffic, compare against the pinned baseline, and promote or roll back on the result.",
+    "trap": "'newer is better'; spot checks instead of an eval gate"
+  },
+  {
+    "id": "m5-13",
+    "skill": "2.6",
+    "type": "single",
+    "select": 1,
+    "stem": "A team pins the full model ID for its extraction service. Engineers edit the system prompt directly in a shared settings store that keeps no history. After one edit, extraction accuracy drops, and nobody can restore the earlier prompt. Which change fixes this maintainability problem?",
+    "options": {
+      "A": "Version the prompt and the asset with the code, and keep the prior version for rollback",
+      "B": "Add automatic retries at a lower temperature whenever an extraction fails its format check",
+      "C": "Move the service to a larger model, so that small prompt edits have less effect on accuracy",
+      "D": "Point the service at the model alias, so that upstream model fixes recover the lost accuracy"
+    },
+    "answer": ["A"],
+    "why": "Pinning the model covers only one source of change. The prompt and the asset also need version control next to the code, with the prior version kept for rollback.",
+    "why_not": {
+      "B": "Retries and temperature tune the call; they cannot restore the earlier prompt.",
+      "C": "A bigger model does not make a prompt change tracked or reversible.",
+      "D": "An alias adds a second untracked source of change instead of removing one."
+    },
+    "source": "M5 S08",
+    "evidence": "Then version the prompt and the asset alongside the code. Finally, keep the prior version available so the regression can be rolled back.",
+    "trap": "retries, temperature, or a bigger model instead of version control"
+  },
+  {
+    "id": "m5-14",
+    "skill": "2.6",
+    "type": "single",
+    "select": 1,
+    "stem": "To cut release overhead, a team lead proposes that some workloads reference the moving alias `sonnet` instead of a pinned full model ID. The team's rule is that nothing it ships may change without a deliberate decision. Which workload can use the alias without breaking that rule?",
+    "options": {
+      "A": "A packaged accelerator that other teams will configure and deploy for their own customers",
+      "B": "A production classifier whose JSON output feeds a strict downstream parser",
+      "C": "A regulated customer's agent, where the contract requires a tested rollback path",
+      "D": "A two-day throwaway prototype that tests an idea and never touches production"
+    },
+    "answer": ["D"],
+    "why": "Pinning is for what ships. A throwaway prototype that never reaches production can follow a moving alias.",
+    "why_not": {
+      "A": "An accelerator ships to other teams, so an alias would turn upstream updates into silent changes there.",
+      "B": "An alias move can change the output shape and break the parser.",
+      "C": "A rollback needs a retained pinned version; an alias gives nothing fixed to roll back to."
+    },
+    "source": "M5 S08",
+    "evidence": "For a throwaway prototype that never touches production, a moving alias is fine: pinning is for what ships.",
+    "trap": "applying the production rule to a prototype, or the prototype shortcut to production"
+  },
+  {
+    "id": "m5-15",
+    "skill": "2.6",
+    "type": "single",
+    "select": 1,
+    "stem": "The same agent runs on the first-party Claude API for one customer and on Google Vertex AI for another. Both deployments use the alias `sonnet`, with the same code and the same prompt. Eval scores now differ between the two. What is the most likely cause, and the fix?",
+    "options": {
+      "A": "Default temperature differs by platform; set temperature to 0 on both deployments",
+      "B": "The alias can resolve to different versions per platform; pin the full model ID on each platform",
+      "C": "The prompt leaves room for variation; add more instructions so that both outputs converge",
+      "D": "Vertex AI serves a lighter model tier than the first-party API; move both customers to the first-party API"
+    },
+    "answer": ["B"],
+    "why": "Aliases evolve and may resolve to different versions on different platforms. A pinned full model ID on each platform, in that platform's format, fixes the snapshot.",
+    "why_not": {
+      "A": "Temperature does not change which version the alias resolves to.",
+      "C": "More prompt text cannot fix a difference in the model version underneath.",
+      "D": "The same model runs on several platforms, and a move ignores each customer's cloud and compliance needs."
+    },
+    "source": "M5 S08",
+    "evidence": "Aliases such as Opus and Sonnet are convenient, but they evolve over time and may resolve to different versions across deployment platforms.",
+    "trap": "temperature or prompt tuning for a versioning problem"
+  },
+  {
+    "id": "m5-16",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A support assistant's users work in the customer's own cloud region, far from the first-party API endpoint. A trace shows that the network round trip takes most of each response time; generation time is small. The customer does not need new features on release day. Which change best cuts latency?",
+    "options": {
+      "A": "Lower max_tokens on every request, so that each response finishes and reaches the user sooner",
+      "B": "Switch to a smaller, faster model, so that the generation step takes less time per request",
+      "C": "Add client-side retries with a shorter timeout, so that slow requests are cut off and sent again",
+      "D": "Move the workload to the cloud platform in the customer's region, then re-measure from there"
+    },
+    "answer": ["D"],
+    "why": "Latency depends on where the platform runs relative to the users. An in-region platform shortens the round trip, and its trade-off, later feature access, does not matter here.",
+    "why_not": {
+      "A": "Fewer output tokens shorten generation, but the round trip, not generation, dominates.",
+      "B": "A smaller model also targets generation time; it does not bring the endpoint closer to the users.",
+      "C": "Retries add round trips; they do not shorten the distance that each request travels."
+    },
+    "source": "M5 S11",
+    "evidence": "A platform running in the customer's own cloud region can reduce round-trip time compared to a first-party endpoint located farther away.",
+    "trap": "parameter tuning (max_tokens, smaller model, retries) when the cause is placement"
+  },
+  {
+    "id": "m5-17",
+    "skill": "2.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "A procurement and security team must sign off on the platform for a customer in one cloud region. Your current evidence is a latency benchmark from a developer laptop and a table of published per-token prices. Select TWO changes that make the comparison defensible.",
+    "options": {
+      "A": "Measure latency from the customer's actual region, with the customer's actual payload",
+      "B": "Re-run the laptop benchmark 100 times and report the median to remove network noise",
+      "C": "Rank the platforms by published per-token price, because token rates drive most of the bill",
+      "D": "Compare total cost per call on each platform, with egress, platform fees, and integration effort",
+      "E": "Prefer the platform the team shipped on before, because a faster build lowers the total cost"
+    },
+    "answer": ["A", "D"],
+    "why": "A defensible comparison measures latency where the customer is and cost as the total per call. Laptop numbers and token prices hide the round-trip penalty and the real cost.",
+    "why_not": {
+      "B": "More laptop runs still hide the round-trip penalty that appears in the customer's region.",
+      "C": "Per-token rates are broadly aligned; egress, platform fees, and integration effort move the total.",
+      "E": "Familiarity shows how fast the team can build, not whether the choice will pass review."
+    },
+    "source": "M5 S19",
+    "evidence": "latency from the customer's region, compliance against their existing certification, and cost as the total per call rather than the token price alone",
+    "trap": "measuring from the wrong place; cheapest token price; familiarity"
+  },
+  {
+    "id": "m5-18",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A regulated financial customer already holds its compliance certification on Google Cloud, and its security team treats data residency as pass-or-fail. Your team plans a two-week latency and cost bake-off across four platforms before it chooses. What should you do?",
+    "options": {
+      "A": "Skip the full bake-off, and place the workload on Google Vertex AI, where the customer is certified",
+      "B": "Run the full bake-off, and pick the platform with the best weighted latency, compliance, and cost score",
+      "C": "Pick the first-party Claude API for earliest feature access, and plan the re-certification later",
+      "D": "Pick the platform the team knows best, and record the residency gap for the contract review"
+    },
+    "answer": ["A"],
+    "why": "When compliance is already pass-or-fail, that constraint decides the placement on its own. The cloud the customer has already certified wins because it needs no re-certification.",
+    "why_not": {
+      "B": "A weighted score treats a pass-or-fail rule as a trade-off, which a regulated customer will not accept.",
+      "C": "A customer certified on one cloud is unlikely to re-certify on another for earlier features.",
+      "D": "Familiarity optimizes for the wrong test, and a residency gap found at contract review costs a rebuild."
+    },
+    "source": "M5 S11",
+    "evidence": "When the customer's compliance requirement is already pass-or-fail, skip the full comparison. That constraint determines the placement on its own.",
+    "trap": "treating a pass-or-fail compliance rule as a weighted trade-off; familiarity"
+  },
+  {
+    "id": "m5-19",
+    "skill": "7.1",
+    "type": "single",
+    "select": 1,
+    "stem": "An API request starts a Claude Code task that fetches a supplier web page; a next Claude call then updates records through an MCP server. One page held hidden text that told the agent to delete records, and the next call obeyed it. Security is the priority. Which change fixes the root cause?",
+    "options": {
+      "A": "Mark the seam as a trust boundary, and wrap the fetched content so that the next call treats it as data",
+      "B": "Add a line to the next call's system prompt that asks the model to be careful with instructions in web pages",
+      "C": "Lower the temperature of the next call, so that its behavior stays predictable and repeatable",
+      "D": "Route the next call to a larger model that is better at noticing injected instructions"
+    },
+    "answer": ["A"],
+    "why": "Fetched content is untrusted when it reaches the next component. The fix is a control at the seam that treats that content as data, not as instructions.",
+    "why_not": {
+      "B": "A polite prompt line is not a seam control; the fetched text still crosses as instructions.",
+      "C": "Temperature does not change whether fetched text is treated as instructions.",
+      "D": "A bigger model is not a boundary control, so the unmarked seam stays open."
+    },
+    "source": "M5 S15",
+    "evidence": "Put a control there that treats fetched content as data rather than instructions, exactly as the security work taught.",
+    "trap": "prompt wording is not enforcement; temperature; bigger model"
+  },
+  {
+    "id": "m5-20",
+    "skill": "7.2",
+    "type": "single",
+    "select": 1,
+    "stem": "In a multi-component app, the API layer validates input, and the Claude Code task's fetched content is wrapped as data. The MCP server that reaches the customer database has full read-write access 'to avoid permission errors', but its role needs only reads. A security review is next week. What should change?",
+    "options": {
+      "A": "Keep full access, and add a system-prompt rule that says the server may only read from the database",
+      "B": "Scope the MCP server to least-privilege, read-only access, and log every access it makes",
+      "C": "Keep full access, because the other two seams already have their controls in place",
+      "D": "Scope it to read-only, but fall back to full access whenever a request fails a permission check"
+    },
+    "answer": ["B"],
+    "why": "The app is only as contained as its most privileged seam. Scoping the MCP server to the access its role needs, and logging that access, closes the weak point.",
+    "why_not": {
+      "A": "A prompt rule does not remove the write access that a steered action could use.",
+      "C": "One over-scoped component is the weak point even when every other component is scoped.",
+      "D": "A fallback to full access restores the broad scope that a steered action could use."
+    },
+    "source": "M5 S14",
+    "evidence": "The application is only as contained as its most privileged seam, which means a single component scoped too broadly becomes the weak point even when every other component is properly scoped.",
+    "trap": "prompt rule instead of removed capability; 'the other seams are fine'"
+  }
+]

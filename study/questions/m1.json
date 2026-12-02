@@ -1,0 +1,282 @@
+[
+  {
+    "id": "m1-01",
+    "skill": "5.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A team's unit test asserts that a Claude-written product summary exactly equals a stored string. The test passes on some runs and fails on others, although every summary is correct. Which change makes the test reliable?",
+    "options": {
+      "A": "Set temperature to 0 and keep the exact-match assertion, because temperature 0 makes the model return identical text on every call and removes sampling.",
+      "B": "Retry the failing test until it passes three runs in a row, then mark the feature as verified.",
+      "C": "Assert the properties that must hold (fields present, values in range, output parses); use a model-graded judge for meaning.",
+      "D": "Move to a larger model, because larger models always return the same wording for the same prompt."
+    },
+    "answer": ["C"],
+    "why": "Sampling makes identical inputs return different wording. Test the properties that must hold, and use a model-graded judge when you need to judge meaning.",
+    "why_not": {
+      "A": "Temperature 0 makes output more repeatable but does not guarantee identical output.",
+      "B": "Retries hide the flakiness; they do not fix the test design.",
+      "D": "Model size does not remove sampling."
+    },
+    "source": "M1 S02",
+    "evidence": "Instead, assert on the property that must hold: a required field is present, a value is in range, the structure parses.",
+    "trap": "temperature 0 as a guarantee; retry treats the symptom; bigger model"
+  },
+  {
+    "id": "m1-02",
+    "skill": "5.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "Select TWO statements about temperature and sampling that are correct.",
+    "options": {
+      "A": "Temperature 0 guarantees identical output across calls.",
+      "B": "A lower temperature concentrates probability on the most likely tokens, so output is more repeatable.",
+      "C": "A higher temperature makes classification output more accurate.",
+      "D": "On the newest Claude models, non-default values for `temperature`, `top_p`, or `top_k` return a 400 error.",
+      "E": "Temperature selects which model tier handles the request."
+    },
+    "answer": ["B", "D"],
+    "why": "Lower temperature gives more repeatable output. The newest models reject non-default sampling parameters and are steered through prompting.",
+    "why_not": {
+      "A": "Temperature 0 is more repeatable but never guaranteed identical.",
+      "C": "A higher temperature spreads the distribution; the label can vary.",
+      "E": "Temperature shapes sampling; it does not choose a model."
+    },
+    "source": "M1 S02",
+    "evidence": "Setting temperature, top_p, or top_k returns a 400 error, and behavior on those models is steered through prompting instead.",
+    "trap": "temperature as a guarantee or a quality lever"
+  },
+  {
+    "id": "m1-03",
+    "skill": "5.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A support assistant passed every test in development, where sessions had three short turns. In production, sessions reach 80 turns with large tool results. Some calls now return cut-off answers with stop reason `model_context_window_exceeded`. Which fix addresses the cause?",
+    "options": {
+      "A": "Raise the temperature so the model writes shorter, less detailed answers and stays under the ceiling.",
+      "B": "Wait for the model to drop the oldest turns on its own, then re-send the same request in a new call.",
+      "C": "Switch the same request to streaming, which enlarges the context window while the answer is generated.",
+      "D": "Trim or summarize history, and prune bulky tool results, in the app before each call."
+    },
+    "answer": ["D"],
+    "why": "The context window is a fixed token budget. The application must trim or summarize history before each call.",
+    "why_not": {
+      "A": "Temperature does not control window size.",
+      "B": "The model never silently drops old turns; it rejects oversize input or truncates output.",
+      "C": "Streaming changes how output is delivered, not the budget."
+    },
+    "source": "M1 S02",
+    "evidence": "Either way, keeping a long session running requires the application to trim or summarize history before each call.",
+    "trap": "parameter tweak; wishful automatic behavior; delivery mode"
+  },
+  {
+    "id": "m1-04",
+    "skill": "5.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A team classifies support tickets with the most capable tier at high reasoning effort. Cost and latency are too high. Their eval shows the task needs no multi-step reasoning. Which next step follows the course's guidance?",
+    "options": {
+      "A": "Run the same eval on a smaller tier with reasoning off; adopt it if quality holds.",
+      "B": "Raise the effort setting, because higher effort makes the large tier answer faster on simple tasks.",
+      "C": "Add a fixed `budget_tokens` value to cap thinking cost, which is the current control on every model.",
+      "D": "Move up to an even more capable tier so that one pass is enough and retries disappear."
+    },
+    "answer": ["A"],
+    "why": "Move down a tier only when an eval shows the quality drop is acceptable. Reasoning is wasted on lookups and classification.",
+    "why_not": {
+      "B": "Higher effort adds thinking tokens; it does not speed up simple work.",
+      "C": "`budget_tokens` is deprecated and returns 400 on the newest models.",
+      "D": "A bigger tier raises cost and latency for a task that does not need it."
+    },
+    "source": "M1 S03",
+    "evidence": "The practical default is to start with Sonnet, move up a tier only when an eval shows the current tier missing your quality bar, and move down to Haiku only when an eval shows the quality drop is acceptable for the task.",
+    "trap": "bigger model; effort as a speed knob; deprecated budget_tokens"
+  },
+  {
+    "id": "m1-05",
+    "skill": "5.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A developer says: 'To make the model think harder about contract clauses, we must switch from Sonnet to Opus.' What is the most accurate correction?",
+    "options": {
+      "A": "Thinking is available only on the Opus tier, so the model choice and the reasoning mode are the same decision.",
+      "B": "Reasoning is a separate per-request setting; tune effort first and change tier only if an eval requires it.",
+      "C": "Reasoning mode is fixed per account when the organization is created, so it cannot be changed for a single request.",
+      "D": "Reasoning depth is set with a fixed `budget_tokens` value, which every current model still accepts."
+    },
+    "answer": ["B"],
+    "why": "Model choice and reasoning mode are independent levers. Reasoning is configured per call.",
+    "why_not": {
+      "A": "Thinking is not tied to one tier.",
+      "C": "Reasoning is a per-call setting, not an account setting.",
+      "D": "`budget_tokens` is deprecated and returns 400 on the newest generations."
+    },
+    "source": "M1 S03",
+    "evidence": "Choosing which model to run is one decision. Whether the model reasons before answering is a separate decision you make per call.",
+    "trap": "two levers merged into one; deprecated control"
+  },
+  {
+    "id": "m1-06",
+    "skill": "5.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A prompt asks Claude to return a JSON object. The content is correct, but key casing and key order vary between calls. Two extra paragraphs of instructions did not help. What is the most direct fix?",
+    "options": {
+      "A": "Raise the temperature so the model explores more formats.",
+      "B": "Send the same prompt many times so the model learns the format.",
+      "C": "Add one or two correct input-output examples to the prompt.",
+      "D": "Move to a larger tier without changing the prompt."
+    },
+    "answer": ["C"],
+    "why": "Examples show the exact shape that a description keeps missing. One or two correct examples often fix this faster than more instruction text.",
+    "why_not": {
+      "A": "Higher temperature increases variation.",
+      "B": "Repeated prompts do not train the model.",
+      "D": "A bigger tier costs more and does not target the format problem."
+    },
+    "source": "M1 S04",
+    "evidence": "Move to one-shot or multi-shot when the output has a specific structure, casing, or edge case that a description keeps missing.",
+    "trap": "temperature; examples mistaken for training; bigger model"
+  },
+  {
+    "id": "m1-07",
+    "skill": "5.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "Select TWO correct statements about few-shot examples in a prompt.",
+    "options": {
+      "A": "Examples sit in the prompt and show the model the exact shape of the answer; they are not training data.",
+      "B": "Examples permanently retrain the model, so later calls need none.",
+      "C": "Examples lower the per-call token cost because answers become shorter.",
+      "D": "Each example costs tokens on every call and uses context budget.",
+      "E": "Few-shot prompting is required for every classification task."
+    },
+    "answer": ["A", "D"],
+    "why": "Examples are prompt content. They show the output shape and add tokens on every call, so add the fewest that make output reliable.",
+    "why_not": {
+      "B": "Nothing is retrained; the examples must be sent each time.",
+      "C": "Examples add input tokens; they do not lower cost.",
+      "E": "A well-specified task can pass zero-shot."
+    },
+    "source": "M1 S04",
+    "evidence": "Each example you add costs tokens on every call and consumes context budget, so the choice trades quality against cost.",
+    "trap": "examples as training; examples as a cost saver"
+  },
+  {
+    "id": "m1-08",
+    "skill": "5.2",
+    "type": "single",
+    "select": 1,
+    "stem": "A teammate says the Python SDK reaches newer models than raw HTTP calls, so the team must never call the endpoint directly. Which response is most accurate?",
+    "options": {
+      "A": "Correct: the SDK calls a separate endpoint, so raw REST cannot reach the newer models at all.",
+      "B": "The SDK is a thin layer over the same REST API; it reaches the same API and model.",
+      "C": "Correct: the SDK runs part of the model on the client machine to reduce server load.",
+      "D": "Incorrect: raw REST is always faster, because the SDK adds an extra network hop to every call."
+    },
+    "answer": ["B"],
+    "why": "The SDK and raw REST reach the same API and the same model. The SDK only saves boilerplate.",
+    "why_not": {
+      "A": "There is no separate SDK-only endpoint.",
+      "C": "The model runs on Anthropic's side, not in the SDK.",
+      "D": "The SDK is not an extra network hop; it builds the same HTTP request."
+    },
+    "source": "M1 S05",
+    "evidence": "The SDK and raw REST reach the same API and the same model.",
+    "trap": "SDK mistaken for a different service"
+  },
+  {
+    "id": "m1-09",
+    "skill": "5.2",
+    "type": "multi",
+    "select": 2,
+    "stem": "A service must issue many Claude requests concurrently without blocking its application thread. Select TWO correct statements about async patterns in the official SDKs.",
+    "options": {
+      "A": "The TypeScript SDK requires a separate async client class.",
+      "B": "Async clients convert requests into batch jobs that finish within 24 hours.",
+      "C": "The Python SDK exposes `AsyncAnthropic`, which uses non-blocking async/await.",
+      "D": "Async clients lower the per-token price of each request.",
+      "E": "In TypeScript, the standard client is Promise-based, so you `await` calls directly."
+    },
+    "answer": ["C", "E"],
+    "why": "Python has an async client class. The TypeScript client is already Promise-based. Both still return in real time.",
+    "why_not": {
+      "A": "TypeScript has no separate async client class.",
+      "B": "Async clients are real time; batch is a separate API.",
+      "D": "Async changes concurrency, not price."
+    },
+    "source": "M1 S05",
+    "evidence": "In the TypeScript SDK the standard Anthropic client is Promise-based, so you await calls directly. There is no separate async client class.",
+    "trap": "async confused with batch; async confused with cheaper"
+  },
+  {
+    "id": "m1-10",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A product has two workloads: a chat panel where users watch answers appear, and a nightly job that scores 50,000 documents for a report read the next morning. Which pairing fits?",
+    "options": {
+      "A": "Message Batches API for the chat panel, and streaming for the nightly scoring job.",
+      "B": "Synchronous calls in a loop for both, to keep one code path.",
+      "C": "Message Batches API for both, because batch is always cheaper.",
+      "D": "Streaming for the chat panel; Message Batches API for the nightly job."
+    },
+    "answer": ["D"],
+    "why": "Match the request shape to whether a user is waiting. A watching user needs streaming. A job with nobody waiting fits batch, which costs less per token.",
+    "why_not": {
+      "A": "This reverses both workloads.",
+      "B": "A synchronous loop at that volume hits rate limits and gains nothing for the batch job.",
+      "C": "Batch can take up to 24 hours, which fails a live chat."
+    },
+    "source": "M1 S05",
+    "evidence": "This suits offline pipelines, evaluation runs, and bulk jobs where no user is waiting on each result and cost matters more than turnaround time.",
+    "trap": "one pattern for everything"
+  },
+  {
+    "id": "m1-11",
+    "skill": "2.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "Select TWO correct statements about the Message Batches API.",
+    "options": {
+      "A": "Each result returns in under one second.",
+      "B": "You submit many requests in one call, receive an identifier, and poll for completion.",
+      "C": "It is the best fit for a live chat interface.",
+      "D": "It removes the need for authentication.",
+      "E": "Jobs can take up to 24 hours and run at a lower per-token cost."
+    },
+    "answer": ["B", "E"],
+    "why": "Batch is a submit-and-poll pattern for bulk offline work. It trades latency for a lower per-token cost.",
+    "why_not": {
+      "A": "Batch is slow by design.",
+      "C": "A live chat needs real-time or streaming calls.",
+      "D": "Batch calls are authenticated like any other API call."
+    },
+    "source": "M1 S05",
+    "evidence": "Batch jobs can take up to 24 hours to complete and run at a lower per-token cost in exchange for that latency.",
+    "trap": "batch confused with real time"
+  },
+  {
+    "id": "m1-12",
+    "skill": "5.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A product manager estimates the monthly cost of a new feature by counting the words in the documents users upload. What should the engineer correct?",
+    "options": {
+      "A": "Count tokens across the whole request and response, because tokens are the unit of pricing and budget.",
+      "B": "Count characters and divide by four, which is a fixed ratio that holds for every Claude model and every language.",
+      "C": "Count only the user's message, because the system prompt, history, and tool results are not billed.",
+      "D": "Count API calls, because the price of a call does not depend on how long the request is."
+    },
+    "answer": ["A"],
+    "why": "Pricing and the context budget are both measured in tokens, and everything in the request and response counts.",
+    "why_not": {
+      "B": "Characters per token depend on the tokenizer and differ between model generations.",
+      "C": "System prompt, history, tool definitions, and tool results all count as tokens.",
+      "D": "Cost scales with tokens, not with call count alone."
+    },
+    "source": "M1 S02",
+    "evidence": "Tokens are the unit of both pricing and budget, so when you estimate what a feature costs or whether an input fits, you are counting tokens, not words.",
+    "trap": "wrong unit of measure"
+  }
+]

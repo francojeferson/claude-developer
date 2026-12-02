@@ -1,0 +1,132 @@
+# CCDV-F cheat sheet: bilingual audio script (Portuguese first, then English).
+# Built by study/tools/build_audio.py. The facts are the same as in cheatsheet-script.txt and ../cheatsheet.md.
+#
+# Syntax
+#   @section PT title | EN title   chapter, soft chime, and the title spoken in both languages
+#   @mark Chapter title            chapter marker only (nothing is spoken)
+#   @pause 2.5                     extra silence, in seconds
+#   PT: ...   then   EN: ...       one paragraph. Portuguese is spoken first, then English.
+#   {term}                         an English exam term. It is spoken in English inside a Portuguese sentence.
+#   a | b | c                      list items. Each item gets its own pause.
+#   [[3s]]                         silence of 3 seconds (think time)
+# Write numbers as words. Keep one idea per sentence. Do not use quotes or dashes.
+
+@section Boas-vindas | Welcome
+PT: Este é o resumo em áudio da prova {CCDV-F}. Esta é a edição bilíngue. Cada parágrafo vem primeiro em português, e depois em inglês. Quando você ouvir um termo em inglês no meio de uma frase em português, é de propósito. É a palavra exata que aparece na prova. Ouça na noite anterior à prova, e também no caminho até ela. Sem pressa. Você não precisa anotar nada.
+EN: This is the CCDV-F audio cheat sheet. This is the bilingual edition. Each paragraph comes first in Portuguese, and then in English. In the Portuguese parts, the English terms are on purpose. They are the exact words from the exam. Listen the evening before the exam, and on the way to it. Take your time. You do not need to take notes.
+
+@section A prova em números | The exam in numbers
+PT: A prova tem cinquenta e três questões, para fazer em cento e vinte minutos. A nota para passar é setecentos e vinte, numa escala de cem a mil. Só a sua nota total conta. Responda todas as questões, porque uma questão em branco vale zero. E conte quantas respostas cada questão pede.
+EN: The exam has fifty-three items, in one hundred twenty minutes. The pass mark is seven hundred twenty, on a scale from one hundred to one thousand. Only your total score counts. Answer every item, because a blank scores zero. And count how many answers each item wants.
+
+@section Onde estão os pontos | Where the marks are
+PT: Aplicações e integração vale trinta e três por cento. Seleção e otimização de modelos vale dezessete por cento. Agentes e {workflows} vale quinze por cento. Engenharia de {prompt} e de contexto vale onze por cento. Ferramentas e {MCP} vale onze por cento. Segurança vale oito por cento. {Claude Code} vale três por cento. E {evals} vale três por cento.
+EN: Applications and integration is worth thirty-three percent. Model selection and optimization is worth seventeen percent. Agents and workflows is worth fifteen percent. Prompt and context engineering is worth eleven percent. Tools and MCP is worth eleven percent. Security is worth eight percent. Claude Code is worth three percent. And evals are worth three percent.
+
+PT: Os três primeiros domínios, juntos, valem cerca de sessenta e cinco por cento da prova. {Claude Code} e {evals}, juntos, valem só uns seis por cento.
+EN: The first three domains, together, are worth about sixty-five percent of the exam. Claude Code and evals, together, are worth only about six percent.
+
+@section Os doze reflexos | The twelve reflexes
+PT: Agora, os doze reflexos. Um reflexo é uma regra rápida. Você vê um sinal na questão, e já sabe que tipo de resposta escolher. E também que tipo de resposta evitar.
+EN: Now, the twelve reflexes. A reflex is a fast rule. You see a signal in the question, and you already know which kind of answer to pick. And which kind of answer to avoid.
+
+@mark Reflex 1: enforcement
+PT: Reflexo um. Quando a questão disser {must}, {never} ou {guarantee}, escolha {enforcement}, a imposição de verdade. A imposição é uma destas: um {PreToolUse hook} que termina com {exit code} dois | uma regra de {deny} | remover a ferramenta | uma credencial com escopo limitado, a {scoped credential} | ou um portão humano antes da chamada, o {human gate}. Uma linha no {prompt} não é imposição. Uma linha no {CLAUDE.md} também não é.
+EN: Reflex one. When an item says must, never, or guarantee, choose enforcement. Enforcement means one of these: a PreToolUse hook that exits with code two | a deny rule | removing the tool | a scoped credential | or a human gate before the call. A prompt line is not enforcement. A CLAUDE.md line is not enforcement either.
+
+@mark Reflex 2: hidden instructions are data
+PT: Reflexo dois. Instruções escondidas numa página {web}, num arquivo, num {email} ou no resultado de uma ferramenta são dados. Não são ordens. Mantenha esse conteúdo separado das suas instruções. Dê ao agente o menor privilégio possível, o {least privilege}. Coloque um {hook} nas ações sensíveis. Não escolha {temperature}. Não escolha uma frase educada no {system prompt}. Não escolha um modelo maior. E não escolha a ideia de que os seus usuários são confiáveis. O ataque chega pelo conteúdo.
+EN: Reflex two. Hidden instructions in a web page, a file, an email, or a tool result are data. They are not commands. Keep them apart from your instructions. Give the agent least privilege. Put a hook on sensitive actions. Do not choose temperature. Do not choose a polite system line. Do not choose a bigger model. And do not choose the idea that your users are trusted. The attack comes through the content.
+
+@mark Reflex 3: which building block
+PT: Reflexo três. Qual componente escolher? A mesma capacidade para vários {apps} ou times: construa um servidor {MCP}. Para um {app} só: uma ferramenta personalizada, a {custom tool}. Um procedimento que você só precisa de vez em quando: uma {Skill}. Um pacote para o time inteiro: um {plugin}. O básico de arquivos e de {shell}: as ferramentas nativas, as {built-in tools}.
+EN: Reflex three. Which building block? The same capability for several apps or teams: build an MCP server. One app only: a custom tool. A procedure that you need only sometimes: a Skill. A bundle for the whole team: a plugin. File and shell basics: the built-in tools.
+
+@mark Reflex 4: Batches API
+PT: Reflexo quatro. Ninguém está esperando, e o custo importa: use a {Message Batches API}. Ela custa cerca de metade do preço. Leva até vinte e quatro horas. Cada requisição tem um {custom ID}. Os resultados voltam em qualquer ordem. E ela não suporta uso de ferramentas em vários turnos, o {multi-turn tool use}. Chamadas síncronas em paralelo são a resposta errada. Reduzir o {max tokens} também é errado. E usar o menor modelo também é errado.
+EN: Reflex four. Nobody is waiting, and cost matters: use the Message Batches API. It costs about half. It takes up to twenty-four hours. Each request has a custom ID. Results come back in any order. And it does not support multi-turn tool use. Parallel synchronous calls are the wrong answer. Lower max tokens is also wrong. And so is the smallest model.
+
+@mark Reflex 5: streaming
+PT: Reflexo cinco. Tem um usuário olhando a tela: use {streaming}. O {streaming} melhora a latência percebida. O tempo total continua o mesmo.
+EN: Reflex five. A user is watching: stream. Streaming improves perceived latency. The total time stays the same.
+
+@mark Reflex 6: prompt caching
+PT: Reflexo seis. O mesmo preâmbulo longo em toda chamada: faça {cache} do prefixo estável. Coloque o conteúdo estável primeiro. Coloque o conteúdo volátil por último. Marque o ponto de corte com {cache_control}, tipo {ephemeral}. Um único caractere alterado antes desse ponto causa um {cache miss}. Agora, os números. Ler do {cache} custa um décimo do preço base de entrada. Escrever no {cache} custa um vírgula vinte e cinco vezes esse preço, na duração de cinco minutos. Ou duas vezes esse preço, na duração de uma hora. A duração padrão é de cinco minutos. Para conferir, olhe o campo {cache_read_input_tokens} no {usage}.
+EN: Reflex six. The same long preamble on every call: cache the stable prefix. Put stable content first. Put volatile content last. Mark the breakpoint with cache control, type ephemeral. One changed character before the breakpoint is a cache miss. Now, the numbers. Reading from the cache costs one tenth of the base input price. Writing to the cache costs one point two five times that price, for the five-minute lifetime. Or two times that price, for the one-hour lifetime. The default lifetime is five minutes. To check it, look at the cache read input tokens field in the usage.
+
+@mark Halfway
+PT: Metade dos reflexos já passou. Respire um instante.
+EN: Halfway through the reflexes. Take a breath.
+@pause 2.0
+
+@mark Reflex 7: output shape
+PT: Reflexo sete. A saída veio no formato errado, ou um caso de borda quebrou. Adicione uma restrição de saída e exemplos {few-shot}. Ou use {structured outputs}. Escrever mais palavras está errado. Pedir para ser conciso está errado. Aumentar a {temperature} está errado. E mesmo com {structured outputs}, confira o {stop_reason}. Procure por {refusal} e por {max_tokens}.
+EN: Reflex seven. The output has the wrong shape, or an edge case breaks. Add an output constraint and few-shot examples. Or use structured outputs. More words are wrong. Being concise is wrong. A higher temperature is wrong. And even with structured outputs, check the stop reason. Look for refusal, and for max tokens.
+
+@mark Reflex 8: workflow or agent
+PT: Reflexo oito. Você conhece o caminho: construa um {workflow}. Você conhece o objetivo, mas não o caminho: construa um agente. Dê ao agente condições de saída. E ponha um portão humano antes das chamadas irreversíveis.
+EN: Reflex eight. The path is known: build a workflow. The goal is known, but the path is not: build an agent. Give the agent exit conditions. And put a human gate before irreversible calls.
+
+@mark Reflex 9: context bloat
+PT: Reflexo nove. O contexto está inchado. Ou a escolha de ferramentas piora depois de vários turnos. Enxugue a saída das ferramentas, o {prune}. Compacte antes de chegar ao limite. Use um {subagent}. Ou use memória externa. Aumentar o {max tokens} está errado. Comprar uma janela de contexto maior também está errado.
+EN: Reflex nine. The context is bloated. Or tool selection gets worse after a number of turns. Prune the tool output. Compact before the cap. Use a subagent. Or use external memory. Raising max tokens is wrong. Buying a bigger window is wrong.
+
+@mark Reflex 10: wrong tool
+PT: Reflexo dez. O modelo escolhe a ferramenta errada: corrija as descrições. Diga quando usar a ferramenta, e quando não usar. Faça isso nas duas ferramentas. Se as descrições precisarem de textos cada vez mais longos, junte as duas ferramentas em uma. Renomear está errado. Adicionar mais ferramentas está errado. Um modelo maior está errado.
+EN: Reflex ten. The model picks the wrong tool: fix the descriptions. Say when to use the tool, and when not to. Do it on both tools. If the descriptions need ever longer text, merge the two tools. Renaming is wrong. Adding more tools is wrong. A bigger model is wrong.
+
+@mark Reflex 11: errors
+PT: Reflexo onze. Erros. Status quatrocentos e vinte e nove, quinhentos e vinte e nove, e quinhentos: espere e tente de novo, com {backoff} e {jitter}, e com um teto. E respeite o {retry-after}. Status quatrocentos, quatrocentos e um, quatrocentos e três, e quatrocentos e quatro: falhe rápido e corrija a requisição. Uma recusa é {HTTP} duzentos, com {stop_reason} {refusal}. Levante o erro e registre no {log}. Uma ferramenta que falhou devolve um {tool_result} com {is_error} igual a {true}. Dê um único dono para os {retries}, porque o {SDK} já tenta de novo duas vezes.
+EN: Reflex eleven. Errors. Status four twenty-nine, five twenty-nine, and five hundred: back off with jitter and a cap. And honor retry after. Status four hundred, four oh one, four oh three, and four oh four: fail fast, and fix the request. A refusal is HTTP two hundred, with stop reason refusal. Raise it, and log it. A failed tool returns a tool result with is error set to true. Give retries one owner, because the SDK already retries twice.
+
+@mark Reflex 12: which model
+PT: Reflexo doze. Qual modelo usar? Comece com o {Sonnet}. Suba para o {Opus} só quando a sua {eval} não atingir a meta. Desça para o {Haiku} só quando a sua {eval} permitir. Usar o maior modelo por padrão é o erro mais comum. E também o mais caro.
+EN: Reflex twelve. Which model? Start with Sonnet. Move up to Opus only when your eval misses the bar. Move down to Haiku only when your eval allows it. Using the biggest model by default is the most common mistake. And the most expensive one.
+
+@mark End of the reflexes
+PT: Esses foram os doze reflexos.
+EN: That was all twelve reflexes.
+
+@section Mecânica do {loop} | Loop mechanics
+PT: A {API} não guarda estado. Ela é {stateless}. Você reenvia o histórico a cada chamada. Quando o {stop_reason} é {end_turn}, o modelo terminou. Quando o {stop_reason} é {tool_use}, execute a ferramenta. Depois, envie um {tool_result}, com o mesmo {tool_use_id}, no próximo turno do usuário.
+EN: The API is stateless. You resend the history on every call. When the stop reason is end turn, the model is done. When the stop reason is tool use, run the tool. Then send a tool result, with the same tool use ID, in the next user turn.
+
+PT: Antes disso, acrescente ao histórico o turno inteiro do assistente, sem alterar nada. Inclua os blocos de {thinking}.
+EN: Before that, append the whole assistant turn to the history, unchanged. Include the thinking blocks.
+
+PT: Agora, o {stream}. Os eventos chegam nesta ordem: {message_start} | {content_block_start} | {content_block_delta} | {content_block_stop} | {message_delta} | e {message_stop}. Execute a ferramenta depois do {content_block_stop}. Só grave o turno no histórico depois do {message_stop}.
+EN: Now, a stream. The events come in this order: message start | content block start | content block delta | content block stop | message delta | and message stop. Run a tool after content block stop. Commit the turn to history only after message stop.
+
+@section Modelos | Models
+PT: {Temperature} zero não é determinístico. Os modelos mais novos rejeitam {temperature}, {top_p} e {top_k}. O {budget_tokens} está obsoleto. Use {adaptive thinking}, e ajuste o {effort}. Use {thinking} só para problemas difíceis, com vários passos.
+EN: Temperature zero is not deterministic. The newest models reject temperature, top p, and top k. Budget tokens is deprecated. Use adaptive thinking, and tune the effort. Use thinking for hard, multi-step problems only.
+
+@section Configuração | Configuration
+PT: Os modos de permissão são: {plan} | {default} | {accept edits} | {auto} | {don't ask} | e {bypass permissions}. {Deny} vence {ask}. E {ask} vence {allow}. O modo {don't ask} é para {CI}, com uma lista de permissões, a {allow list}. O modo {bypass} é só para uma máquina descartável.
+EN: The permission modes are: plan | default | accept edits | auto | don't ask | and bypass permissions. Deny beats ask. And ask beats allow. Don't ask is for CI, with an allow list. Bypass is for a disposable machine only.
+
+PT: Um arquivo de regras, com {paths} e um padrão {glob}, tem escopo. Uma pasta sozinha não define escopo. Um {PreToolUse hook} pode bloquear. Um {PostToolUse hook} não pode. Um {subagent} começa limpo. Ele não herda as {skills}. No {Agent SDK}, defina o {setting sources} de forma explícita.
+EN: A rules file with a paths glob is scoped. A folder alone is not scope. A PreToolUse hook can block. A PostToolUse hook cannot. A subagent starts clean. It does not inherit skills. In the Agent SDK, set setting sources explicitly.
+
+@section {MCP} | MCP
+PT: {Standard I O} é um subprocesso local. {HTTP} é para servidores remotos e compartilhados. Os escopos são: {local} | {user} | {project} | e {enterprise}. Segredos são referências a variáveis, nunca escritos direto no arquivo. Uma chave vazada precisa ser rotacionada, porque o histórico do {git} guarda a chave. {OAuth} serve para identidade por usuário. Uma chave em variável de ambiente serve para identidade de serviço.
+EN: Standard I O is a local subprocess. HTTP is for remote, shared servers. The scopes are: local | user | project | and enterprise. Secrets are variable references, never inline. A leaked key must be rotated, because git history keeps it. OAuth is for per-user identity. An environment variable key is for service identity.
+
+@section Plataformas | Platforms
+PT: A nuvem que o cliente já usa, e a conformidade, decidem. O {Bedrock} mantém os dados dentro do limite da {AWS}. O {Claude Platform on AWS} roda a inferência fora desse limite. Fixe o {model ID} completo. Guarde a versão anterior. E só promova uma versão passando pelo {eval gate}.
+EN: The customer's existing cloud and compliance decide. Bedrock keeps data inside the AWS boundary. Claude Platform on AWS runs inference outside that boundary. Pin the full model ID. Keep the previous version. And promote only through the eval gate.
+
+@section Ciclo de vida | Life cycle
+PT: As fases são: {requirements} | {design} | {build} | {test} | {deploy} | {operate} | e {iterate}. Escrever a {eval} é a fase {test}. Condicionar a promoção a essa {eval} é a fase {deploy}. Uma regra de residência de dados é um {requirement}. A plataforma é uma escolha de {design}.
+EN: The phases are: requirements | design | build | test | deploy | operate | and iterate. Writing the eval is test. Gating promotion on that eval is deploy. A residency rule is a requirement. The platform is a design choice.
+
+@section As respostas erradas clássicas | The standard wrong answers
+PT: Estas são as respostas erradas clássicas. Quando você vir uma delas numa questão, desconfie.
+EN: These are the standard wrong answers. When you see one of them in an item, be suspicious.
+
+PT: {Increase max tokens}, aumentar o limite de {tokens} | {raise temperature}, aumentar a temperatura | {a bigger model}, um modelo maior | {one more prompt line}, mais uma linha no {prompt} | {retry}, tentar de novo | {swallow the exception}, engolir a exceção | {trust internal users}, confiar nos usuários internos | {use the latest alias}, usar o {alias latest} | {one up-front approval}, uma única aprovação no início | e {approval after the action}, aprovação depois da ação.
+EN: Increase max tokens | raise temperature | a bigger model | one more prompt line | retry | swallow the exception | trust internal users | use the latest alias | one up-front approval | and approval after the action.
+
+@section Os últimos vinte minutos | The last twenty minutes
+PT: Nos últimos vinte minutos da prova, revise todas as questões de selecionar duas ou selecionar três respostas. Conte as suas escolhas. Responda todas as questões em branco. Boa sorte. Você consegue.
+EN: In the last twenty minutes of the exam, go back over every select two and select three item. Count your picks. Answer every blank. Good luck. You can do this.

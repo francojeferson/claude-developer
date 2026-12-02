@@ -1,0 +1,465 @@
+[
+  {
+    "id": "api-01",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A retailer must classify 60,000 product reviews every night, and the results are needed within a day. Cost is the main constraint. The current job calls `messages.create()` synchronously in a loop. Which change best fits this workload?",
+    "options": {
+      "A": "Run the calls concurrently with `AsyncAnthropic` and raise `max_retries`, so that the job finishes sooner when it hits rate limits.",
+      "B": "Lower `max_tokens` on each call and stream every response, so that each request finishes sooner and costs less.",
+      "C": "Submit the requests through the Message Batches API, poll until the batch ends, and match results by `custom_id`.",
+      "D": "Move the job to the largest model, so that fewer reviews need a second pass and the total spend goes down."
+    },
+    "answer": ["C"],
+    "why": "The Message Batches API runs requests asynchronously at 50% of standard prices, and one batch holds up to 100,000 requests. Most batches finish within an hour; the maximum is 24 hours.",
+    "why_not": {
+      "A": "Concurrency makes the job faster, not cheaper, and retries give no discount.",
+      "B": "A smaller `max_tokens` only caps output length, and streaming is a transport option; neither gives the batch discount.",
+      "D": "A larger model costs more per token, so it works against the cost constraint."
+    },
+    "source": "API python/claude-api/batches.md",
+    "evidence": "The Batches API (POST /v1/messages/batches) processes Messages API requests asynchronously at 50% of standard prices.",
+    "trap": "parallel sync calls with retries; parameter tuning; bigger model"
+  },
+  {
+    "id": "api-02",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A report service calls `client.messages.create()` without streaming and sets `max_tokens=64000`, because some reports are very long. The Python SDK raises `ValueError` before it sends the request. A user waits for each report, so latency matters. What should the developer do?",
+    "options": {
+      "A": "Call `client.messages.stream()` and read the complete reply with `get_final_message()`.",
+      "B": "Lower `max_tokens` to 4,000 so that the SDK accepts the non-streaming call, and keep the rest of the code unchanged.",
+      "C": "Wrap the call in a retry loop with exponential backoff until the SDK accepts the request.",
+      "D": "Send each report through the Message Batches API, which accepts long outputs without a client-side guard."
+    },
+    "answer": ["A"],
+    "why": "The SDK refuses non-streaming requests that it estimates will run past about 10 minutes. Streaming removes that guard, and `get_final_message()` still returns the full message.",
+    "why_not": {
+      "B": "Long reports would stop early with `stop_reason: \"max_tokens\"`.",
+      "C": "The guard rejects the same request every time; a retry changes nothing.",
+      "D": "Batches are asynchronous and can take up to 24 hours, but a user is waiting."
+    },
+    "source": "API python/claude-api/streaming.md",
+    "evidence": "The SDK refuses non-streaming requests it estimates will exceed ~10 minutes (idle connections drop).",
+    "trap": "lower max_tokens; retry treats the symptom; batch for interactive work"
+  },
+  {
+    "id": "api-03",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A team consumes raw events from `messages.create(..., stream=True)`. For cost tracking, its logger must record why each response stopped and how many output tokens it used. Which event should the logger read for these values?",
+    "options": {
+      "A": "`message_start`, because it opens the stream and carries the message metadata.",
+      "B": "`content_block_stop`, because it fires when the last text block of the reply is complete and closed.",
+      "C": "`content_block_delta`, because it carries each incremental chunk as the model writes it.",
+      "D": "`message_delta`, because it carries message-level updates such as the stop reason and usage."
+    },
+    "answer": ["D"],
+    "why": "The `message_delta` event carries message-level updates: `stop_reason` and usage. The Python streaming example reads `output_tokens` from it.",
+    "why_not": {
+      "A": "`message_start` fires once at the beginning, before the response has stopped.",
+      "B": "`content_block_stop` marks the end of one content block, not the message-level result.",
+      "C": "`content_block_delta` carries incremental content such as `text_delta`, not the stop reason."
+    },
+    "source": "API python/claude-api/streaming.md",
+    "evidence": "message_delta | Message-level updates | Contains stop_reason, usage",
+    "trap": "first or last event confusion"
+  },
+  {
+    "id": "api-04",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A company runs all its Claude workloads on Amazon Bedrock. It now needs a nightly 50,000-request classification job at the lowest token price, and a developer plans to port the team's Message Batches API code. What should the architect conclude?",
+    "options": {
+      "A": "Port the code unchanged, because Bedrock exposes every Claude API endpoint with the same request format and pricing.",
+      "B": "Message Batches is not offered on Bedrock; run this job on the first-party Claude API or use a different approach.",
+      "C": "Send the Message Batches beta header on the Bedrock requests, so that the endpoint is enabled for the account.",
+      "D": "Stream every request instead, because streamed requests on Bedrock are billed at the batch discount."
+    },
+    "answer": ["B"],
+    "why": "The platform table (columns 1P, P-AWS, Bedrock, Vertex, Foundry) marks Message Batches as available on the first-party API and Claude Platform on AWS only. For a missing feature, use the first-party API or another approach.",
+    "why_not": {
+      "A": "Feature support differs per platform; check the availability table first.",
+      "C": "The table marks Batches as not supported on Bedrock, not as beta; a header cannot add it.",
+      "D": "The 50% discount comes from the Batches API; streaming is a transport option."
+    },
+    "source": "API shared/platform-availability.md",
+    "evidence": "Message Batches | Yes | Yes | No | No | No",
+    "trap": "assume platform parity; beta header as a fix"
+  },
+  {
+    "id": "api-05",
+    "skill": "2.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A support chatbot answers the first turn well, but on the second turn it has forgotten the user's name and order number. Reliability matters. Each request sends the system prompt and only the newest user message. Which change fixes the cause?",
+    "options": {
+      "A": "Add a system-prompt line that tells Claude to remember everything the user said in earlier turns.",
+      "B": "Raise `max_tokens`, so that the model can keep more of the conversation in its context window.",
+      "C": "Store each user and assistant turn in the app, and send the full history with every request.",
+      "D": "Move to a larger model with a bigger context window, so that it retains the earlier turns."
+    },
+    "answer": ["C"],
+    "why": "The Messages API is stateless. The app must send the full conversation history on every request.",
+    "why_not": {
+      "A": "A prompt line cannot recall turns that the request does not contain.",
+      "B": "`max_tokens` caps the output length; it does not store history.",
+      "D": "Model size does not change the stateless API; context comes only from the request."
+    },
+    "source": "API python/claude-api/README.md",
+    "evidence": "The API is stateless - send the full conversation history each time",
+    "trap": "ask the model nicely; bigger model; max_tokens"
+  },
+  {
+    "id": "api-06",
+    "skill": "2.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "A Message Batches job has ended. Most results are `succeeded`, but some are `errored` with error type `invalid_request`, and some are `expired`. Reliability matters: every item must be processed. Select TWO correct actions.",
+    "options": {
+      "A": "Resubmit the `invalid_request` items unchanged, because batch errors are transient server faults.",
+      "B": "Fix the `invalid_request` items before you submit them again.",
+      "C": "Wait for the `expired` items, because they complete later under the same batch ID.",
+      "D": "Re-run the whole batch, because a batch whose results mix success and failure is invalid.",
+      "E": "Submit the `expired` items again."
+    },
+    "answer": ["B", "E"],
+    "why": "An `invalid_request` error is a validation error: fix the request, then retry. The documented handling for an `expired` result is to resubmit it.",
+    "why_not": {
+      "A": "A validation error repeats until the request is fixed; only server errors are safe to retry as is.",
+      "C": "The batch has already ended; expired items need a new submission.",
+      "D": "Each request has its own result; re-running succeeded items wastes money."
+    },
+    "source": "API python/claude-api/batches.md",
+    "evidence": "Validation error - fix request and retry",
+    "trap": "blind retry; wait it out; redo everything"
+  },
+  {
+    "id": "api-07",
+    "skill": "5.4",
+    "type": "multi",
+    "select": 2,
+    "stem": "A team caches a 6,000-token system prompt with a breakpoint on its last block, yet every request shows `cache_read_input_tokens: 0`. Cost is the constraint. The code builds `system = f\"Now: {datetime.now()}. \" + POLICY` and `tools = [TOOLS[n] for n in enabled_names]`, where `enabled_names` is a Python `set`. Select TWO changes that restore cache hits.",
+    "options": {
+      "A": "Remove the timestamp from the system prompt, and pass the current date later in the newest user message.",
+      "B": "Change the breakpoint to `\"ttl\": \"1h\"`, so that entries live long enough for later requests to read them.",
+      "C": "Add `cache_control` markers to every system and message block, so that more prefixes are cached.",
+      "D": "Build the tool list in a fixed order, for example sorted by tool name.",
+      "E": "Lower `max_tokens`, so that each response writes fewer tokens to the cache."
+    },
+    "answer": ["A", "D"],
+    "why": "Caching is a prefix match. The timestamp changes the system bytes on every request, and iterating a `set` can reorder the tools, which render first.",
+    "why_not": {
+      "B": "A longer TTL cannot help when the prefix bytes differ on every request.",
+      "C": "A request allows at most 4 breakpoints, and no marker fixes a changing prefix.",
+      "E": "`max_tokens` limits output; it does not change the cached prefix."
+    },
+    "source": "API shared/prompt-caching.md",
+    "evidence": "Fix by moving the dynamic piece after the last breakpoint, making it deterministic, or deleting it if it's not load-bearing.",
+    "trap": "longer TTL; more markers; tune max_tokens"
+  },
+  {
+    "id": "api-08",
+    "skill": "5.4",
+    "type": "single",
+    "select": 1,
+    "stem": "To cut cost, a team moves a classifier from Claude Sonnet 4.5 to Claude Haiku 4.5. The 3,000-token system prompt keeps its `cache_control` marker. After the switch, `cache_creation_input_tokens` and `cache_read_input_tokens` are 0 on every request, and no error appears. What is the cause?",
+    "options": {
+      "A": "Caches are model-scoped, so the old Sonnet 4.5 entries must expire before Haiku 4.5 can write any new entries.",
+      "B": "The prompt is shorter than the minimum cacheable prefix for Haiku 4.5, so caching is silently skipped.",
+      "C": "Haiku models do not support prompt caching, so the API ignores every `cache_control` marker.",
+      "D": "On smaller models, the marker must sit on the last user message, not on the system prompt."
+    },
+    "answer": ["B"],
+    "why": "The minimum cacheable prefix is model-dependent: 1,024 tokens on Sonnet 4.5 but 4,096 on Haiku 4.5. Below the minimum, nothing caches, no error appears, and `cache_creation_input_tokens` is 0.",
+    "why_not": {
+      "A": "If scoping were the cause, the first Haiku request would write a new entry and show writes above 0.",
+      "C": "The file lists a 4,096-token minimum for Haiku 4.5, so it caches longer prompts.",
+      "D": "Moving the marker does not lengthen the prefix, which stays under the minimum."
+    },
+    "source": "API shared/prompt-caching.md",
+    "evidence": "A 3K-token prompt caches on Claude Opus 5, Opus 4.8, and Sonnet 4.5, and silently won't on Opus 4.6 or Haiku 4.5.",
+    "trap": "assume no caching support; marker placement; waiting for expiry"
+  },
+  {
+    "id": "api-09",
+    "skill": "5.4",
+    "type": "single",
+    "select": 1,
+    "stem": "A RAG service sends the same 20,000 tokens of instructions and few-shot examples on every request, followed by retrieved rows and a question that differ every time. It uses top-level automatic caching, and usage shows cache writes on every request while `cache_read_input_tokens` never covers the shared part. Cost is the constraint. What should the team change?",
+    "options": {
+      "A": "Put an explicit `cache_control` breakpoint on the last block of the shared instructions and examples.",
+      "B": "Set `\"ttl\": \"1h\"` on the automatic cache, so that the shared entries stay alive longer between requests.",
+      "C": "Move the retrieved rows into the system prompt, so that they render before the shared examples and cache with them.",
+      "D": "Also mark the user's question with `cache_control`, so that the part that changes on every request is cached too."
+    },
+    "answer": ["A"],
+    "why": "The automatic breakpoint lands after the unique tail, so every request writes a new entry that is never read. A marker at the end of the shared portion gives a stable read point.",
+    "why_not": {
+      "B": "A longer TTL keeps entries alive, but no later request matches an entry that ends in unique content.",
+      "C": "Varying content placed earlier breaks the prefix sooner, so even less is shared.",
+      "D": "Marking the varying question pays the write premium on bytes that are never read back."
+    },
+    "source": "API shared/prompt-caching.md",
+    "evidence": "Put the breakpoint at the end of the shared portion, not at the end of the whole prompt - otherwise every request writes a distinct cache entry and nothing is ever read.",
+    "trap": "longer TTL; more markers"
+  },
+  {
+    "id": "api-10",
+    "skill": "5.4",
+    "type": "single",
+    "select": 1,
+    "stem": "A cost dashboard estimates input spend for a long-running agent as `usage.input_tokens` × the base input price. The agent uses prompt caching, and its context holds about 150,000 tokens, but the dashboard shows only a few thousand input tokens per call. Cost tracking must be accurate. Which statement explains the gap?",
+    "options": {
+      "A": "Output tokens include the context, so the dashboard should multiply `usage.output_tokens` by the input price instead.",
+      "B": "The API does not bill cached tokens at all, so the dashboard is right and the real context is small.",
+      "C": "The SDK truncates `usage` on long contexts, so the app must call `count_tokens` after each response to get billed totals.",
+      "D": "`input_tokens` counts only the uncached remainder; add the cache write and cache read fields, each at its own rate."
+    },
+    "answer": ["D"],
+    "why": "Total prompt size is `input_tokens + cache_creation_input_tokens + cache_read_input_tokens`. Cache writes bill at about 1.25× (5-minute TTL) and reads at about 0.1× of the base input price.",
+    "why_not": {
+      "A": "Output tokens are the generated reply, not the input context.",
+      "B": "Cached tokens are billed: writes cost more than base input, and reads cost less.",
+      "C": "The `usage` fields are the ground truth; the error is reading one field instead of the sum."
+    },
+    "source": "API shared/prompt-caching.md",
+    "evidence": "If your agent ran for hours but input_tokens shows 4K, the rest was served from cache - check the sum, not the single field.",
+    "trap": "single-field reading; assume cache is free"
+  },
+  {
+    "id": "api-11",
+    "skill": "4.1",
+    "type": "single",
+    "select": 1,
+    "stem": "An insurance app sends full-resolution phone photos of car damage as base64 image blocks. Some requests now fail with HTTP 413 and error type `request_too_large`, and retries fail the same way. Reliability is the constraint. What fix addresses the cause?",
+    "options": {
+      "A": "Switch to a model with a larger context window, so that the large images fit in one request.",
+      "B": "Retry the failed requests with exponential backoff and a longer client timeout.",
+      "C": "Resize or compress the images before they are encoded and sent.",
+      "D": "Raise `max_tokens`, so that the response has room to describe the large images."
+    },
+    "answer": ["C"],
+    "why": "A 413 means the request body exceeds the size limit, and it is not retryable. Reduce the input size, for example by resizing or compressing images.",
+    "why_not": {
+      "A": "Input over the context window is a different error: 400 `invalid_request_error` (`prompt is too long`).",
+      "B": "A 413 is not retryable; the same body fails again.",
+      "D": "`max_tokens` limits the output, not the size of the request body."
+    },
+    "source": "API shared/error-codes.md",
+    "evidence": "Reduce input size - truncate conversation history, compress/resize images, or split large documents into chunks.",
+    "trap": "bigger context window; retry; max_tokens"
+  },
+  {
+    "id": "api-12",
+    "skill": "4.1",
+    "type": "single",
+    "select": 1,
+    "stem": "A billing service wraps each call in this order: `except anthropic.APIStatusError: log_and_fail()` and then `except anthropic.RateLimitError: back_off_and_retry()`. Reliability matters, but in production the back-off branch never runs for 429 responses. What is the fault?",
+    "options": {
+      "A": "`RateLimitError` is raised only for streaming calls, so the second clause never matches a normal call.",
+      "B": "The broad `APIStatusError` clause comes first and catches the 429; put `RateLimitError` before it.",
+      "C": "The SDK already retried twice, so the app must set `max_retries=0` before the second clause can run.",
+      "D": "Typed exceptions are unreliable; catch `Exception` and check whether the message text contains \"rate\"."
+    },
+    "answer": ["B"],
+    "why": "In Python, `RateLimitError` is a subclass of `APIStatusError`, so the first clause catches every 429. Order clauses from the most specific subclass to the base class.",
+    "why_not": {
+      "A": "`RateLimitError` maps to any HTTP 429, streaming or not.",
+      "C": "`max_retries` changes how often the SDK retries, not which clause catches the error.",
+      "D": "The files say to use typed exception classes instead of string matching."
+    },
+    "source": "API shared/error-codes.md",
+    "evidence": "Order catch/except/rescue clauses from the most specific subclass to the base class",
+    "trap": "catch-all; string matching; retry configuration"
+  },
+  {
+    "id": "api-13",
+    "skill": "4.1",
+    "type": "multi",
+    "select": 3,
+    "stem": "A nightly pipeline logs the API failures below. The team wants automatic retries with exponential backoff only where a retry can succeed, to keep the pipeline reliable. Select THREE failures that the retry policy should cover.",
+    "options": {
+      "A": "429 `rate_limit_error` after a burst exceeded the requests-per-minute limit; the response has a `retry-after` header.",
+      "B": "400 `invalid_request_error` with the message `messages: roles must alternate between \"user\" and \"assistant\"`.",
+      "C": "529 `overloaded_error` during a period of high API demand.",
+      "D": "429 whose `error.details.error_code` is `enforced_spend_limit_reached`, with no `retry-after` header.",
+      "E": "500 `api_error` caused by a temporary Anthropic service issue."
+    },
+    "answer": ["A", "C", "E"],
+    "why": "Rate-limit 429s, 500s, and 529s are retryable with backoff. A spend-cap 429 is the exception: retries fail until access resumes.",
+    "why_not": {
+      "B": "A 400 is not retryable; fix the message order in the request.",
+      "D": "This is the monthly spend cap; retries fail until access resumes."
+    },
+    "source": "API shared/error-codes.md",
+    "evidence": "429 | rate_limit_error | Yes, except a spend-cap 429 | Too many requests, or a monthly spend cap | | 500 | api_error | Yes | Anthropic service issue | | 529 | overloaded_error | Yes | API is temporarily overloaded",
+    "trap": "retry everything; spend-cap 429 looks like a rate limit"
+  },
+  {
+    "id": "api-14",
+    "skill": "8.1",
+    "type": "multi",
+    "select": 3,
+    "stem": "In a manual tool loop, Claude's response contains two `tool_use` blocks, `get_order` and `get_shipment`. The `get_shipment` call fails because the carrier API times out. Reliability matters. Select THREE things that the next request must do.",
+    "options": {
+      "A": "Send the `get_order` result now, and send the `get_shipment` result after Claude replies to the first one.",
+      "B": "Append the assistant's full `response.content`, with both `tool_use` blocks, to the message history.",
+      "C": "Put both `tool_result` blocks in one `user` message, each with the `tool_use_id` of the call it answers.",
+      "D": "Return the failed call as a `tool_result` with `is_error: true` and an informative error message.",
+      "E": "Remove the failed `get_shipment` call from the history, so that Claude sees only the call that worked."
+    },
+    "answer": ["B", "C", "D"],
+    "why": "Keep the full assistant content so that each result has its `tool_use` block. Answer all calls in one user message with matching IDs, and report the failure with `is_error` so that Claude can adapt.",
+    "why_not": {
+      "A": "Handle all tool calls before you continue; send all results in a single user message.",
+      "E": "Editing history hides the failure; return it as an error result instead."
+    },
+    "source": "API shared/tool-use-concepts.md",
+    "evidence": "always append the full response.content to preserve tool_use blocks, and ensure each tool_result includes the matching tool_use_id",
+    "trap": "split results across turns; hide the failure"
+  },
+  {
+    "id": "api-15",
+    "skill": "8.1",
+    "type": "single",
+    "select": 1,
+    "stem": "An operations agent has one generic `bash` tool. Security policy says a human must approve every outgoing email, but the harness sees only opaque command strings, such as a `curl` POST to the mail API. Which design enforces the policy?",
+    "options": {
+      "A": "Promote email sending to a dedicated `send_email` tool, and gate that tool behind user confirmation in the harness.",
+      "B": "Add a system-prompt rule that tells Claude to ask the user for approval before it sends any email.",
+      "C": "Add a blocklist of mail-related command patterns (`curl`, `sendmail`, SMTP hosts) to the bash tool, and reject every match.",
+      "D": "Move the agent to a larger model, which follows the approval policy in the system prompt more reliably."
+    },
+    "answer": ["A"],
+    "why": "A bash tool gives the harness only an opaque command string. A dedicated tool gives an action-specific hook with typed arguments that the harness can intercept and gate.",
+    "why_not": {
+      "B": "A prompt rule asks; it does not enforce, and the harness still cannot see which command sends mail.",
+      "C": "For bash commands, the files call a blocklist not sufficient; use an allowlist and dedicated tools.",
+      "D": "Model size gives the harness no place to enforce approval."
+    },
+    "source": "API shared/agent-design.md",
+    "evidence": "Promote to dedicated tools when you need to gate, render, audit, or parallelize the action.",
+    "trap": "ask the model nicely; blocklist; bigger model"
+  },
+  {
+    "id": "api-16",
+    "skill": "8.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Users often ask about current stock levels, but Claude rarely calls the `check_inventory` tool and answers from general knowledge instead. Many other questions need no tool, and the tool's description is only \"Inventory tool.\" Reliability is the constraint. Which change addresses the cause?",
+    "options": {
+      "A": "Set `tool_choice` to `{\"type\": \"any\"}` on every request, so that Claude must call a tool on each turn.",
+      "B": "Raise the sampling temperature, so that Claude explores tool calls more often.",
+      "C": "Add twenty narrowly scoped inventory tools, one for each product family, so that one of them matches each stock question.",
+      "D": "Rewrite the description to say what the tool returns and when to call it, such as stock questions."
+    },
+    "answer": ["D"],
+    "why": "Claude uses tool descriptions to decide when to call a tool. A description should be prescriptive about when to call it, not only about what it does.",
+    "why_not": {
+      "A": "`any` forces a tool call even for questions that need none, and some newer models reject forced `tool_choice` with a 400.",
+      "B": "A sampling setting does not tell Claude when the tool applies.",
+      "C": "Too many tools can confuse the model; keep the tool set focused."
+    },
+    "source": "API shared/tool-use-concepts.md",
+    "evidence": "Write detailed descriptions - Claude uses these to decide when to use the tool. Be prescriptive about when to call it, not just what it does",
+    "trap": "force the tool; temperature; more tools"
+  },
+  {
+    "id": "api-17",
+    "skill": "6.3",
+    "type": "single",
+    "select": 1,
+    "stem": "An extraction service tells Claude to \"return only JSON\" and parses each reply with `json.loads()`. About 2% of replies fail to parse because of extra prose or a missing field. Reliability is the constraint. Which change fixes this at the API level?",
+    "options": {
+      "A": "Repeat \"return only valid JSON, with no other text\" in capital letters at both the start and the end of the prompt.",
+      "B": "Send a JSON schema in `output_config.format`, or call `client.messages.parse()` with a Pydantic model.",
+      "C": "Set the temperature to 0, so that Claude returns the same valid JSON on every call.",
+      "D": "Catch each parse error and send the same request again, up to three times, before failing."
+    },
+    "answer": ["B"],
+    "why": "Structured outputs constrain the reply to a JSON schema and guarantee valid, parseable output. `client.messages.parse()` also validates the reply against your schema.",
+    "why_not": {
+      "A": "More prompt text still only asks; it does not constrain the format.",
+      "C": "Temperature does not enforce a schema.",
+      "D": "Retries treat the symptom and add cost; a schema removes the failure."
+    },
+    "source": "API shared/tool-use-concepts.md",
+    "evidence": "Structured outputs constrain Claude's responses to follow a specific JSON schema, guaranteeing valid, parseable output.",
+    "trap": "add prompt text; temperature; retry"
+  },
+  {
+    "id": "api-18",
+    "skill": "6.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "A service now uses `output_config.format` with a JSON schema. A reviewer claims that schema-constrained output is always safe to write to the database. Reliability is the constraint. Select TWO response conditions that the code must still check before it trusts the parsed object.",
+    "options": {
+      "A": "`stop_reason` is `\"refusal\"`, because the output may not match the schema.",
+      "B": "`stop_reason` is `\"end_turn\"`, because the JSON may still have prose before or after it.",
+      "C": "`cache_read_input_tokens` is above 0, because cached prompts skip schema enforcement.",
+      "D": "The schema is new, because the first reply after schema compilation may not match it.",
+      "E": "`stop_reason` is `\"max_tokens\"`, because the output may be incomplete."
+    },
+    "answer": ["A", "E"],
+    "why": "Structured outputs guarantee valid JSON, with two documented caveats. A refusal can return output that does not match the schema, and a `max_tokens` stop can leave it incomplete.",
+    "why_not": {
+      "B": "With `output_config.format`, the first block is text with valid JSON.",
+      "C": "Cache reads concern the input prefix; they do not weaken output validation.",
+      "D": "A new schema adds one-time compilation latency, not invalid output."
+    },
+    "source": "API shared/tool-use-concepts.md",
+    "evidence": "Refusals: If Claude refuses for safety reasons (stop_reason: \"refusal\"), the output may not match your schema.",
+    "trap": "guarantee overreach"
+  },
+  {
+    "id": "api-19",
+    "skill": "5.1",
+    "type": "single",
+    "select": 1,
+    "stem": "An internal agent runs simple ticket-triage tasks on a current Claude model. Traces show many small tool calls, long preambles, and wordy confirmations, and token cost is the constraint. The team wants to keep the same model and tools. Which change fits best?",
+    "options": {
+      "A": "Raise `max_tokens`, so that the agent can finish each task in fewer turns.",
+      "B": "Set `disable_parallel_tool_use: true`, so that Claude makes fewer tool calls per task.",
+      "C": "Lower the effort setting in `output_config`, for example from `high` to `low`.",
+      "D": "Add more narrowly scoped tools, so that each task needs fewer steps."
+    },
+    "answer": ["C"],
+    "why": "Effort trades thoroughness against token efficiency. Lower effort gives fewer, more consolidated tool calls, less preamble, and terser confirmations.",
+    "why_not": {
+      "A": "`max_tokens` caps output length; it does not change how the agent works.",
+      "B": "This allows at most one tool call per response; it does not cut the total number of calls.",
+      "D": "Too many tools can confuse the model; keep the tool set focused."
+    },
+    "source": "API shared/agent-design.md",
+    "evidence": "Lower effort -> fewer and more-consolidated tool calls, less preamble, terser confirmations.",
+    "trap": "max_tokens; parallelism knob; more tools"
+  },
+  {
+    "id": "api-20",
+    "skill": "1.3",
+    "type": "single",
+    "select": 1,
+    "stem": "A research agent uses the server-side web search tool. On long tasks, some responses end with `stop_reason: \"pause_turn\"`, and the app shows them to users as final answers. Reliability is the constraint. What should the loop do instead?",
+    "options": {
+      "A": "Append the paused assistant response to the messages and send the request again, with no new user message.",
+      "B": "Append a user message that says \"Continue.\" and then send the request again.",
+      "C": "Raise `max_tokens` and send the original request again from the start.",
+      "D": "Treat `pause_turn` as a transient server error, and retry the same original request with exponential backoff and jitter."
+    },
+    "answer": ["A"],
+    "why": "The server-side tool loop reached its iteration limit (default 10). Re-send the user message and the paused assistant response; the server resumes where it left off.",
+    "why_not": {
+      "B": "Do not add a \"Continue.\" message; the API detects the trailing server tool use and resumes on its own.",
+      "C": "Starting over discards the work done so far; `pause_turn` is not a `max_tokens` stop.",
+      "D": "`pause_turn` is a resumable pause, not an error."
+    },
+    "source": "API shared/tool-use-concepts.md",
+    "evidence": "To continue, re-send the user message and assistant response and make another API request - the server will resume where it left off.",
+    "trap": "add a 'Continue' prompt; restart; treat as error"
+  }
+]
