@@ -1,0 +1,541 @@
+{
+  "module": 2,
+  "title": "Production-Grade Prompting, Agents & Tool Use",
+  "contentFile": "https://anthropic-partners.skilljar.com/content/wp/4hdejjwplbrm/3fpv056zo4wp4/Developer_M2_vF2.html",
+  "scraped": "2026-12-01",
+  "sections": [
+    {
+      "label": "Orientation",
+      "sub": []
+    },
+    {
+      "label": "Prompting Craft",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Extended Thinking",
+      "sub": [
+        "Teaching",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Tool-use and Schema Design",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Streaming Responses",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Context Engineering",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Agent Construction",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Agent Memory",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Cumulative Debug Task",
+      "sub": [
+        "Identify",
+        "Fix"
+      ]
+    },
+    {
+      "label": "Multimodal and Batch Ingestion",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Module Wrap-up",
+      "sub": [
+        "Recap",
+        "Glossary",
+        "Module Complete"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "S01",
+      "section": 0,
+      "title": "Orientation"
+    },
+    {
+      "id": "S02",
+      "section": 1,
+      "title": "Prompting Craft"
+    },
+    {
+      "id": "S03",
+      "section": 1,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S04",
+      "section": 1,
+      "title": "Checkpoint 1",
+      "checkpoint": true
+    },
+    {
+      "id": "S05",
+      "section": 2,
+      "title": "Extended Thinking"
+    },
+    {
+      "id": "S06",
+      "section": 2,
+      "title": "Checkpoint 2",
+      "checkpoint": true
+    },
+    {
+      "id": "S07",
+      "section": 3,
+      "title": "Tool Schemas"
+    },
+    {
+      "id": "S08",
+      "section": 3,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S09",
+      "section": 3,
+      "title": "Checkpoint 3",
+      "checkpoint": true
+    },
+    {
+      "id": "S10",
+      "section": 4,
+      "title": "Streaming"
+    },
+    {
+      "id": "S11",
+      "section": 4,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S12",
+      "section": 4,
+      "title": "Checkpoint 4",
+      "checkpoint": true
+    },
+    {
+      "id": "S13",
+      "section": 5,
+      "title": "Context Engineering"
+    },
+    {
+      "id": "S14",
+      "section": 5,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S15",
+      "section": 5,
+      "title": "Checkpoint 5",
+      "checkpoint": true
+    },
+    {
+      "id": "S16",
+      "section": 6,
+      "title": "Agent Construction"
+    },
+    {
+      "id": "S17",
+      "section": 6,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S18",
+      "section": 6,
+      "title": "Checkpoint 6",
+      "checkpoint": true
+    },
+    {
+      "id": "S19",
+      "section": 7,
+      "title": "Agent Memory"
+    },
+    {
+      "id": "S20",
+      "section": 7,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S21",
+      "section": 7,
+      "title": "Checkpoint 7",
+      "checkpoint": true
+    },
+    {
+      "id": "S22",
+      "section": 8,
+      "title": "Debug: Identify",
+      "checkpoint": true
+    },
+    {
+      "id": "S23",
+      "section": 8,
+      "title": "Debug: Fix",
+      "checkpoint": true
+    },
+    {
+      "id": "S24",
+      "section": 9,
+      "title": "Multimodal & Batch"
+    },
+    {
+      "id": "S25",
+      "section": 9,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S26",
+      "section": 9,
+      "title": "Checkpoint 8",
+      "checkpoint": true
+    },
+    {
+      "id": "S27",
+      "section": 10,
+      "title": "Recap"
+    },
+    {
+      "id": "S28",
+      "section": 10,
+      "title": "Glossary"
+    },
+    {
+      "id": "S29",
+      "section": 10,
+      "title": "Module Complete"
+    }
+  ],
+  "data": {
+    "S04_MODEL": "System: \"You are a support ticket processor. Extract the key information from each ticket and return only a JSON object with exactly these three fields: category (one of: billing, technical, escalation), urgency (one of: low, medium, high, critical), and summary (a single sentence describing the issue). Return only the JSON object. No other text.\"\nUser: <ticket>My API key stopped working after I rotated it last night. I have a production deployment that is failing. This needs to be fixed immediately.</ticket>",
+    "S04_EXPECTED": "Expected output: {\"category\": \"technical\", \"urgency\": \"critical\", \"summary\": \"Developer's API key stopped working after rotation, causing a production deployment failure that needs immediate resolution.\"}",
+    "S04_EXPLAIN": "The defect was a missing output constraint. The original system prompt never specified the JSON structure, the exact field names, their allowed values, or the instruction to return nothing else. Without that contract, Claude returns plausible but inconsistent output that breaks any downstream parser expecting a specific schema.",
+    "S06_ROWS": [
+      {
+        "s": "Classify 50,000 support tickets into three labels overnight.",
+        "a": "Leave it off.",
+        "r": "A one-word label needs no reasoning pass. Reasoning tokens on every ticket multiply output cost across 50,000 calls with no accuracy gain."
+      },
+      {
+        "s": "Plan a multi-step refactor where each step depends on the previous one.",
+        "a": "Enable it, budget for the planning step.",
+        "r": "Without the reasoning pass the model commits to a plan before working through the dependencies, and the first dependent step fails."
+      },
+      {
+        "s": "Strip the thinking block out of conversation history to save context before the next tool call.",
+        "a": "Never do this.",
+        "r": "The signature no longer matches and the next request is rejected. Manage accumulated reasoning with context engineering, not by editing the blocks."
+      }
+    ],
+    "S06_OPTS": [
+      "Never do this.",
+      "Leave it off.",
+      "Enable it, budget for the planning step."
+    ],
+    "HOTSPOT_S07": [
+      {
+        "t": "Define schema",
+        "d": "You define a schema with a name, a description, and an input schema. Claude reads this to decide whether and when to call the tool."
+      },
+      {
+        "t": "Send message",
+        "d": "Your code sends a message to Claude including the tool definitions and the user's input."
+      },
+      {
+        "t": "tool_use block",
+        "d": "Claude issues a tool-use block containing the tool name, a unique ID, and the input arguments it wants to pass. The API response comes back with stop_reason: tool_use."
+      },
+      {
+        "t": "Execute tool",
+        "d": "Your code executes the tool using those arguments. Note that the assistant turn has already ended (Claude is not holding a connection open or waiting on your server). The model is stateless between calls. To continue, your code makes a fresh API request containing the prior messages plus the tool result."
+      },
+      {
+        "t": "Return result",
+        "d": "You return the result in a tool-result block that references the original tool-use ID."
+      },
+      {
+        "t": "Claude continues",
+        "d": "Claude continues using the tool result as context for its next response, either another tool-use block or a final end turn."
+      }
+    ],
+    "S09_OPTS": [
+      {
+        "l": "Update the description on get_account_balance to add an exclusion condition.",
+        "correct": false,
+        "r": "The description is not the defect. The trace shows Claude selected the correct tool on the first call, which rules out a routing problem. The failure happens after the tool result returns, which means the schema and the description are not what triggered the validation error."
+      },
+      {
+        "l": "Correct the tool_use_id on the tool_result block so it matches the id issued in the assistant turn.",
+        "correct": true,
+        "r": "The defect is in the user turn at Turn 3. The assistant issued a tool_use block with id toolu_01, but the tool_result block references toolu_02. The API matches tool_use and tool_result blocks by id, not by position, so a mismatched id is treated as a reference to a tool_use block that does not exist in the conversation. The fix is to return the result with tool_use_id=\"toolu_01\". This is the invariant from the message block table: every tool_use must have a matching tool_result in the immediately following user turn, with the id preserved exactly. The corrected Turn 3 reads: [tool_result]: tool_use_id=\"toolu_01\", content=\"Balance: $1,240.18\"."
+      },
+      {
+        "l": "Add a required array to the tool's input_schema so account_id cannot be omitted.",
+        "correct": false,
+        "r": "Required fields control whether Claude can call the tool without arguments. They do not affect how tool_result blocks are matched to tool_use blocks. The trace shows the tool was called correctly with a valid account_id, so a missing required array is not what caused the error."
+      }
+    ],
+    "S12_MODEL": "blocks = {}\nstop_seen = False\nwith client.messages.stream(model=model, max_tokens=4096, messages=messages, tools=tools) as stream:\n\tfor event in stream:\n    \tif event.type == \"content_block_start\":\n        \tblocks[event.index] = init_block(event)\n    \telif event.type == \"content_block_delta\":\n        \tapply_delta(blocks[event.index], event.delta)\n    \telif event.type == \"message_stop\":\n        \tstop_seen = True\nif stop_seen:\n\tmessages.append({\"role\": \"assistant\", \"content\": assemble(blocks)})\nelse:\n\traise StreamInterruptedError(\n    \t\"Stream ended before message_stop; discarding partial turn. Retry from the last complete turn.\"\n\t)",
+    "S12_EXPLAIN": "The defect: the append runs whether or not message_stop arrived. An interrupted stream commits a partial turn, possibly including a half-built tool_use block, to history. Gating the append on stop_seen means only complete messages enter history. When the stream is interrupted, raising causes the request to be retried from the last complete turn rather than corrupting context with a malformed block.",
+    "S15_OPTS": [
+      {
+        "l": "Add a clearer description to the apply_coverage_rule tool schema.",
+        "correct": false,
+        "r": "This would fix a tool-selection problem caused by an ambiguous schema. That is not what the trace shows."
+      },
+      {
+        "l": "Prune fetch_policy_document results after each turn so that accumulated outputs do not crowd out current instructions, and apply compaction before turn 5.",
+        "correct": true,
+        "r": "The failure triggered at turn 5, not turn 1. Correct tool selections at turns 1-4 rule out a schema description problem. The turn-5 shift points to accumulated context, which included four large tool results filling the window and pushing current instructions toward the edge."
+      },
+      {
+        "l": "Increase max_tokens in the API call to give Claude more room to respond.",
+        "correct": false,
+        "r": "Increasing max_tokens controls how much Claude can write in a single response, not how much context it can read. That is the wrong parameter for this problem."
+      }
+    ],
+    "TRACE_S15": [
+      {
+        "t": "Turn 1",
+        "d": "fetch_policy_document, correct selection, 2,400 tokens. Correct tool call. No sign of trouble yet."
+      },
+      {
+        "t": "Turn 2",
+        "d": "fetch_policy_document, correct selection, 2,400 tokens. Still correct. Context is accumulating: 4,800 tokens of tool output so far."
+      },
+      {
+        "t": "Turn 3",
+        "d": "fetch_policy_document, correct selection, 2,400 tokens. Still correct. Accumulated tool output now around 7,200 tokens."
+      },
+      {
+        "t": "Turn 4",
+        "d": "fetch_policy_document, correct selection, 2,400 tokens. Last correct turn. Four large tool results (9,600 tokens) are now sitting in the context window, crowding the instructions that tell Claude which tool to use next."
+      },
+      {
+        "t": "Turn 5",
+        "d": "search_knowledge_base instead of apply_coverage_rule, wrong selection, 1,800 tokens. This is where the failure starts. Tool selection did not degrade because of a bad schema description; turns 1-4 prove the schema works. The accumulated context from four prior tool calls is what shifted the selection."
+      },
+      {
+        "t": "Turn 6",
+        "d": "search_knowledge_base again, wrong selection (same as turn 5), 1,800 tokens. The same wrong call repeats, confirming this is not a one-off fluke but a systemic drift caused by the crowded context window."
+      },
+      {
+        "t": "Turn 7",
+        "d": "Session ends without result, N/A. The session never recovers and terminates without completing the task."
+      }
+    ],
+    "S18_GAP1": "\"Use this to update a specific field on a customer record. Only call this tool after a read_record call has confirmed the current value and the proposed change has been reviewed. Do not use this for bulk updates or schema changes.\"",
+    "S18_GAP1_EXPLAIN": "The restrictive description tells the agent when not to call the tool, what must be true before it is called, and what it should never be used for, in language the model can route on. A bare description would let the agent call update_record whenever it inferred an update was needed, including before reading the current value or on fields the operator did not intend to change.",
+    "S18_GAP2": "            \tif block.type == \"tool_use\":\n                \tif block.name == \"update_record\":\n                    \tprint(f\"Proposed update, customer_id: {block.input['customer_id']}, \"\n                          \tf\"field: {block.input['field']}, new_value: {block.input['new_value']}\")\n                    \tapproval = input(\"Approve this update? (yes/no): \").strip().lower()\n                    \tif approval != \"yes\":\n                        \ttool_results.append({\n                            \t\"type\": \"tool_result\",\n                            \t\"tool_use_id\": block.id,\n                            \t\"content\": \"Update rejected by operator.\"\n                        \t})\n                        \tcontinue\n                \tresult = execute_tool(block.name, block.input)",
+    "S18_GAP2_EXPLAIN": "The checkpoint sits inside the loop and gates on the tool name, so read_record calls pass through unchanged and update_record calls pause for explicit approval. A single up-front approval cannot gate a specific update the model has not yet proposed. Approving after execute_tool has run means the irreversible work is already done.",
+    "S21_ROWS": [
+      {
+        "s": "A customer support agent assists the same user across daily check-ins over two weeks. Each session starts where the previous one left off.",
+        "a": "External storage: write state to a database at session end, then read it back at session start.",
+        "r": "In-context state resets when the session ends, so on day two the agent has no record of yesterday's check-in. Every session would open as a first contact, and the user has to re-explain their situation from scratch."
+      },
+      {
+        "s": "A document formatter receives a file, applies a transformation, returns the output, and terminates. Each job is fully independent.",
+        "a": "No persistent memory (stateless): each session starts fresh.",
+        "r": "External storage adds read and write calls to a job that has no continuity requirement. Nothing breaks, but every run pays a latency and implementation cost for state the agent will never reuse."
+      },
+      {
+        "s": "A coding assistant works with a developer across a multi-hour session. The session will not continue after it ends.",
+        "a": "In-context memory: all state lives in the active conversation.",
+        "r": "External storage is unnecessary overhead for a session that ends when the developer logs off. A summarized memory layer would compress out the exact code-level detail the developer still needs to reference later in the same session."
+      }
+    ],
+    "S21_OPTS": [
+      "In-context memory: all state lives in the active conversation.",
+      "External storage: write state to a database at session end, then read it back at session start.",
+      "No persistent memory (stateless): each session starts fresh."
+    ],
+    "S22_MODEL": "Bug 1 (vague description \"Gets data.\"): Schema layer: Claude cannot distinguish this tool from any other retrieval tool and selects on surface-level matching rather than intent.\n\nBug 2 (turn committed before message_stop; thinking block stripped): Streaming layer: An interrupted stream writes a partial, possibly half-built tool_use, block into history; the stripped thinking block breaks the carry-back rule and the API rejects the next request because the signature no longer matches.\n\nBug 3 (only tool_result appended; no preceding assistant tool_use turn): Context layer: The API sees a tool_result referencing a tool_use block it never received as a complete assistant turn and rejects the request.\n\nBug 4 (all prior session transcripts concatenated in-context): Memory layer: The context window grows with every session and fills before the agent can process the current request by session four or five.",
+    "S23_MODEL_1": "Bug 1 fix: Schema layer: Replace the description with one that states intent and an exclusion:\n\"Use this to retrieve full account and contact details for a customer by customer ID. Do not use this for order history or transaction records.\"",
+    "S23_MODEL_2": "Bug 2 fix: Streaming layer: Keep all blocks including the thinking block. Gate the commit on stop_seen and raise on interruption:\n\nassistant_content = assemble(blocks)\t# keep all blocks including thinking\nif stop_seen:\n\tmessages.append({\"role\": \"assistant\", \"content\": assistant_content})\nelse:\n\traise StreamInterruptedError(\n    \t\"Discarding partial turn; retry from last complete turn.\"\n\t)",
+    "S23_MODEL_3": "Bug 3 fix: Context layer: Bug 3 is resolved once Bug 2 is fixed. The full assistant turn, including the tool_use block, is now appended before the tool_result, satisfying the pairing rule.",
+    "S23_MODEL_4": "Bug 4 fix: Memory layer: Use external storage and inject only a summary at session start rather than concatenating full transcripts:\n\ndef build_session_history(prior_sessions):\n\tif not prior_sessions:\n    \treturn []\n\tsummary = load_session_summary(prior_sessions[-1][\"id\"])   # from external store\n\treturn [{\"role\": \"user\", \"content\": f\"Session context: {summary}\"}]",
+    "S26_ROWS": [
+      {
+        "s": "A reference product diagram used in every request your pipeline makes",
+        "a": "Files API: upload once, reference file_id in each request",
+        "r": "Inline base64 would resend the full payload with every request, adding transfer overhead and latency on every call."
+      },
+      {
+        "s": "A one-off screenshot of a UI bug, submitted by a support engineer in a single request",
+        "a": "Inline base64: encode and include directly in the message block",
+        "r": "Files uploaded to API add a round-trip step for an asset that will only ever be used once."
+      },
+      {
+        "s": "A job classifying 5,000 customer feedback responses",
+        "a": "Message Batches API: submit all requests in one batch call, poll for completion",
+        "r": "Synchronous API would process requests sequentially or require managing thousands of concurrent connections against rate limits."
+      }
+    ],
+    "S26_OPTS": [
+      "Message Batches API: submit all requests in one batch call, poll for completion",
+      "Files API: upload once, reference file_id in each request",
+      "Inline base64: encode and include directly in the message block"
+    ]
+  },
+  "feedback": [
+    {
+      "screen": "S06",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "All three calls are right. Classify at volume: leave thinking off. Multi-step dependent plan: enable it and budget for the planning step. Stripping the thinking block: never do this, it breaks the signature."
+    },
+    {
+      "screen": "S06",
+      "kind": "neutral",
+      "label": "Partial · N/3",
+      "message": "Review the rationale on the row(s) marked wrong, then resubmit."
+    },
+    {
+      "screen": "S09",
+      "kind": "incorrect",
+      "label": "Incorrect (Option A)",
+      "message": "The description is not the defect. The trace shows Claude selected the correct tool on the first call, which rules out a routing problem. The failure happens after the tool result returns, which means the schema and the description are not what triggered the validation error. Try again."
+    },
+    {
+      "screen": "S09",
+      "kind": "correct",
+      "label": "Correct (Option B)",
+      "message": "The defect is in the user turn at Turn 3. The assistant issued a tool_use block with id toolu_01, but the tool_result block references toolu_02. The API matches tool_use and tool_result blocks by id, not by position, so a mismatched id is treated as a reference to a tool_use block that does not exist in the conversation. The fix is to return the result with tool_use_id=\"toolu_01\". This is the invariant from the message block table: every tool_use must have a matching tool_result in the immediately following user turn, with the id preserved exactly. The corrected Turn 3 reads: [tool_result]: tool_use_id=\"toolu_01\", content=\"Balance: $1,240.18\"."
+    },
+    {
+      "screen": "S09",
+      "kind": "incorrect",
+      "label": "Incorrect (Option C)",
+      "message": "Required fields control whether Claude can call the tool without arguments. They do not affect how tool_result blocks are matched to tool_use blocks. The trace shows the tool was called correctly with a valid account_id, so a missing required array is not what caused the error. Try again."
+    },
+    {
+      "screen": "S12",
+      "kind": "correct",
+      "label": "Pass",
+      "message": "Your corrected code gates the append on stop_seen and raises on interruption."
+    },
+    {
+      "screen": "S12",
+      "kind": "incorrect",
+      "label": "Retry",
+      "message": "Compare your version against the model answer, then submit again."
+    },
+    {
+      "screen": "S15",
+      "kind": "incorrect",
+      "label": "Incorrect (Option A)",
+      "message": "This would fix a tool-selection problem caused by an ambiguous schema. That is not what the trace shows. Try again."
+    },
+    {
+      "screen": "S15",
+      "kind": "correct",
+      "label": "Correct (Option B)",
+      "message": "The failure triggered at turn 5, not turn 1. Correct tool selections at turns 1-4 rule out a schema description problem. The turn-5 shift points to accumulated context, which included four large tool results filling the window and pushing current instructions toward the edge."
+    },
+    {
+      "screen": "S15",
+      "kind": "incorrect",
+      "label": "Incorrect (Option C)",
+      "message": "Increasing max_tokens controls how much Claude can write in a single response, not how much context it can read. That is the wrong parameter for this problem. Try again."
+    },
+    {
+      "screen": "S18",
+      "kind": "correct",
+      "label": "Pass",
+      "message": "Both gaps match: a restrictive tool description and an in-loop HITL approval gate."
+    },
+    {
+      "screen": "S18",
+      "kind": "incorrect",
+      "label": "Retry",
+      "message": "Compare both gaps against the model answers, then submit again."
+    },
+    {
+      "screen": "S21",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "All three use cases matched to the right memory scope."
+    },
+    {
+      "screen": "S21",
+      "kind": "neutral",
+      "label": "Partial · N/3",
+      "message": "Review the rationale on the row(s) marked wrong, then resubmit."
+    },
+    {
+      "screen": "S22",
+      "kind": "correct",
+      "label": "Pass",
+      "message": "All four defects identified across the schema, streaming, context, and memory layers."
+    },
+    {
+      "screen": "S22",
+      "kind": "incorrect",
+      "label": "Retry",
+      "message": "Revisit the four layers above, then submit again."
+    },
+    {
+      "screen": "S23",
+      "kind": "correct",
+      "label": "Pass",
+      "message": "All four fixes match across the schema, streaming, context, and memory layers."
+    },
+    {
+      "screen": "S23",
+      "kind": "incorrect",
+      "label": "Retry",
+      "message": "Compare your fixes against the model answers above, then submit again."
+    },
+    {
+      "screen": "S26",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "All three scenarios matched to the right encoding method."
+    },
+    {
+      "screen": "S26",
+      "kind": "neutral",
+      "label": "Partial · N/3",
+      "message": "Review the rationale on the row(s) marked wrong, then resubmit."
+    }
+  ]
+}

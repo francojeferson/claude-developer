@@ -1,0 +1,599 @@
+{
+  "module": 5,
+  "title": "Accelerators & IP Contribution",
+  "contentFile": "https://anthropic-partners.skilljar.com/content/wp/4hdejjwplbrm/3rtcsmg1kllky/Developer_M5_vF2.html",
+  "scraped": "2026-12-01",
+  "sections": [
+    {
+      "label": "Module Introduction",
+      "sub": [
+        "Orientation"
+      ]
+    },
+    {
+      "label": "Packaging for Reuse",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Contributing Back",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Requirements & Lifecycle",
+      "sub": [
+        "Teaching",
+        "Checkpoint",
+        "Teaching",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Deployment & Versioning",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Comparing Platforms",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Trust Boundaries",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Cumulative Task",
+      "sub": [
+        "Diagnose",
+        "Assemble"
+      ]
+    },
+    {
+      "label": "Key Takeaways",
+      "sub": [
+        "Recap",
+        "Glossary",
+        "Module Complete"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "S01",
+      "section": 0,
+      "title": "Orientation"
+    },
+    {
+      "id": "S02",
+      "section": 1,
+      "title": "Packaging a working build"
+    },
+    {
+      "id": "S03",
+      "section": 1,
+      "title": "Watch Out: the template that could not be reused"
+    },
+    {
+      "id": "S04",
+      "section": 1,
+      "title": "Checkpoint 1",
+      "checkpoint": true
+    },
+    {
+      "id": "S05",
+      "section": 2,
+      "title": "Moving an asset into shared infrastructure"
+    },
+    {
+      "id": "S06",
+      "section": 2,
+      "title": "Watch Out: the PR a maintainer could not verify"
+    },
+    {
+      "id": "S07",
+      "section": 2,
+      "title": "Checkpoint 2",
+      "checkpoint": true
+    },
+    {
+      "id": "S07A",
+      "section": 3,
+      "title": "From business requirements to requirements"
+    },
+    {
+      "id": "S07B",
+      "section": 3,
+      "title": "Checkpoint 3: extract the requirements",
+      "checkpoint": true
+    },
+    {
+      "id": "S07C",
+      "section": 3,
+      "title": "Systems lifecycle for Claude applications"
+    },
+    {
+      "id": "S07D",
+      "section": 3,
+      "title": "Checkpoint 4: place the work in the right phase",
+      "checkpoint": true
+    },
+    {
+      "id": "S08",
+      "section": 4,
+      "title": "Choosing where a workload runs"
+    },
+    {
+      "id": "S09",
+      "section": 4,
+      "title": "Watch Out: the deployment that broke"
+    },
+    {
+      "id": "S10",
+      "section": 4,
+      "title": "Checkpoint 5",
+      "checkpoint": true
+    },
+    {
+      "id": "S11",
+      "section": 5,
+      "title": "Comparing platforms"
+    },
+    {
+      "id": "S12",
+      "section": 5,
+      "title": "Watch Out: the platform picked on familiarity"
+    },
+    {
+      "id": "S13",
+      "section": 5,
+      "title": "Checkpoint 6",
+      "checkpoint": true
+    },
+    {
+      "id": "S14",
+      "section": 6,
+      "title": "Coordinating several Claude deployments"
+    },
+    {
+      "id": "S15",
+      "section": 6,
+      "title": "Watch Out: the seam nobody marked as a boundary"
+    },
+    {
+      "id": "S16",
+      "section": 6,
+      "title": "Checkpoint 7",
+      "checkpoint": true
+    },
+    {
+      "id": "S17",
+      "section": 7,
+      "title": "Cumulative: find all three",
+      "checkpoint": true
+    },
+    {
+      "id": "S18",
+      "section": 7,
+      "title": "Cumulative: assemble and verify",
+      "checkpoint": true
+    },
+    {
+      "id": "S19",
+      "section": 8,
+      "title": "Key Takeaways"
+    },
+    {
+      "id": "S19B",
+      "section": 8,
+      "title": "Glossary"
+    },
+    {
+      "id": "CERT",
+      "section": 8,
+      "title": "Module Complete"
+    }
+  ],
+  "data": {
+    "S07_ROWS_A": [
+      {
+        "s": "Case A: A focused tool that wraps a single API into a clean function. The snippet is the function and nothing else.",
+        "a": "The tool's own repository",
+        "r": "A focused tool lives and is reviewed in its own repository."
+      },
+      {
+        "s": "Case B: A full customer-service application shared whole, including its UI and deployment scripts.",
+        "a": "The Cookbook, but only after the reusable pattern is stripped out as a focused example",
+        "r": "A whole application does not fit a review built for one pattern; only the extracted pattern goes to the Cookbook."
+      },
+      {
+        "s": "Case C: A one-line fix to an existing Cookbook example. The snippet is the corrected line, carried in from a customer engagement.",
+        "a": "The Cookbook example's own repository",
+        "r": "A fix to an existing example belongs in that example’s own repository."
+      }
+    ],
+    "S07_OPTS_A": [
+      "The tool's own repository",
+      "The Cookbook, but only after the reusable pattern is stripped out as a focused example",
+      "The Cookbook example's own repository"
+    ],
+    "S07_ROWS_B": [
+      {
+        "s": "Case A: A focused tool that wraps a single API into a clean function. The snippet is the function and nothing else.",
+        "a": "A test that proves the wrapper behaves",
+        "r": "A focused tool still needs a test that proves the wrapper behaves."
+      },
+      {
+        "s": "Case B: A full customer-service application shared whole, including its UI and deployment scripts.",
+        "a": "Reduction to a single focused pattern, because a whole application does not fit a review built for one pattern",
+        "r": "The application must be reduced to the pattern before it fits the review."
+      },
+      {
+        "s": "Case C: A one-line fix to an existing Cookbook example. The snippet is the corrected line, carried in from a customer engagement.",
+        "a": "The rights check, because engagement code can carry a licensing constraint that blocks the merge before any technical review",
+        "r": "Engagement code needs the licensing gate cleared before any technical review."
+      }
+    ],
+    "S07_OPTS_B": [
+      "A test that proves the wrapper behaves",
+      "Reduction to a single focused pattern, because a whole application does not fit a review built for one pattern",
+      "The rights check, because engagement code can carry a licensing constraint that blocks the merge before any technical review"
+    ],
+    "S07B_QS": [
+      {
+        "n": "Question 1",
+        "s": "A regulated EU bank wants an agent that summarizes customer call transcripts for its support team. Which of the following is a valid functional requirement?",
+        "opts": [
+          "The agent should be fast and accurate.",
+          "The agent produces a summary that a human approves before it is stored.",
+          "The system must be built using an approved cloud provider.",
+          "Transcript data must not leave the EU."
+        ],
+        "ans": 1,
+        "rat": "B is checkable and tied to a specific business process constraint (human-in-the-loop review). A is not checkable. C and D are infrastructure requirements, not functional ones."
+      },
+      {
+        "n": "Question 2",
+        "s": "From the same scenario, which of the following is a valid infrastructure requirement?",
+        "opts": [
+          "The agent must produce summaries quickly enough for support staff to act on them.",
+          "The agent summarizes transcripts using a pre-approved prompt template.",
+          "Transcript data is processed in the EU.",
+          "A human reviews each summary before it is stored."
+        ],
+        "ans": 2,
+        "rat": "C is checkable and tied to a specific regulatory constraint (specific data residency requirement). A is not checkable. B is a design choice, not an infrastructure requirement. D is a functional requirement, not an infrastructure one."
+      }
+    ],
+    "S07D_ROWS": [
+      {
+        "s": "(a) pinning the full model ID and keeping the prior version",
+        "a": "deploy",
+        "r": "Pinning the version and retaining the prior one is a deploy decision."
+      },
+      {
+        "s": "(b) gating promotion on the eval result before a version goes to production",
+        "a": "deploy",
+        "r": "Gating promotion on an eval result before production is a deploy decision."
+      },
+      {
+        "s": "(c) deciding data must be processed in a specific region",
+        "a": "requirements",
+        "r": "The residency rule is a requirement."
+      },
+      {
+        "s": "(d) instrumenting token cost and latency per call in production",
+        "a": "operate",
+        "r": "Instrumenting cost and latency in production is operate."
+      },
+      {
+        "s": "(e) choosing Amazon Bedrock because the customer holds its compliance posture there",
+        "a": "design",
+        "r": "The platform that satisfies the requirement is a design choice."
+      }
+    ],
+    "S07D_OPTS": [
+      "requirements",
+      "design",
+      "test",
+      "deploy",
+      "operate"
+    ],
+    "S10_GROUPS": [
+      {
+        "label": "Platform Group",
+        "name": "platform",
+        "opts": [
+          {
+            "t": "First-party API",
+            "ok": false
+          },
+          {
+            "t": "Amazon Bedrock",
+            "ok": true
+          },
+          {
+            "t": "Google Vertex AI",
+            "ok": false
+          }
+        ]
+      },
+      {
+        "label": "Identity Group",
+        "name": "identity",
+        "opts": [
+          {
+            "t": "AWS identity reference",
+            "ok": true
+          },
+          {
+            "t": "Anthropic API key",
+            "ok": false
+          }
+        ]
+      },
+      {
+        "label": "Model reference group",
+        "name": "model",
+        "opts": [
+          {
+            "t": "A pinned full model ID",
+            "ok": true
+          },
+          {
+            "t": "A moving alias",
+            "ok": false
+          }
+        ]
+      },
+      {
+        "label": "Rollback Group",
+        "name": "rollback",
+        "opts": [
+          {
+            "t": "Retain the prior pinned version",
+            "ok": true
+          },
+          {
+            "t": "No retention",
+            "ok": false
+          }
+        ]
+      }
+    ],
+    "S13_OPTS": [
+      {
+        "t": "Option 1: Optimize the parser to cut the 180ms latency measured on the laptop.",
+        "s": "wrong",
+        "e": "The rejection reason names data residency, not speed. Optimizing latency treats a dimension that was never the problem."
+      },
+      {
+        "t": "Option 2: Remeasure latency from EU-west and select the platform whose region satisfies EU-only residency.",
+        "s": "primary",
+        "e": "The mechanism is a residency mismatch. The latency number hides it because it was measured from the wrong place. The fix is to measure latency from the customer's region and choose the platform that meets EU-only residency, which is the dimension that determines this placement."
+      },
+      {
+        "t": "Option 3: Add a caching layer to reduce per call cost on the selected platform.",
+        "s": "wrong",
+        "e": "The rejection reason names data residency, not cost. Adding caching treats a dimension that was never the problem."
+      }
+    ],
+    "S16_TOKENS": [
+      {
+        "t": "treat_as_data",
+        "slot": 1
+      },
+      {
+        "t": "least_privilege_read_only",
+        "slot": 2
+      },
+      {
+        "t": "run_as_instructions",
+        "slot": null
+      },
+      {
+        "t": "full_access",
+        "slot": null
+      }
+    ]
+  },
+  "feedback": [
+    {
+      "screen": "S04",
+      "kind": "correct",
+      "label": "Pass",
+      "message": "You identified the hardcoded repo_path and moved it to a parameter."
+    },
+    {
+      "screen": "S04",
+      "kind": "incorrect",
+      "label": "Retry",
+      "message": "Re-read the template: the customer-specific value that belongs in a parameter is the repository path."
+    },
+    {
+      "screen": "S04",
+      "kind": "neutral",
+      "label": "Skipped",
+      "message": "Move on if you need to but come back before the cumulative task. A later checkpoint plants a version of this same hardcoding defect among two others and is harder to spot under multi-layer load."
+    },
+    {
+      "screen": "S04",
+      "kind": "model-answer",
+      "label": "Model answer · self-assess",
+      "message": "```python\ndef build_review_agent(repo_path):\n\treturn Agent(\n\t    model=\"claude-opus-4-8\",\n\t    system_prompt=SYSTEM_PROMPT,\n\t    tools=[read_file, run_linter],\n\t    repo_path=repo_path,   # set per engagement\n\t)\n```\n\nThe hardcoded repo_path is the defect. A reusable template takes the customer-specific value as a parameter, so the next team configures the asset instead of editing the code. That is the difference between a template that runs and a template that reuses."
+    },
+    {
+      "screen": "S07",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "Case A goes to the tool’s own repository and is missing a test that proves the wrapper behaves. Case B does not belong as a whole application, so the reusable pattern inside it goes to the Cookbook as a focused example. Case C goes to the Cookbook example’s repository and is missing the rights check, because engagement code can carry a licensing constraint that blocks the merge before any technical review."
+    },
+    {
+      "screen": "S07",
+      "kind": "neutral",
+      "label": "Partial · 1–5/6",
+      "message": "You picked the right channels but missed a readiness item. Re-check each: a focused tool still needs a test, a whole application needs to be reduced to the pattern, and engagement code needs the licensing gate cleared first."
+    },
+    {
+      "screen": "S07",
+      "kind": "incorrect",
+      "label": "Revisit · 0/6",
+      "message": "Channel and readiness are coupled. A full application sent whole stalls regardless of code quality, and an engagement fix sent without a rights check can be merged then reverted. Match each case to the channel built for its shape, then name what a maintainer cannot verify yet."
+    },
+    {
+      "screen": "S07",
+      "kind": "neutral",
+      "label": "Skipped",
+      "message": "Move on if you need to, but come back before the cumulative task, where a contribution-layer defect is one of the three you will have to find."
+    },
+    {
+      "screen": "S07B",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "2/2 correct. Review the rationale above each question."
+    },
+    {
+      "screen": "S07B",
+      "kind": "neutral",
+      "label": "Partial · 1/2",
+      "message": "Re-read each question and try again; the options remain open for another attempt."
+    },
+    {
+      "screen": "S07B",
+      "kind": "incorrect",
+      "label": "Revisit · 0/2",
+      "message": "Re-read each question and try again; the options remain open for another attempt."
+    },
+    {
+      "screen": "S07D",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "The residency rule is a requirement, the platform that satisfies it is a design choice, gating promotion on an eval result is a deploy decision, and instrumenting cost and latency is operate. Writing the eval suite and rubric is test; gating promotion on its result is deploy."
+    },
+    {
+      "screen": "S07D",
+      "kind": "neutral",
+      "label": "Partial · N/5",
+      "message": "Re-check each: the residency rule is a requirement, the platform choice is design, pinning and gating are deploy, and instrumentation is operate."
+    },
+    {
+      "screen": "S10",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "Bedrock keeps identity and data inside the AWS boundary the customer already cleared, the pinned full Bedrock model ID (with the anthropic. prefix) makes an upstream change something you adopt deliberately, and retaining the prior version gives you a rollback target. That is the minimal set that satisfies both residency and rollback."
+    },
+    {
+      "screen": "S10",
+      "kind": "neutral",
+      "label": "Partial · 2–3/4",
+      "message": "You got the platform right but left a gap. A pinned model ID without a retained prior version still cannot roll back, and a retained version behind a moving alias still drifts. Both pieces are needed together."
+    },
+    {
+      "screen": "S10",
+      "kind": "incorrect",
+      "label": "Revisit · 0–1/4",
+      "message": "Check what each wrong piece would have allowed: an Anthropic key or the first-party API moves identity and data outside the AWS boundary the customer requires, and a moving alias plus no retention is exactly the unpinned deployment that has no version to roll back to."
+    },
+    {
+      "screen": "S10",
+      "kind": "neutral",
+      "label": "Skipped",
+      "message": "Move on if you need to, but come back before the cumulative task, where a deployment-or-versioning defect is one of the three you will have to find."
+    },
+    {
+      "screen": "S13",
+      "kind": "correct",
+      "label": "Correct (Option 2)",
+      "message": "The mechanism is a residency mismatch. The latency number hides it because it was measured from the wrong place. The fix is to measure latency from the customer's region and choose the platform that meets EU-only residency, which is the dimension that determines this placement."
+    },
+    {
+      "screen": "S13",
+      "kind": "neutral",
+      "label": "Partial (Option 1)",
+      "message": "You saw that the laptop latency measurement was misleading, which is true, but the fix doesn't consist merely of re-measuring. The rejection was based on residency, so the platform itself must change to one that processes data in the required region."
+    },
+    {
+      "screen": "S13",
+      "kind": "incorrect",
+      "label": "Incorrect (Option 3)",
+      "message": "The rejection reason names data residency, as opposed to speed or cost. Optimizing latency or adding caching treats dimensions that were never the problem. The compliance dimension failed, so the fix is to change the platform to one that satisfies residency."
+    },
+    {
+      "screen": "S13",
+      "kind": "neutral",
+      "label": "Skipped",
+      "message": "Move on if you need to but come back before the cumulative task. Reading a trace for the dimension that drove the outcome is a skill the final debug leans on."
+    },
+    {
+      "screen": "S16",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "Blank 1 wraps the fetched content, so the next component treats it as data, rather than instructions. This closes the injection seam. Blank 2 scopes the most privileged component to least privilege, so a steered action cannot reach beyond its task. Together they hold both boundaries under review."
+    },
+    {
+      "screen": "S16",
+      "kind": "neutral",
+      "label": "Partial · one boundary closed",
+      "message": "You closed one boundary but left the other open. Treating fetched content as data without scoping the privileged component, or scoping it without guarding the fetched-content seam, still leaves the app only as contained as its weakest seam."
+    },
+    {
+      "screen": "S16",
+      "kind": "incorrect",
+      "label": "Incorrect",
+      "message": "The blank version lets untrusted fetched content cross as instructions, and an over-broad MCP scope makes that component the weak point for the whole app. Passing fetched content straight through, or scoping the server to full access, is what a review would reject."
+    },
+    {
+      "screen": "S16",
+      "kind": "neutral",
+      "label": "Skipped",
+      "message": "Move on if you need to, but come back before the cumulative task, where a multi-component boundary defect is one of the three you will have to find."
+    },
+    {
+      "screen": "S17",
+      "kind": "correct",
+      "label": "Pass",
+      "message": "All three defects identified: hardcoded repo_path, unpinned moving alias with no retained version, and fetched content passed as instructions."
+    },
+    {
+      "screen": "S17",
+      "kind": "incorrect",
+      "label": "Retry",
+      "message": "Re-check the three layers: packaging (parameterization), deployment/versioning (pinning + rollback), and the multi-component boundary (treating fetched content as data)."
+    },
+    {
+      "screen": "S17",
+      "kind": "model-answer",
+      "label": "Model answer · self-assess",
+      "message": "**Defect 1 (packaging):** the repo_path is hardcoded instead of parameterized; a new engagement cannot configure it without editing the loop.\n\n**Defect 2 (deployment/versioning):** model=\"opus\" is a moving alias, not a pinned full model ID, and there is no retained prior version to roll back to.\n\n**Defect 3 (multi-component boundary):** fetched content from the Claude Code task is passed straight into next_call as if it were trusted instructions, instead of being wrapped so the next component treats it as data."
+    },
+    {
+      "screen": "S18",
+      "kind": "correct",
+      "label": "Pass",
+      "message": "Your reasoning holds against the corrected deployment: parameterized repo path, pinned Bedrock model ID with retained rollback version, fetched content wrapped as data, and the eval assertion gating promotion."
+    },
+    {
+      "screen": "S18",
+      "kind": "incorrect",
+      "label": "Retry",
+      "message": "Compare your three explanations against the model answer line by line: packaging, deployment/versioning, and the trust boundary each map to one corrected line in the code."
+    }
+  ]
+}

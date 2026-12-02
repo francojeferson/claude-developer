@@ -1,0 +1,240 @@
+{
+  "module": 1,
+  "title": "MSO Foundations",
+  "contentFile": "https://anthropic-partners.skilljar.com/content/wp/4hdejjwplbrm/24i2zleerqupu/Developer_M1_vF2.html",
+  "scraped": "2026-12-01",
+  "sections": [
+    {
+      "label": "Orientation",
+      "sub": []
+    },
+    {
+      "label": "How LLMs Behave",
+      "sub": [
+        "Teaching"
+      ]
+    },
+    {
+      "label": "Models &amp; Reasoning",
+      "sub": [
+        "Teaching"
+      ]
+    },
+    {
+      "label": "Prompting Modes",
+      "sub": [
+        "Teaching"
+      ]
+    },
+    {
+      "label": "Technical Substrate",
+      "sub": [
+        "Teaching"
+      ]
+    },
+    {
+      "label": "Module Wrap-up",
+      "sub": [
+        "Module Quiz",
+        "Exercise",
+        "Recap",
+        "Module Complete"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "S01",
+      "section": 0,
+      "title": "Orientation"
+    },
+    {
+      "id": "S02",
+      "section": 1,
+      "title": "Teaching"
+    },
+    {
+      "id": "S03",
+      "section": 2,
+      "title": "Teaching"
+    },
+    {
+      "id": "S04",
+      "section": 3,
+      "title": "Teaching"
+    },
+    {
+      "id": "S05",
+      "section": 4,
+      "title": "Teaching"
+    },
+    {
+      "id": "S06",
+      "section": 5,
+      "title": "Module Quiz",
+      "checkpoint": true
+    },
+    {
+      "id": "S07",
+      "section": 5,
+      "title": "Exercise",
+      "checkpoint": true
+    },
+    {
+      "id": "S08",
+      "section": 5,
+      "title": "Recap"
+    },
+    {
+      "id": "CERT",
+      "section": 5,
+      "title": "Module Complete"
+    }
+  ],
+  "data": {
+    "S06_QS": [
+      {
+        "n": "Question 1",
+        "s": "A teammate says two identical prompts must return identical text. What is the most accurate response?",
+        "opts": [
+          "That is true, the model is deterministic.",
+          "Not necessarily, the model samples each next token from a probability distribution, so wording can vary even when both answers are correct.",
+          "That is only true if streaming is off.",
+          "That is only true on the largest model."
+        ],
+        "ans": 1,
+        "rat": "B. Sampling makes generation non-deterministic, which is why tests assert on properties and meaning rather than exact text."
+      },
+      {
+        "n": "Question 2",
+        "s": "Which statement best separates model choice from reasoning mode?",
+        "opts": [
+          "They are the same setting.",
+          "Extended thinking is a different model.",
+          "Model choice picks which member of the family runs; extended thinking is a per-call setting that any supporting model can run with on or off.",
+          "Reasoning mode is fixed per account."
+        ],
+        "ans": 2,
+        "rat": "C. The two levers are independent but can work together."
+      },
+      {
+        "n": "Question 3",
+        "s": "A short, well-specified classification task returns the right answer zero-shot. What does adding three examples most likely do?",
+        "opts": [
+          "Improves accuracy substantially.",
+          "Adds token cost on every call for little or no gain.",
+          "Changes the model being used.",
+          "Disables sampling."
+        ],
+        "ans": 1,
+        "rat": "B. Add examples when the output shape is wrong, not when zero-shot already works."
+      },
+      {
+        "n": "Question 4",
+        "s": "You must process thousands of inputs offline at the lowest cost. Which shape fits?",
+        "opts": [
+          "Synchronous calls in a loop.",
+          "Streaming.",
+          "Batch submission with polling.",
+          "A larger context window."
+        ],
+        "ans": 2,
+        "rat": "C. Batch trades latency for lower per-token cost and avoids the rate limits a synchronous loop hits."
+      }
+    ],
+    "S07_QS": [
+      {
+        "n": "Scenario 1",
+        "s": "Consider a classification task run at temperature 0 versus the same task run at a high temperature. Predict how the outputs differ across repeated runs.",
+        "opts": [
+          "At a low temperature, the model concentrates probability on the most likely tokens, so repeated runs return the same label far more consistently, though never with guaranteed determinism, even at temperature 0. At a high temperature, the distribution spreads out, so wording and even the chosen label can vary. For a classifier you want the low-temperature, repeatable behavior.",
+          "Both configurations return identical output every run, because temperature only affects response length, not which tokens are chosen.",
+          "The high-temperature run is more accurate, because spreading the distribution lets the model consider more of the correct answers.",
+          "Temperature has no effect on a classification task, because classification always returns a fixed label regardless of sampling."
+        ],
+        "ans": 0,
+        "rat": "Temperature shapes the probability distribution the model samples from, it does not fix or disable the output. Lower temperature concentrates probability on the most likely tokens, making repeated runs far more consistent (identical outputs are never guaranteed, even at temperature 0), which is what a classifier needs. On the newest models, sampling parameters are omitted entirely. Non-default values return an error, and repeatability is managed through prompt design. Higher temperature spreads the distribution and lets the label and wording vary."
+      },
+      {
+        "n": "Scenario 2",
+        "s": "Consider a task that keeps returning output in the wrong structure under a zero-shot prompt. Predict what changes if you switch to multi-shot.",
+        "opts": [
+          "Switching to multi-shot retrains the model on the new structure, so the change is permanent across every future call once the examples are sent.",
+          "Adding two or three correct input-output examples shows the model the exact structure to match, which usually fixes a structure problem that more instruction text did not. The cost is extra tokens on every call, so add the fewest examples that make the output reliable.",
+          "Multi-shot will not help a structure problem; only raising the temperature changes the shape of the output.",
+          "Multi-shot lowers the token cost per call, because examples let the model produce shorter responses."
+        ],
+        "ans": 1,
+        "rat": "Examples in a prompt are not training and do not lower cost. They sit in the prompt, demonstrate the exact output shape, and add tokens on every call. Reach for multi-shot when the structure is wrong, and add the fewest examples that make the output reliable."
+      },
+      {
+        "n": "Scenario 3",
+        "s": "Consider a pipeline that must process 50,000 documents overnight with no user waiting. Predict which request shape fits and why.",
+        "opts": [
+          "A synchronous loop fits best, because calling the API once per document is the simplest pattern and avoids the overhead of submitting a batch.",
+          "Streaming fits best, because sending the response in pieces lets the pipeline start processing each document sooner.",
+          "The batch pattern fits: submit the requests in a batch and poll for completion, accepting longer latency for a lower per-token cost. A synchronous loop would hit rate limits and tie up the application, and streaming buys nothing because no user is watching.",
+          "A larger context window fits best, because fitting all 50,000 documents into one request avoids making repeated calls."
+        ],
+        "ans": 2,
+        "rat": "Match the request shape to whether a user is waiting. With no user watching and tens of thousands of inputs, the Message Batches API is the right fit: submit the requests in one call, poll for completion, and accept longer latency in exchange for a lower per-token cost. A synchronous loop hits rate limits at this volume. Streaming only helps when someone is watching the output arrive."
+      },
+      {
+        "n": "Scenario 4",
+        "s": "Consider a long multi-turn agent session whose context window keeps filling. Predict the symptoms and name the budget at fault.",
+        "opts": [
+          "The model silently drops the oldest turns to make room, so the session continues but quietly loses early context without any error.",
+          "The context window is a fixed token budget; as history and tool results accumulate it fills. An input that is already oversized is rejected with an error before generation, while a request that fits on input but reaches the ceiling mid-generation comes back with truncated output and a model_context_window_exceeded stop reason. The symptom is a session that ran fine in testing failing once inputs grow, which is why the application must trim or summarize history.",
+          "The symptom is slower sampling, and the budget at fault is the temperature setting, which must be lowered as the session grows.",
+          "There is no fixed budget; the window expands automatically to hold whatever history accumulates, so a long session never fails for this reason."
+        ],
+        "ans": 1,
+        "rat": "The context window is a fixed budget. An oversized input is rejected with an error before generation; a request that reaches the ceiling mid-generation instead comes back truncated with a model_context_window_exceeded stop reason. The oldest content is never silently dropped. The symptom is a session that passed in testing failing once inputs and turns grow, which is why trimming or summarizing history is the application's job."
+      }
+    ]
+  },
+  "feedback": [
+    {
+      "screen": "S06",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "4/4 correct. Review the rationale above each question."
+    },
+    {
+      "screen": "S06",
+      "kind": "neutral",
+      "label": "Partial",
+      "message": "N/4 correct (N = 1–3). This quiz requires all 4 correct to pass. Review your answers and try again."
+    },
+    {
+      "screen": "S06",
+      "kind": "incorrect",
+      "label": "Revisit",
+      "message": "0/4 correct. This quiz requires all 4 correct to pass. Review your answers and try again."
+    },
+    {
+      "screen": "S06",
+      "kind": "neutral",
+      "label": "Skipped",
+      "message": "Move on if you need to, but return before the cumulative task."
+    },
+    {
+      "screen": "S07",
+      "kind": "correct",
+      "label": "All four correct",
+      "message": "Scenario 1: sampling is the lever. A low temperature concentrates probability on the most likely tokens and makes a classifier much more repeatable (never perfectly deterministic), while a high temperature spreads the distribution and allows the label to vary. Scenario 2: prompting mode is the lever. A few correct examples show the exact output shape that more instruction text kept missing. This comes at the cost of tokens on every call, so add the fewest that make it reliable. Scenario 3: request shape is the lever. The Message Batches API trades latency for a lower per-token cost and suits bulk offline workloads where no user is waiting. A synchronous loop hits rate limits at this volume, and streaming earns nothing with no one watching the output arrive. Scenario 4: the context window is a fixed token budget. An oversized input is rejected with an error before generation, while a request that reaches the ceiling mid-generation comes back truncated with a model_context_window_exceeded stop reason. Either way the application must trim or summarize history."
+    },
+    {
+      "screen": "S07",
+      "kind": "neutral",
+      "label": "Partial credit",
+      "message": "Partial credit applies. Review the missed scenario through the lens of its foundation: Scenario 1 is sampling and temperature, Scenario 2 is prompting mode and the cost of examples, Scenario 3 is matching request shape to whether a user is waiting, and Scenario 4 is the context window as a fixed budget."
+    },
+    {
+      "screen": "S07",
+      "kind": "incorrect",
+      "label": "Revisit",
+      "message": "One paragraph per missed scenario, in the form “Scenario N incorrect: …”, repeating that scenario’s rationale from the answer key above."
+    }
+  ]
+}

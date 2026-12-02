@@ -1,0 +1,482 @@
+{
+  "module": 3,
+  "title": "Claude Code, MCP & Integration",
+  "contentFile": "https://anthropic-partners.skilljar.com/content/wp/4hdejjwplbrm/168108zug1cy3/Developer_M3_vF2.html",
+  "scraped": "2026-12-01",
+  "sections": [
+    {
+      "label": "Module Introduction",
+      "sub": []
+    },
+    {
+      "label": "Permission Modes & Human Gates",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Durable Project Context",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Packaging Workflows",
+      "sub": [
+        "Teaching",
+        "Checkpoint",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "MCP Servers",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Enterprise Integration",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Cumulative Integration Task",
+      "sub": [
+        "Bug ID",
+        "Assembly"
+      ]
+    },
+    {
+      "label": "Key Takeaways",
+      "sub": [
+        "Recap",
+        "Glossary"
+      ]
+    },
+    {
+      "label": "Module Complete",
+      "sub": []
+    }
+  ],
+  "screens": [
+    {
+      "id": "S01",
+      "section": 0,
+      "title": "Orientation"
+    },
+    {
+      "id": "S02",
+      "section": 1,
+      "title": "Teaching"
+    },
+    {
+      "id": "S03",
+      "section": 1,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S04",
+      "section": 1,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S05",
+      "section": 2,
+      "title": "Teaching"
+    },
+    {
+      "id": "S06",
+      "section": 2,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S07",
+      "section": 2,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S08",
+      "section": 3,
+      "title": "Teaching"
+    },
+    {
+      "id": "S09",
+      "section": 3,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S10",
+      "section": 3,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S11",
+      "section": 3,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S12",
+      "section": 4,
+      "title": "Teaching"
+    },
+    {
+      "id": "S13",
+      "section": 4,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S14",
+      "section": 4,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S15",
+      "section": 5,
+      "title": "Teaching"
+    },
+    {
+      "id": "S16",
+      "section": 5,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S17",
+      "section": 5,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S18",
+      "section": 6,
+      "title": "Bug ID",
+      "checkpoint": true
+    },
+    {
+      "id": "S19",
+      "section": 6,
+      "title": "Assembly",
+      "checkpoint": true
+    },
+    {
+      "id": "S20",
+      "section": 7,
+      "title": "Recap"
+    },
+    {
+      "id": "S20B",
+      "section": 7,
+      "title": "Glossary"
+    },
+    {
+      "id": "CERT",
+      "section": 8,
+      "title": "Module Complete"
+    }
+  ],
+  "data": {
+    "S04_PIECES": [
+      {
+        "l": "A",
+        "t": "{ \"permissions\": { \"defaultMode\": \"default\"} }",
+        "s": "wrong",
+        "e": "This mode prompts before nearly every edit or command; it does not match the \"auto-approve file edits\" requirement in the scenario."
+      },
+      {
+        "l": "B",
+        "t": "{ \"permissions\": { \"defaultMode\": \"bypassPermissions\" } }",
+        "s": "wrong",
+        "e": "With bypassPermissions set, the agent can run any shell command without confirmation, including destructive ones, and the protected-path guard is also removed. The scenario requires shell-command oversight."
+      },
+      {
+        "l": "C",
+        "t": "{ \"permissions\": { \"allow\": [\"Bash(npm run:*)\"], \"deny\": [\"Bash(rm:*)\", \"Bash(git push:*)\"] } }",
+        "s": "primary",
+        "e": "Gates shell execution: allows the safe npm run command and denies destructive shell commands (rm, git push), so the agent can edit and run safe commands but is blocked from destructive ones."
+      },
+      {
+        "l": "D",
+        "t": "{ \"permissions\": { \"deny\": [\"Read(.env.production)\"] } }",
+        "s": "primary",
+        "e": "Enforces the path restriction: the deny rule on .env.production holds at the settings layer regardless of what the agent is asked to do during the session."
+      },
+      {
+        "l": "E",
+        "t": "{ \"permissions\": { \"allow\": [\"Bash(*)\", \"Edit(*)\"] } }",
+        "s": "wrong",
+        "e": "Allows every shell command with no destructive-command gate at all, the opposite of what the scenario requires."
+      }
+    ],
+    "S04_PICK": 2,
+    "S04P2_OPTS": [
+      "Nowhere: the settings already auto-approve edits, so let it run.",
+      "A human reviews and approves the change to the deployment configuration file before the write executes, because a wrong value there is hard to undo and reaches systems outside the file.",
+      "Add bypassPermissions so the agent never pauses.",
+      "Review the change only after the write, during the next pull request."
+    ],
+    "S07_B1": [
+      "PreToolUse",
+      "PostToolUse",
+      "UserPromptSubmit",
+      "SessionStart"
+    ],
+    "S07_B2": [
+      "A script that reads the tool call from stdin, checks the file path, and exits with code 2 when the path is .env.production (writing the reason to stderr).",
+      "A script that logs the tool call to an audit file and exits 0.",
+      "A script that prints a warning and exits 0 unconditionally."
+    ],
+    "S09_ROWS": [
+      {
+        "s": "A developer wants the skill to load when they ask for a review in the Claude Code terminal.",
+        "a": "Place SKILL.md in .claude/skills with a description that matches review requests.",
+        "r": "This is the filesystem-discovery runtime: Claude Code."
+      },
+      {
+        "s": "A service calls the Messages API and wants the skill to run as part of the request.",
+        "a": "Send the code-execution and skills beta headers and write the skill so its steps do not depend on local files or local tools.",
+        "r": "The Messages API runs the skill inside Anthropic’s code execution container, not your machine."
+      },
+      {
+        "s": "A scheduled headless job uses Agent SDK and expects the skill from the repo to load.",
+        "a": "Enable filesystem sources by setting settingSources explicitly so the agent loads skills from the project. Do not rely on a default, and confirm current default behavior against the Agent SDK reference at build time.",
+        "r": "Whether filesystem settings load in the Agent SDK is controlled by the settingSources configuration; set it explicitly rather than relying on a default."
+      },
+      {
+        "s": "A product team wants the same review-checklist skill to run inside a long-running agent that Anthropic hosts, reachable by an agent ID across sessions.",
+        "a": "Define the agent as an API resource that lists the skill and set the managed-agents-2026-04-01 beta header on the calls. Write the skill so its steps do not depend on local files, because it will run in Anthropic’s sandbox.",
+        "r": "Claude Managed Agents load the skill server-side as part of the agent resource definition."
+      }
+    ],
+    "S09_OPTS": [
+      "Place SKILL.md in .claude/skills with a description that matches review requests.",
+      "Send the code-execution and skills beta headers and write the skill so its steps do not depend on local files or local tools.",
+      "Enable filesystem sources by setting settingSources explicitly so the agent loads skills from the project. Do not rely on a default, and confirm current default behavior against the Agent SDK reference at build time.",
+      "Define the agent as an API resource that lists the skill and set the managed-agents-2026-04-01 beta header on the calls. Write the skill so its steps do not depend on local files, because it will run in Anthropic’s sandbox."
+    ],
+    "S11P1": [
+      "The skill name does not match the plugin name.",
+      "The description is too short for the model to match.",
+      "The absolute path /Users/alexmorgan/projects/deploy-utils/validate.sh in step 1.",
+      "Step 2 should report to the user, not the developer."
+    ],
+    "S11P2": [
+      "Reference the script from the project root using CLAUDE_PROJECT_DIR, so it resolves no matter where the project is cloned.",
+      "Replace the path with another absolute path that points to a shared network drive.",
+      "Replace the path with a home-directory shortcut: ~/projects/deploy-utils/validate.sh.",
+      "Remove step 1 so the skill no longer calls an external script."
+    ],
+    "S14_ROWS": [
+      {
+        "s": "A local SQLite query tool you use only on your development machine.",
+        "a": "stdio + Local"
+      },
+      {
+        "s": "A code search service hosted on your company’s infrastructure that the whole engineering team should access.",
+        "a": "HTTP + Project (.mcp.json)"
+      },
+      {
+        "s": "An experimental web-scraping server you are testing this week against one specific repository, not ready to share.",
+        "a": "stdio or HTTP + Local"
+      },
+      {
+        "s": "A security-scanning server your organization’s IT team needs deployed to every developer’s Claude Code installation.",
+        "a": "HTTP + Enterprise (managed settings)"
+      }
+    ],
+    "S14_OPTS": [
+      "stdio + Local",
+      "HTTP + Project (.mcp.json)",
+      "stdio or HTTP + Local",
+      "HTTP + Enterprise (managed settings)"
+    ],
+    "S17_OPTS": [
+      {
+        "t": "Fix A: Rotate the API key and update /home/jenkins/.config/mcp-credentials.json with the new value.",
+        "c": false,
+        "e": "Rotating the key addresses the 401, because a fresh key is one the service will accept. It does not address the secret-handling defect the trace exposes. The new key is written back into the same file at the same known path as a plaintext value, so the storage pattern that caused the exposure is still in place and the next rotation reproduces it. The fix has to both replace the rejected key and move it out of the file, not just change the value living in that file."
+      },
+      {
+        "t": "Fix B: Rotate the rejected key, then move the credential out of the file and inject it as an environment variable in the CI pipeline runner configuration. Update the MCP configuration to reference the variable.",
+        "c": true,
+        "e": "The trace shows two problems stacked together. The 401 on both the first attempt and the retry tells you the key itself is being rejected, so the connection cannot authenticate until the key is replaced. The credential is also being read as a plaintext value from a file at a known path, which is the secret-handling defect this lesson warns about. Fix B handles both: it rotates the rejected key so the connection can authenticate, and it moves the new key out of the file into a runtime environment variable so it is never stored in plaintext again. Rotating alone (Fix A) clears the 401 but writes the replacement straight back into the same file, so the storage defect returns with the next rotation."
+      },
+      {
+        "t": "Fix C: Switch from API key authentication to OAuth for this service.",
+        "c": false,
+        "e": "OAuth is the right pattern for remote services with user identity. A service account connection like this one uses a service credential, not a user sign-in, so OAuth does not match the identity model here. It also does not address what the trace actually shows, which is a rejected key stored insecurely. Switching authentication mechanisms is not the targeted fix this diagnosis calls for."
+      }
+    ]
+  },
+  "feedback": [
+    {
+      "screen": "S04",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "Pieces C and D together satisfy the scenario. Reads, searches, and navigation run without confirmation, file edits are allowed, and destructive shell commands are denied, while the deny rule on .env.production enforces the path restriction at the settings layer. (You might wonder about an auto-style classifier here: it would also catch a destructive command, but this scenario calls for deterministic, predictable shell-gating, which the explicit deny rule gives you without depending on a classifier’s judgment.) Part 2: auto-approving edits is the right default for the trusted local refactor, but the worst-case question still governs the one high-cost action. A write to a deployment configuration file that several production services read is hard to undo and reaches beyond the file, so a person reviews and approves it before the write executes."
+    },
+    {
+      "screen": "S04",
+      "kind": "incorrect",
+      "label": "Revisit Part 1",
+      "message": "With bypassPermissions set, the agent can run any shell command without confirmation, including destructive ones, and the protected-path guard is also removed. The scenario requires shell-command oversight. Choose the pieces that auto-approve edits but gate destructive shell execution."
+    },
+    {
+      "screen": "S04",
+      "kind": "neutral",
+      "label": "Revisit Part 1",
+      "message": "Without the deny rule on .env.production, the agent can read that file if it matches something in a broad operation. The deny rule is what enforces the path restriction at the configuration layer."
+    },
+    {
+      "screen": "S04",
+      "kind": "neutral",
+      "label": "Check both parts",
+      "message": "Part 1 needs Pieces C and D together. Part 2 asks where the human gate belongs for a high-cost, hard-to-undo write, review Option (a) treats the session default as if it answered the per-action question, which it does not; option (c) removes every prompt and the protected-path guard; option (d) reviews the change only after it has already reached production."
+    },
+    {
+      "screen": "S07",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "PreToolUse fires before the tool call executes, which is when blocking is possible. A PostToolUse hook cannot block because the tool has already run. The command reads the tool call from stdin, checks the file path, and exits with code 2 to block it, and anything written to stderr becomes the message Claude sees."
+    },
+    {
+      "screen": "S07",
+      "kind": "incorrect",
+      "label": "Incorrect",
+      "message": "PostToolUse fires after the tool has already executed, so a hook on that event cannot prevent the read from happening. You need the event that intercepts the tool call before it runs, which is PreToolUse."
+    },
+    {
+      "screen": "S07",
+      "kind": "neutral",
+      "label": "Partial: correct event, wrong command",
+      "message": "The event is right. The command needs to read the tool call input, inspect the file path, and exit with code 2 when the path matches the protected file. A command that exits 0 unconditionally lets everything through."
+    },
+    {
+      "screen": "S07",
+      "kind": "incorrect",
+      "label": "Revisit both blanks",
+      "message": "Blank 1 needs the lifecycle event that runs before a tool call executes. Blank 2 needs the command that inspects the path and blocks with exit code 2."
+    },
+    {
+      "screen": "S09",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "Each situation is matched to the one configuration that makes the skill load in that runtime. The common thread: the same SKILL.md is portable, but each runtime discovers and sandboxes it differently, so “runs everywhere” is something you configure for, not something you get for free."
+    },
+    {
+      "screen": "S09",
+      "kind": "neutral",
+      "label": "Partial · N/4",
+      "message": "A mismatch usually swaps the filesystem-based runtimes for the request-based ones. Ask where the skill physically runs: on your machine and files (Claude Code), inside Anthropic’s execution container (Messages API), in the SDK’s process once filesystem sources are enabled, or in a managed sandbox (hosted agent). The required configuration follows from where it runs."
+    },
+    {
+      "screen": "S11",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "The defect is the absolute path /Users/alexmorgan/projects/deploy-utils/validate.sh in step 1. It resolves to the author’s home directory, and a teammate who clones the repo to a different location has no such path, so the script reference fails. The fix is to reference the script relative to the project root using CLAUDE_PROJECT_DIR (or the equivalent variable), so the location resolves from the repo root no matter where the project is cloned."
+    },
+    {
+      "screen": "S11",
+      "kind": "neutral",
+      "label": "Partial: right defect, wrong fix",
+      "message": "You found the defect. The corrected version needs a path that resolves from the project root on any machine, using CLAUDE_PROJECT_DIR, not another absolute path and not a home-directory shortcut, both of which still depend on a specific machine’s layout."
+    },
+    {
+      "screen": "S11",
+      "kind": "incorrect",
+      "label": "Incorrect: wrong defect",
+      "message": "That is not where the install breaks. The name, description, and step structure are all correct. Look again at the specific path in step 1 and ask whether that exact path would resolve on a machine where the project is cloned to a different directory than the author’s."
+    },
+    {
+      "screen": "S14",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "Right on all four. The decision logic: stdio is for servers that run on your machine only, while HTTP is for anything hosted remotely or accessed by more than one machine. Local scope keeps a server personal, project scope (.mcp.json) shares it with everyone who clones the repo, and enterprise scope deploys it administratively to all users."
+    },
+    {
+      "screen": "S14",
+      "kind": "neutral",
+      "label": "Partial · N/4",
+      "message": "A common miss is stdio for a remote server: stdio runs the server as a subprocess on your machine and cannot reach a service hosted on company infrastructure; HTTP is the right transport there. Another common miss is project scope for the personal experiment: project scope commits the server configuration to .mcp.json and shares it with everyone who clones the repo, but for an experiment you are not ready to share, local scope keeps the configuration personal and out of version control."
+    },
+    {
+      "screen": "S17",
+      "kind": "correct",
+      "label": "Correct (Fix B)",
+      "message": "Rationale for each option is shown above."
+    },
+    {
+      "screen": "S17",
+      "kind": "incorrect",
+      "label": "Incorrect (Fix A)",
+      "message": "Rotating the key addresses the 401, because a fresh key is one the service will accept. It does not address the secret-handling defect the trace exposes. The new key is written back into the same file at the same known path as a plaintext value, so the storage pattern that caused the exposure is still in place and the next rotation reproduces it. The fix has to both replace the rejected key and move it out of the file, not just change the value living in that file."
+    },
+    {
+      "screen": "S17",
+      "kind": "incorrect",
+      "label": "Incorrect (Fix C)",
+      "message": "OAuth is the right pattern for remote services with user identity. A service account connection like this one uses a service credential, not a user sign-in, so OAuth does not match the identity model here. It also does not address what the trace actually shows, which is a rejected key stored insecurely. Switching authentication mechanisms is not the targeted fix this diagnosis calls for."
+    },
+    {
+      "screen": "S18",
+      "kind": "correct",
+      "label": "All three correct",
+      "message": "Bug 1 is bypassPermissions on a production workstation, the mode removes the safety prompts the migration requires. Bug 2 is an absolute path in the skill, it resolves on the author’s machine and nowhere else. Bug 3 is an inline API key in .mcp.json, once committed it lives in repository history regardless of later edits."
+    },
+    {
+      "screen": "S18",
+      "kind": "incorrect",
+      "label": "Retry · Missed the API key (Bug 3)",
+      "message": "You caught the permission mode and the path, but the inline API key in .mcp.json is still there. A key committed to a configuration file enters repository history, where it stays even after later edits. Revise your diagnosis and resubmit."
+    },
+    {
+      "screen": "S18",
+      "kind": "incorrect",
+      "label": "Retry · Two of three correct",
+      "message": "Review the missed file through the lens of its layer: settings for permission-mode safety, skills for path portability, MCP configuration for secret handling. Revise your diagnosis and resubmit."
+    },
+    {
+      "screen": "S18",
+      "kind": "incorrect",
+      "label": "Retry · One of three correct",
+      "message": "Look at each file through the lens of its layer: settings for permission-mode safety, skills for path portability, and MCP configuration for secret handling. Revise your diagnosis and resubmit."
+    },
+    {
+      "screen": "S19",
+      "kind": "correct",
+      "label": "Correct assembly",
+      "message": "The settings file keeps defaultMode inside permissions and sets it to acceptEdits, the skill uses a project-relative path variable, and the MCP configuration references the credential as an environment variable."
+    },
+    {
+      "screen": "S19",
+      "kind": "incorrect",
+      "label": "Retry · Missing permission fix",
+      "message": "The skill path and API key are correct, but the permission mode still uses bypassPermissions. For a production workstation running a migration, that mode removes the confirmation prompts that would catch an unintended destructive command. Revise your assembly and resubmit."
+    },
+    {
+      "screen": "S19",
+      "kind": "incorrect",
+      "label": "Retry · Missing path fix",
+      "message": "The mode and API key handling are correct, but the skill still uses an absolute path. Use $CLAUDE_PROJECT_DIR to reference the script from the project root so it resolves on any machine. Revise your assembly and resubmit."
+    },
+    {
+      "screen": "S19",
+      "kind": "incorrect",
+      "label": "Retry · Missing secret fix",
+      "message": "The mode and path are correct, but the inline key is still committed to .mcp.json. Reference an environment variable so the credential never enters repository history. Revise your assembly and resubmit."
+    }
+  ]
+}

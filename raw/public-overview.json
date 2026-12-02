@@ -1,0 +1,115 @@
+{
+  "fetchedAt": "2026-12-02T00:54:27.993Z",
+  "path": {
+    "url": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations",
+    "status": 200,
+    "docTitle": "Claude Certified Developer - Foundations Prep Course",
+    "title": "Claude Certified Developer - Foundations Prep Course",
+    "subtitle": "Learn to build production-grade applications, agents, and workflows on Claude, and to make engineering decisions that determine whether code holds up when real users are depending on it.",
+    "descMd": "Most developers start by using Claude in a chat window or sending a few API calls; that works until the code must survive production. A prompt that looked solid can fail on an untested input, a tool call can break halfway, a stream can get interrupted, an agent can run past its budget. The decisions of how you structure prompts, define tools, manage context, and wire agents, determine whether a working prototype can become a system you can defend in a heightened leadership review.\n\nThis course teaches the hands-on builder to operate Claude as a production system by building the engineering judgment that turns a prototype into something reliable, affordable, and controllable once deployed.\n\n**Learning objectives**  \nBy the end of this course, you'll be able to:\n\n- Explain how Claude works at the level that affects engineering decisions: tokens, the context window as a fixed budget, sampling and non-determinism, model tiers, and SDK versus REST access patterns\n- Write production-ready prompts using system prompts, XML, few-shot, and constraints, and diagnose why a prompt underperforms when first-pass results miss the mark\n- Define and implement tool schemas, construct the tool-use loop, and manage extended thinking across multi-turn work\n- Build a production agent with the right orchestration, memory scope, and human-in-the-loop checkpoints for irreversible actions\n- Run Claude Code under a permission model, give it durable project context, package workflows as Skills and plugins, and connect Claude to enterprise systems through MCP without leaking credentials\n- Build eval suites that define \"done,\" create test and tracing layers that catch regressions, and keep a system inside its cost, latency, and reliability budget\n- Secure an integration against prompt injection, untrusted input, and exposed secrets so a deployment survives a security or compliance review\n- Package a working build into a reusable accelerator, choose where a workload runs across platforms, and contribute assets back into shared infrastructure\n\n**Prerequisites**  \nBefore starting this course, we recommend you complete: Claude 101, Claude Code 101, Claude Platform 101, Claude Code in Action, AI Fluency: Framework & Foundations, Building with the Claude API, Introduction to Model Context Protocol, Model Context Protocol: Advanced Topics, and AI Capabilities and Limitations.\n\n**Who this is for**  \nThe Claude Certified Developer Foundations course is for the hands-on builder who writes production code, builds agents, runs evals, and decides whether a customer's code makes it to production.\n\nThis course contains the following lessons:",
+    "tiles": [
+      {
+        "href": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/mso-foundations",
+        "text": "MSO Foundations Learn the model fundamentals and technical foundations the rest of the Developer Foundations course builds on. 57 Minutes Partner Enablement Developer Foundations Language: English Product: Claude Developer Platform"
+      },
+      {
+        "href": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/production-grade-prompting-agents-tool-use",
+        "text": "Production-Grade Prompting, Agents & Tool Use Build your first production integration on Claude, with reliable prompts, tools, context management, and agent loops. 209 Minutes Partner Enablement Developer Foundations Language: English Product: Claude Developer Platform"
+      },
+      {
+        "href": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/claude-code-mcp-integration",
+        "text": "Claude Code, MCP & Integration Learn to make a working Claude integration configurable, shareable, and safe to connect to real systems. 142 Minutes Partner Enablement Developer Foundations Language: English Product: Claude Code Product: Claude Developer Platform"
+      },
+      {
+        "href": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/production-engineering-evals-security",
+        "text": "Production Engineering, Evals & Security Learn to take an agent that works in development and prove it holds up under real production traffic. 211 Minutes Partner Enablement Developer Foundations Language: English Product: Claude Developer Platform"
+      },
+      {
+        "href": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/accelerators-ip-contribution",
+        "text": "Accelerators & IP Contribution Package a build that works into one that survives reuse, review, and deployment beyond the engagement that created it. 155 Minutes Partner Enablement Developer Foundations Language: English Topic: Partner practice"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "n": 1,
+      "slug": "mso-foundations",
+      "url": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/mso-foundations",
+      "status": 200,
+      "docTitle": "MSO Foundations",
+      "title": "MSO Foundations",
+      "xOfY": "Course 1 of 5 in Claude Certified Developer - Foundations Prep Course",
+      "subtitle": "Learn the model fundamentals and technical foundations the rest of the Developer Foundations course builds on.",
+      "aboutMd": "Before writing a line of code that calls Claude, it helps to know what the right vocabulary is and why they matter for production. This module covers how the context window behaves under load, why non-determinism changes how you test, and how model choice and reasoning mode compound into cost and quality decisions that are hard to reverse later. It closes with the technical access layer: SDKs, REST, streaming, and async patterns.\n\n**Learning objectives**  \nBy the end of this module, you will be able to:\n\n- Explain what a token is, how the context window works as a fixed budget, why sampling makes outputs vary, and what non-determinism means for testing and evals\n- Describe the Claude model family and its capability tiers, and distinguish choosing a model from enabling a reasoning mode such as extended thinking\n- Choose between zero-shot, one-shot, and multi-shot prompting, and weigh the cost and quality trade-off of adding examples\n- Describe how a developer accesses Claude: SDK versus raw REST, synchronous versus streaming responses, and asynchronous patterns for high-volume work",
+      "promoImage": "https://cc.sj-cdn.net/instructor/4hdejjwplbrm-anthropic/courses/ckwv5dzaeacd/promo-image.1782948062.svg",
+      "registerHref": "/checkout/3qoaqucmw6oqt",
+      "tileTitle": "MSO Foundations",
+      "tileMinutes": 57,
+      "lessonLikeElements": 0
+    },
+    {
+      "n": 2,
+      "slug": "production-grade-prompting-agents-tool-use",
+      "url": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/production-grade-prompting-agents-tool-use",
+      "status": 200,
+      "docTitle": "Production-Grade Prompting, Agents & Tool Use",
+      "title": "Production-Grade Prompting, Agents & Tool Use",
+      "xOfY": "Course 2 of 5 in Claude Certified Developer - Foundations Prep Course",
+      "subtitle": "Build your first production integration on Claude, with reliable prompts, tools, context management, and agent loops.",
+      "aboutMd": "Writing code that uses Claude is different from using Claude to write code. Each topic in this module addresses a specific failure mode: a prompt that looked solid but breaks on real input, a stream that fails partway through, an agent that runs past its budget, and an action that turns out to be irreversible. Learning to identify and avoid these failure modes early is what makes a Claude integration reliable and affordable in production.\n\n**Learning objectives**  \nBy the end of this module, you will be able to:\n\n- Write production-ready prompts using system prompts, XML tags, few-shot examples, and output constraints, and diagnose why a prompt underperforms when first-pass results miss the mark\n- Decide when to enable extended thinking, set a thinking budget, and handle thinking blocks correctly across tool-use turns\n- Define and implement a tool schema that Claude selects correctly, construct the tool-use loop, handle multi-turn message blocks, and distinguish when to use a single tool call versus multiple parallel calls\n- Consume a streamed response, assemble streamed events into complete content blocks, and recover cleanly when a stream is interrupted partway through\n- Apply context engineering techniques including managing the context window, compacting, clearing history between, and subagent handoffs, to keep multi-turn agent sessions within budget without losing task continuity\n- Build a production agent by choosing between workflow and agent patterns, wiring tools and context into a working loop, selecting a wiring path that fits your deployment constraints, and adding human-in-the-loop (HITL) checkpoints where actions are irreversible\n- Manage agent memory across sessions using persistent storage patterns and choosing the right memory scope so that agent state survives across turns without inflating context cost\n- Understand sending images and PDFs to Claude using the correct message block structure, apply the Files API for reusable assets, and submit high-volume workloads using the Message Batches API so they complete asynchronously",
+      "promoImage": "https://cc.sj-cdn.net/instructor/4hdejjwplbrm-anthropic/courses/19h066txkbc8x/promo-image.1782948543.svg",
+      "registerHref": "/checkout/zljflm84u9hx",
+      "tileTitle": "Production-Grade Prompting, Agents & Tool Use",
+      "tileMinutes": 209,
+      "lessonLikeElements": 0
+    },
+    {
+      "n": 3,
+      "slug": "claude-code-mcp-integration",
+      "url": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/claude-code-mcp-integration",
+      "status": 200,
+      "docTitle": "Claude Code, MCP & Integration",
+      "title": "Claude Code, MCP & Integration",
+      "xOfY": "Course 3 of 5 in Claude Certified Developer - Foundations Prep Course",
+      "subtitle": "Learn to make a working Claude integration configurable, shareable, and safe to connect to real systems.",
+      "aboutMd": "Claude Code is your terminal-native development partner. Building on the prior API foundations, this module covers adding a permission layer, a configuration system, and team-oriented sharing features, it then covers using the MCP protocol to connect Claude securely to external and enterprise systems. Each topic teaches a configuration decision that may feel safe on your own machine but could become a failure when someone else runs it.\n\n**Learning objectives**  \nBy the end of this module, you will be able to:\n\n- Run Claude Code through the explore, plan, and code loop, and select a permission mode that matches the risk level of the work, so the agent stays productive without being granted more authority than the task requires\n- Read AI-generated code, review output with calibrated trust, and place a human review gate where the cost of a wrong call is high\n- Give Claude Code durable project context using CLAUDE.md, rules instruction files, hooks, and subagents\n- Package a workflow as Skills, custom commands, and a plugin, authoring a Skill once that runs the same way across Claude Code, the Messages API, and the Agent SDK\n- Build an MCP server that makes tools, resources, and prompts available to Claude, select the transport that matches how the client and server communicate, and set the configuration scope that controls who loads it\n- Connect Claude to enterprise systems, authenticate those connections using patterns a regulated customer will accept, and scope a code modernization engagement so the work holds up under a security review",
+      "promoImage": "https://cc.sj-cdn.net/instructor/4hdejjwplbrm-anthropic/courses/kf89s2wzd6x0/promo-image.1782948827.svg",
+      "registerHref": "/checkout/18n5zfiikhkc8",
+      "tileTitle": "Claude Code, MCP & Integration",
+      "tileMinutes": 142,
+      "lessonLikeElements": 0
+    },
+    {
+      "n": 4,
+      "slug": "production-engineering-evals-security",
+      "url": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/production-engineering-evals-security",
+      "status": 200,
+      "docTitle": "Production Engineering, Evals & Security",
+      "title": "Production Engineering, Evals & Security",
+      "xOfY": "Course 4 of 5 in Claude Certified Developer - Foundations Prep Course",
+      "subtitle": "Learn to take an agent that works in development and prove it holds up under real production traffic.",
+      "aboutMd": "Agents that work in development don't always survive production. This module covers the gap that can happen when the system meets an input shape no one tested, hits a rate limit at peak, or reads a fetched page carrying an instruction aimed at the agent. It teaches the engineering judgment needed to close that gap through evals, tracing, failure handling, cost control, and security, so a working prototype becomes something you can defend in a review.\n\n**Learning objectives**  \nBy the end of this module, you will be able to:\n\n- Write an eval suite that defines what \"done\" means for a Claude feature before you deploy it, pick the grading method that fits the task, and calibrate an LLM-as-judge scoring against human-labeled cases so the result is one you can defend\n- Build a test and tracing layer that catches regressions at the unit, functional, integration, and end-to-end levels\n- Create an application resilient to production failures by distinguishing retriable errors from terminal ones\n- Keep a system inside its cost, latency, and reliability budget, including when work is spread across several coordinating agents, by instrumenting each call and reaching for parallel agents only when the task needs them\n- Defend an integration against prompt injection, jailbreaks, untrusted input, scoped identity, exposed secrets, and data boundaries so the deployment survives a security or compliance review",
+      "promoImage": "https://cc.sj-cdn.net/instructor/4hdejjwplbrm-anthropic/courses/3b4fhvan16k1a/promo-image.1782949175.svg",
+      "registerHref": "/checkout/35orm9mwczthp",
+      "tileTitle": "Production Engineering, Evals & Security",
+      "tileMinutes": 211,
+      "lessonLikeElements": 0
+    },
+    {
+      "n": 5,
+      "slug": "accelerators-ip-contribution",
+      "url": "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations/accelerators-ip-contribution",
+      "status": 200,
+      "docTitle": "Accelerators & IP Contribution",
+      "title": "Accelerators & IP Contribution",
+      "xOfY": "Course 5 of 5 in Claude Certified Developer - Foundations Prep Course",
+      "subtitle": "Package a build that works into one that survives reuse, review, and deployment beyond the engagement that created it.",
+      "aboutMd": "A build that works once is often rebuilt from scratch on the next engagement. This module covers packaging finished code into something reusable, deployable, and defensible to people who did not write it. You will learn to turn a working solution into a reusable accelerator, contribute assets back into shared infrastructure, and choose where a workload runs so it holds up under review.\n\n**Learning objectives**  \nBy the end of this module, you will be able to:\n\n- Package a working solution as a reusable accelerator, whether that is a parameterized agent template, a configurable MCP server, or a portable eval suite, so the next engagement configures an asset rather than fully rebuilding it\n- Contribute a tool, pattern, or fix back through the documented channels and prepare it so a maintainer can accept it, turning a private asset into shared infrastructure\n- Choose where a Claude workload runs across the first-party API, Amazon Bedrock, Google Vertex AI, and third-party platforms, and version what ships so a model or prompt change does not silently break production\n- Compare those platforms on latency, compliance, and cost so the choice is one a procurement and security team can sign off on\n- Build an application that coordinates several Claude deployments into one workflow and scope it so the data and identity boundaries are held under a security or compliance review",
+      "promoImage": "https://cc.sj-cdn.net/instructor/4hdejjwplbrm-anthropic/courses/10o8rk1co8szh/promo-image.1782949394.svg",
+      "registerHref": "/checkout/1emu7z32mz3ji",
+      "tileTitle": "Accelerators & IP Contribution",
+      "tileMinutes": 155,
+      "lessonLikeElements": 0
+    }
+  ]
+}

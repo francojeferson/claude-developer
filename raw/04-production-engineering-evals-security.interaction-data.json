@@ -1,0 +1,519 @@
+{
+  "module": 4,
+  "title": "Production Engineering, Evals & Security",
+  "contentFile": "https://anthropic-partners.skilljar.com/content/wp/4hdejjwplbrm/2gf8jaub9q0dj/Developer_M4_vF2.html",
+  "scraped": "2026-12-01",
+  "sections": [
+    {
+      "label": "Module Introduction",
+      "sub": []
+    },
+    {
+      "label": "Evals & Judges",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Testing & Tracing",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Failure Handling & Model Selection",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint",
+        "Model Selection",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Cost & Orchestration",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Security",
+      "sub": [
+        "Teaching",
+        "Watch Out",
+        "Checkpoint"
+      ]
+    },
+    {
+      "label": "Cumulative Task",
+      "sub": [
+        "Find the Defects",
+        "Write the Fix"
+      ]
+    },
+    {
+      "label": "Key Takeaways",
+      "sub": [
+        "Recap",
+        "Glossary"
+      ]
+    },
+    {
+      "label": "Module Complete",
+      "sub": []
+    }
+  ],
+  "screens": [
+    {
+      "id": "S01",
+      "section": 0,
+      "title": "Orientation"
+    },
+    {
+      "id": "S02",
+      "section": 1,
+      "title": "Teaching"
+    },
+    {
+      "id": "S03",
+      "section": 1,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S04",
+      "section": 1,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S05",
+      "section": 2,
+      "title": "Teaching"
+    },
+    {
+      "id": "S06",
+      "section": 2,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S07",
+      "section": 2,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S08",
+      "section": 3,
+      "title": "Teaching"
+    },
+    {
+      "id": "S09",
+      "section": 3,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S10",
+      "section": 3,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S10A",
+      "section": 3,
+      "title": "Model Selection"
+    },
+    {
+      "id": "S10B",
+      "section": 3,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S11",
+      "section": 4,
+      "title": "Teaching"
+    },
+    {
+      "id": "S12",
+      "section": 4,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S13",
+      "section": 4,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S14",
+      "section": 5,
+      "title": "Teaching"
+    },
+    {
+      "id": "S15",
+      "section": 5,
+      "title": "Watch Out"
+    },
+    {
+      "id": "S16",
+      "section": 5,
+      "title": "Checkpoint",
+      "checkpoint": true
+    },
+    {
+      "id": "S17",
+      "section": 6,
+      "title": "Cumulative Part A",
+      "checkpoint": true
+    },
+    {
+      "id": "S18",
+      "section": 6,
+      "title": "Cumulative Part B",
+      "checkpoint": true
+    },
+    {
+      "id": "S19",
+      "section": 7,
+      "title": "Recap"
+    },
+    {
+      "id": "S19B",
+      "section": 7,
+      "title": "Glossary"
+    },
+    {
+      "id": "CERT",
+      "section": 8,
+      "title": "Module Complete"
+    }
+  ],
+  "data": {
+    "MCQ": {
+      "S07": {
+        "sel": null,
+        "correct": "C",
+        "container": "mcqS07",
+        "inlineVerdict": false,
+        "opts": [
+          {
+            "k": "A",
+            "t": "Fix the parser (dateutil.parse already passes its unit test)"
+          },
+          {
+            "k": "B",
+            "t": "Fix the prompt wording (\"Answer carefully and cite the policy\")"
+          },
+          {
+            "k": "C",
+            "t": "Align the handoff and add an integration test on retrieve() -> build_prompt()"
+          }
+        ],
+        "fbtext": {
+          "C": "The trace shows both components passing alone, so the failure can only live in the handoff: retrieve() returns chunk dicts and build_prompt() never reads the content field, so the model got malformed context. Option C extracts the content and adds a test on that exact seam. This is the integration level.",
+          "A": "The parser already passes its unit test in the trace. A component that passes in isolation is not where an end-to-end-only failure lives.",
+          "B": "The model call passes its functional test in the trace. Rewording the prompt ignores the seam where chunks are placed into the prompt without reading the content field."
+        }
+      },
+      "S10Bq1": {
+        "sel": null,
+        "correct": "C",
+        "container": "mcqS10Bq1",
+        "opts": [
+          {
+            "k": "A",
+            "t": "Opus, the deciding constraint is reasoning depth on ambiguous messages"
+          },
+          {
+            "k": "B",
+            "t": "Sonnet, the deciding constraint is balancing quality and speed across volume"
+          },
+          {
+            "k": "C",
+            "t": "Haiku, the deciding constraint is cost-at-volume, since the eval confirms the quality bar still holds"
+          },
+          {
+            "k": "D",
+            "t": "Opus, the deciding constraint is consistency across millions of requests"
+          }
+        ],
+        "fbtext": {
+          "C": "The deciding constraint is cost-at-volume, and the eval confirms the quality bar still holds, so paying for a larger model buys nothing.",
+          "A": "",
+          "B": "",
+          "D": ""
+        }
+      },
+      "S10Bq2": {
+        "sel": null,
+        "correct": "B",
+        "container": "mcqS10Bq2",
+        "opts": [
+          {
+            "k": "A",
+            "t": "Sonnet, the deciding constraint is cost efficiency on a long agent run"
+          },
+          {
+            "k": "B",
+            "t": "Opus, the deciding constraint is quality on hard reasoning where the cost of a wrong answer is high"
+          },
+          {
+            "k": "C",
+            "t": "Haiku, the deciding constraint is speed across many sequential steps"
+          },
+          {
+            "k": "D",
+            "t": "Sonnet, the deciding constraint is latency on dependent steps"
+          }
+        ],
+        "fbtext": {
+          "B": "The decision constraint is quality on hard reasoning where the cost of a wrong answer is high, and the eval shows the step up is needed.",
+          "A": "",
+          "C": "",
+          "D": ""
+        }
+      },
+      "S10Bq3": {
+        "sel": null,
+        "correct": "D",
+        "container": "mcqS10Bq3",
+        "opts": [
+          {
+            "k": "A",
+            "t": "Opus for everything, the deciding constraint is guaranteeing quality on the complex requests"
+          },
+          {
+            "k": "B",
+            "t": "Haiku for everything, the deciding constraint is minimizing cost across all traffic"
+          },
+          {
+            "k": "C",
+            "t": "Sonnet for everything, the deciding constraint is a single balanced model for mixed needs"
+          },
+          {
+            "k": "D",
+            "t": "Route: a Sonnet (or Haiku) default with an Opus override on the complex requests, the deciding constraint is that traffic is mixed"
+          }
+        ],
+        "fbtext": {
+          "D": "The deciding constraint is that traffic is mixed, so a single model either overpays on the simple requests or underperforms on the complex ones.",
+          "A": "",
+          "B": "",
+          "C": ""
+        }
+      }
+    },
+    "S04_OPTS": [
+      "A summary that lists all three action items with their owners",
+      "A summary of the bug and its repro steps that omits the unrelated aside",
+      "Misses required content",
+      "Partial: some required content present, some missing",
+      "Complete and faithful to the expected behavior"
+    ],
+    "S04_ROWS": [
+      {
+        "s": "Expected output for the meeting-transcript case",
+        "a": "A summary that lists all three action items with their owners",
+        "r": "The dataset case is a meeting transcript where three action items are assigned; the expected_behavior must name that specific output, not restate the input."
+      },
+      {
+        "s": "Expected output for the bug-report case",
+        "a": "A summary of the bug and its repro steps that omits the unrelated aside",
+        "r": "The dataset case is a bug report with repro steps and one unrelated aside; the expected output names the bug and repro steps and excludes the aside."
+      },
+      {
+        "s": "Judge score band 1 to 3",
+        "a": "Misses required content",
+        "r": "The low band anchors to missing the required content entirely."
+      },
+      {
+        "s": "Judge score band 4 to 7",
+        "a": "Partial: some required content present, some missing",
+        "r": "The middle band anchors to partial coverage."
+      },
+      {
+        "s": "Judge score band 8 to 10",
+        "a": "Complete and faithful to the expected behavior",
+        "r": "The top band anchors to complete, faithful coverage of the expected behavior."
+      }
+    ],
+    "S10BQ": [
+      "S10Bq1",
+      "S10Bq2",
+      "S10Bq3"
+    ],
+    "S10B_STEMS": {
+      "S10Bq1": "<strong>Scenario 1.</strong> A high-volume classification step labels millions of short messages per day; an eval shows Haiku holding the quality bar. Which choice is best?",
+      "S10Bq2": "<strong>Scenario 2.</strong> A multi-step agent plans a dependent refactor where a wrong early step is expensive; an eval shows Sonnet missing the bar on the hardest cases. Which choice is best?",
+      "S10Bq3": "<strong>Scenario 3.</strong> Mixed traffic: most requests are simple lookups, a few are complex synthesis. Which approach is best?"
+    },
+    "S13_OPTS": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "S13_ROWS": [
+      {
+        "s": "A single-fact lookup against a stable reference corpus",
+        "a": "C",
+        "r": "Fetch-once retrieval with the smallest model that works; no need to pay for iteration or fan-out."
+      },
+      {
+        "s": "A broad research question that splits into independent parts explored at once",
+        "a": "A",
+        "r": "The one task that genuinely parallelizes, so the fan-out multiplier buys parallel exploration."
+      },
+      {
+        "s": "A user-facing request where the reply should feel instant",
+        "a": "D",
+        "r": "Streaming so the response is perceived as fast even before it finishes."
+      },
+      {
+        "s": "A cost-sensitive, non-urgent batch job",
+        "a": "B",
+        "r": "Batch and cache because latency does not matter and the same context recurs across requests. The Message Batches API processes requests asynchronously and reduces cost by approximately 50%; prompt caching compounds the saving when context is reused across calls."
+      }
+    ]
+  },
+  "feedback": [
+    {
+      "screen": "S04",
+      "kind": "correct",
+      "label": "All correct · pass at 4/5 or better",
+      "message": "You named a concrete output for each case, for example \"a summary listing all three action items with their owners\" and \"a summary of the bug and its repro steps that omits the unrelated aside,\" and you gave the judge an anchored scale, such as 1 to 3 misses required content, 4 to 7 partial, 8 to 10 complete and faithful. The expected behavior and the anchored scale are what make the score comparable across runs and defensible in review."
+    },
+    {
+      "screen": "S04",
+      "kind": "neutral",
+      "label": "Partial · 3/5",
+      "message": "You completed the expected behaviors but left the scale underspecified, or the reverse. Both halves have to be present: the judge needs the expected behavior to compare against and an anchored scale to map its judgment onto."
+    },
+    {
+      "screen": "S04",
+      "kind": "incorrect",
+      "label": "Revisit · 0–2/5",
+      "message": "Your expected_behavior restates the input (\"summarize the transcript\") instead of naming the output the feature should produce, or the rubric still has no scale. Without a defined expected output and an anchored scale, the judge drifts to a safe middle number around six. Name the specific output, then define what each score band means."
+    },
+    {
+      "screen": "S07",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "You chose Option C and named the integration level. The trace shows both components passing alone, so the failure can only live in the handoff: retrieve() returns chunk dicts and build_prompt() never reads the content field, so the model got malformed context. Option C extracts the content and adds a test on that exact seam."
+    },
+    {
+      "screen": "S07",
+      "kind": "incorrect",
+      "label": "Revisit",
+      "message": "You picked Option A or B, but the parser and the model call both pass in the trace. A component that passes in isolation is not where an end-to-end-only failure lives. Look at step 2, where the chunks are placed into the prompt without reading the content field."
+    },
+    {
+      "screen": "S10",
+      "kind": "model-answer",
+      "label": "Model answer",
+      "message": "**The defect:** there is no backoff between attempts, time.sleep(0) fires retries immediately. The loop also retries every exception including terminal statuses like 400 that a retry cannot fix. Against a rate limit, each instant retry counts as another request and deepens the limit rather than waiting for it to clear.\n\n**Corrected version:**\n\n```python\ndef call_with_retry(make_call, max_attempts=5, cap=30):\n    for attempt in range(max_attempts):\n        try:\n            return make_call()\n        except anthropic.RateLimitError as e:\n            wait = e.response.headers.get(\"retry-after\")\n            if wait is None:\n                wait = min(cap, 2 ** attempt) + random.uniform(0, 1)\n            time.sleep(float(wait))\n        except anthropic.APIStatusError as e:\n            if not is_retriable(e.status_code):\n                raise                        # fail fast on terminal\n            time.sleep(min(cap, 2 ** attempt) + random.uniform(0, 1))\n    raise RetryBudgetExhausted()\n```\n\n**The three fixes:** (1) honors retry-after from the response header before falling back to exponential backoff; (2) grows the wait interval between attempts with a cap; (3) fails fast on terminal statuses (400, 401, 403, 404) rather than retrying a request that will fail identically."
+    },
+    {
+      "screen": "S10B",
+      "kind": "correct",
+      "label": "All three correct",
+      "message": "Scenario 1: Haiku, cost-at-volume with the quality bar confirmed by eval. Scenario 2: Opus, quality on hard reasoning where the cost of a wrong answer is high. Scenario 3: route a Sonnet or Haiku default with an Opus override, because traffic is mixed."
+    },
+    {
+      "screen": "S10B",
+      "kind": "neutral",
+      "label": "Partial · 1–2/3",
+      "message": "Review the scenario(s) you missed. The deciding constraint is always the thing that would change if you picked a different model: cost-at-volume, quality on a hard reasoning step, or a mixed traffic shape that needs a router."
+    },
+    {
+      "screen": "S10B",
+      "kind": "incorrect",
+      "label": "Revisit · 0/3",
+      "message": "Revisit the model-selection default: start with Sonnet, step up to Opus only when an eval shows Sonnet missing the bar, step down to Haiku only when an eval shows the quality drop is acceptable, and route when traffic is mixed."
+    },
+    {
+      "screen": "S13",
+      "kind": "correct",
+      "label": "All correct · pass at 4/4",
+      "message": "You matched 1 to C (fetch-once, smallest model that works), 2 to A (the one task that splits into independent parts, so the fan-out multiplier buys parallel exploration), 3 to D (streaming so the reply feels instant), and 4 to B (batch and cache for a cost-sensitive non-urgent job). Your explanations for the incorrect choice correctly identify the real cost, such as paying the fan-out token multiplier on the lookup by choosing A, or forfeiting the Message Batches API's approximately 50% cost reduction by choosing a synchronous path for a non-urgent job."
+    },
+    {
+      "screen": "S13",
+      "kind": "neutral",
+      "label": "Partial · 2–3/4",
+      "message": "You picked the right agent type but identified a lever that does not move the relevant constraint, or the reverse. The agent type and the lever are graded together for each scenario."
+    },
+    {
+      "screen": "S13",
+      "kind": "incorrect",
+      "label": "Revisit · 0–1/4",
+      "message": "You chose orchestrator-worker (A) for a task that does not split into independent parts, so you paid the token multiplier for no parallel benefit. Or you tuned a lever that does not move that scenario's constraint, streaming a batch job, for example, where latency does not matter. Match parallel agents only to a research task that genuinely splits."
+    },
+    {
+      "screen": "S16",
+      "kind": "correct",
+      "label": "Pass",
+      "message": "All four controls belong: the hook, the deny rule, the environment reference, and the audit log."
+    },
+    {
+      "screen": "S16",
+      "kind": "incorrect",
+      "label": "Retry",
+      "message": "Revisit the four pieces above, then try again."
+    },
+    {
+      "screen": "S16",
+      "kind": "model-answer",
+      "label": "Model answer · self-assess",
+      "message": "**Piece 1: PreToolUse hook.** Runs before write_file executes. Blocks any write outside /workspace/output and logs the attempt. Enforcement happens before the tool runs, this is a guardrail, not a convention.\n\n**Piece 2: Deny rule.** Explicitly denies access to /etc, /secrets, and ~/.aws. Limits the blast radius if the agent is steered by a prompt injection.\n\n**Piece 3: Environment variable reference.** Pulls the API key from os.environ rather than committed configuration. A credential committed inline enters repository history and cannot be cleanly rotated.\n\n**Piece 4: Audit log.** Records every privileged action with its result. Provides the evidence trail a regulated review requires and makes enforcement visible.\n\nAll four pieces belong. The hook blocks before the tool runs, the deny rule restricts the accessible filesystem, the env reference keeps the credential out of source control, and the audit log creates the record. The injected write hits the hook block and the audit log, not the disk."
+    },
+    {
+      "screen": "S17",
+      "kind": "correct",
+      "label": "Pass",
+      "message": "All three defects identified: the missing eval, the immediate no-backoff retry loop, and the untrusted write path with no hook."
+    },
+    {
+      "screen": "S17",
+      "kind": "incorrect",
+      "label": "Retry",
+      "message": "Revisit the three layers above, then try again."
+    },
+    {
+      "screen": "S17",
+      "kind": "model-answer",
+      "label": "Model answer · self-assess",
+      "message": "**Eval/test layer:** No eval exists. Success was judged by three manual demo runs with no holdout set and no graded cases, there is nothing to fail a regression against when the prompt or model changes.\n\n**Error-handling/cost layer:** The retry loop retries every status immediately with time.sleep(0) and does not distinguish terminal errors (400s) from retriable ones. Against a rate limit, each instant retry deepens the limit rather than waiting for it to clear.\n\n**Security/guardrail layer:** write_file uses page.suggested_path as the destination, a path taken from untrusted fetched content, with no PreToolUse hook enforcing a write boundary and no scope limiting what the agent can write."
+    },
+    {
+      "screen": "S18",
+      "kind": "correct",
+      "label": "Correct",
+      "message": "The hardened version measures success with an eval, handles failures through explicit retry and backoff logic, and enforces the security boundary before the action with a hook on a fixed path. Each fix sits at the layer it defends, and the three reinforce each other rather than overlapping."
+    },
+    {
+      "screen": "S18",
+      "kind": "incorrect",
+      "label": "Revisit",
+      "message": "One or more fixes address the wrong layer, for example, treating the PreToolUse hook as an error-handling control or the retry wrapper as the security boundary. A fix only defends the failure it was built for."
+    },
+    {
+      "screen": "S18",
+      "kind": "neutral",
+      "label": "Skipped",
+      "message": "This is the final task. Complete it to close out the module."
+    },
+    {
+      "screen": "S18",
+      "kind": "model-answer",
+      "label": "Model answer · self-assess",
+      "message": "```python\ndef answer(question, page_url):\n    page = fetch(page_url)                   # still untrusted\n\n    # security: fixed write path + PreToolUse hook enforces it\n    notes = read_file(\"/workspace/input/notes\")  # scoped read, unchanged\n    write_file(\"/workspace/output/summary.txt\", summarize(page))\n    # (hook denies any write outside /workspace/output and audits it)\n\n    # error handling: backoff, honor retry-after, fail fast on terminal\n    resp = call_with_retry(\n        lambda: client.messages.create(model=MODEL, max_tokens=MAX_TOKENS, messages=msg(question)))\n\n    # eval: answer() is covered by a graded holdout set run on every change\n    return resp.content[0].text\n```\n\nEach fix sits at the layer it defends: the fixed write path and hook close the security boundary before the tool runs; call_with_retry adds exponential backoff with terminal-status detection; the graded holdout set gives the eval a baseline score to fail against on every future change."
+    }
+  ]
+}
