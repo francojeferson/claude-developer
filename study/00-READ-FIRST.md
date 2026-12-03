@@ -81,6 +81,8 @@ Use the site for step 7 so that its questions stay fresh. My questions cover ste
 | `cram-guide.md` | Full guide (about 22,000 words): every rule grouped by exam skill. Use it for depth. |
 | `cheatsheet.md` | One page for the last hour |
 | `cheatsheet-print.pdf` | The cheat sheet as a 2-page A4 PDF to print. It shows where the audio covers each topic. |
+| `cram-best-of-4p.pdf` | The best of the cram guide in 4 A4 pages: decision rules, must-know facts, and traps. Each skill gets space in proportion to its exam weight. |
+| `cram-best-of-8p.pdf` | The same in 8 pages. It keeps nearly the whole ★ fast path (106 of 107 decision rules, 29 of 29 traps). |
 | `audio/ccdv-f-cheatsheet-pt-en.mp3` | **The cheat sheet as bilingual audio** (32 minutes). Each paragraph comes first in Portuguese, then in English. Long pauses and chapter markers. Script: `audio/cheatsheet-script.pt-en.txt`. Time index: `audio/ccdv-f-cheatsheet-pt-en.chapters.txt`. |
 | `audio/ccdv-f-recall-drill-pt-en.mp3` | Optional recall drill (20 minutes). A question, a silent pause for your answer, then the answer. Portuguese first, then English. |
 | `audio/ccdv-f-cheatsheet.mp3` | The first version: English only, 8.5 minutes, Windows voice. Script: `audio/cheatsheet-script.txt`. |
@@ -88,7 +90,7 @@ Use the site for step 7 so that its questions stay fresh. My questions cover ste
 | `questions/` | The question bank (JSON). Each question cites its course screen or API file. |
 | `exams/diagnostic-1.md` | The first test (answers are not in this file) |
 | `trainer.html` | Offline quiz app. Double-click to open. Study mode, timed exam, progress. |
-| `tools/` | Scripts that build the guide, trainer, exams, audio (`build_audio.py`), and print PDF (`build_cheatsheet_pdf.py`). |
+| `tools/` | Scripts that build the guide, trainer, exams, audio (`build_audio.py`), and print PDFs (`build_cheatsheet_pdf.py`, `build_cram_pdf.py`). |
 | `ATTRIBUTION.md` | Sources and licences |
 
 ## 6. Exam-day checklist (from the official guide)

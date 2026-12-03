@@ -214,6 +214,23 @@ def wait_for_file(path: Path, seconds: float = 30.0) -> None:
         time.sleep(0.5)
 
 
+def print_to_pdf(page: str, out: Path, keep_html: Path | None = None) -> None:
+    """Print an HTML page to a PDF with the browser. Other tools in this folder use it too."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
+        html_path = keep_html or Path(work) / "page.html"
+        html_path.write_text(page, encoding="utf-8")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.unlink(missing_ok=True)
+        subprocess.run(
+            [find_browser(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+             f"--user-data-dir={Path(work) / 'profile'}", f"--print-to-pdf={out.resolve()}", html_path.resolve().as_uri()],
+            check=True, capture_output=True, timeout=120,
+        )
+        wait_for_file(out)
+    if not out.exists():
+        raise SystemExit("The browser did not write the PDF.")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Print cheatsheet.md as an A4 PDF with the audio times.")
     ap.add_argument("--sheet", type=Path, default=STUDY / "cheatsheet.md")
@@ -228,19 +245,7 @@ def main() -> int:
     body = render(args.sheet.read_text(encoding="utf-8"), chapters, args.chapters.name.replace(".chapters.txt", ".mp3"))
     page = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CCDV-F cheat sheet</title><style>{CSS}</style></head><body>{body}</body></html>'
 
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
-        html_path = args.html or Path(work) / "cheatsheet.html"
-        html_path.write_text(page, encoding="utf-8")
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.unlink(missing_ok=True)
-        subprocess.run(
-            [find_browser(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-             f"--user-data-dir={Path(work) / 'profile'}", f"--print-to-pdf={args.out.resolve()}", html_path.resolve().as_uri()],
-            check=True, capture_output=True, timeout=120,
-        )
-        wait_for_file(args.out)
-    if not args.out.exists():
-        raise SystemExit("The browser did not write the PDF.")
+    print_to_pdf(page, args.out, args.html)
     print(f"wrote {args.out} ({args.out.stat().st_size / 1e3:.0f} KB)")
     return 0
 
