@@ -15,7 +15,7 @@ Prompting (S02–S04):
 - [6.2] Do not stack all four techniques on a simple task, such as "summarize this paragraph". (S02)
 - [6.2] ★ Longer is not better. The model matches output length and style to the input, so a verbose prompt adds latency, not accuracy. (S03)
 - [6.3] ★ A prompt that asks for JSON is only a request. Structured outputs enforce the schema with constrained decoding on every token. (S02)
-- [2.3] ★ For JSON outputs, set `output_config.format` with type `json_schema`. For strict tool use, set `strict: true` on the tool definition. (S02)
+- [2.1] ★ For JSON outputs, set `output_config.format` with type `json_schema`. For strict tool use, set `strict: true` on the tool definition. (S02)
 - [6.3] ★ A guaranteed schema is not a guaranteed success. A refusal or a `max_tokens` truncation still breaks the shape, so check `stop_reason`. (S02)
 
 Extended thinking (S05–S06):
@@ -24,15 +24,15 @@ Extended thinking (S05–S06):
 - [5.1] ★ Thinking tokens cost the same as output tokens. Do not enable thinking by default. (S05)
 - [5.1] ★ Current models use adaptive thinking. You tune depth with the effort setting, not with a fixed token budget. (S05)
 - [5.1] In agentic loops, enable thinking and budget for the planning step, not per call. (S05)
-- [2.3] ★ With thinking and tools, return every thinking block unchanged, redacted blocks included. An edit, summary, or drop breaks the signature, and the API rejects the request. (S05)
+- [2.1] ★ With thinking and tools, return every thinking block unchanged, redacted blocks included. An edit, summary, or drop breaks the signature, and the API rejects the request. (S05)
 
 Tool use (S07–S09):
 
 - [8.1] ★ Claude does not run tools. Claude requests a call; your code executes it and returns the result. (S07)
-- [2.3] ★ At `stop_reason: tool_use`, the assistant turn has ended. The model is stateless, so your code sends a new request with the result. (S07)
-- [2.3] ★ Every `tool_use` block needs a `tool_result` with the same ID in the next user turn. A mismatch, a gap, or a later turn fails validation. (S07)
-- [2.3] The API matches results to calls by ID, not by position. `tool_result` blocks always go in the user role. (S09)
-- [2.3] Keep the full content array when you store an assistant turn. Do not drop a text block that came with a `tool_use` block. (S07)
+- [2.1] ★ At `stop_reason: tool_use`, the assistant turn has ended. The model is stateless, so your code sends a new request with the result. (S07)
+- [2.1] ★ Every `tool_use` block needs a `tool_result` with the same ID in the next user turn. A mismatch, a gap, or a later turn fails validation. (S07)
+- [2.1] The API matches results to calls by ID, not by position. `tool_result` blocks always go in the user role. (S09)
+- [2.1] Keep the full content array when you store an assistant turn. Do not drop a text block that came with a `tool_use` block. (S07)
 - [8.1] Set `is_error` to true on a `tool_result` when the tool call fails. (S07)
 - [8.1] ★ Write each description in two parts: when to use the tool, and when not to. Both overlapping tools need the boundary. (S07, S08)
 - [8.1] ★ Claude routes on name plus description. Parameter types are only a secondary signal. (S07)
@@ -46,11 +46,11 @@ Tool use (S07–S09):
 
 Streaming (S10–S12):
 
-- [2.3] ★ A stream ending is not a message completing. Only `message_stop` means the message is whole. (S11)
-- [2.3] ★ Tool input arrives as partial JSON across `content_block_delta` events. Parse it and run the tool only after `content_block_stop`. (S10)
-- [2.3] ★ Append a streamed turn to history only after `message_stop`. On interruption, discard the partial turn and retry from the last complete turn. (S10, S12)
-- [2.3] Read `stop_reason` from `message_delta` before the loop continues. Only `tool_use` means the tool path. (S10)
-- [2.3] For short replies, or backend jobs with no one waiting, a non-streamed call is simpler. (S10)
+- [2.4] ★ A stream ending is not a message completing. Only `message_stop` means the message is whole. (S11)
+- [2.4] ★ Tool input arrives as partial JSON across `content_block_delta` events. Parse it and run the tool only after `content_block_stop`. (S10)
+- [2.4] ★ Append a streamed turn to history only after `message_stop`. On interruption, discard the partial turn and retry from the last complete turn. (S10, S12)
+- [2.4] Read `stop_reason` from `message_delta` before the loop continues. Only `tool_use` means the tool path. (S10)
+- [2.1] For short replies, or backend jobs with no one waiting, a non-streamed call is simpler. (S10)
 
 Context engineering (S13–S15):
 
@@ -62,7 +62,7 @@ Context engineering (S13–S15):
 - [6.1] A manual compaction summarizer must name what to keep: modified file paths, decisions, and errors with resolutions. (S13)
 - [1.3] ★ A bigger window does not solve an oversized task. Decompose it, and give each subagent only the context it needs. (S13)
 - [1.3] A subagent gets a scoped task, minimum context, relevant prior results, its tools, and clear exit conditions. It returns a summary. (S13)
-- [5.4] ★ Cache the stable prefix: system prompt, tool definitions, reference documents. Mark its last block with `cache_control` of type `ephemeral`. (S13)
+- [5.3] ★ Cache the stable prefix: system prompt, tool definitions, reference documents. Mark its last block with `cache_control` of type `ephemeral`. (S13)
 
 Agents (S16–S17):
 
@@ -92,7 +92,7 @@ Agents (S16–S17):
 | [1.3] Exploration floods the context; the answer is short | Subagent handoff | A bigger context window | Only a summary returns (S13) |
 | [6.1] Stable corpus with simple lookups | Retrieval index (fetch once) | Iterative search | Inspectable and testable (S13) |
 | [6.1] Changing corpus or multi-step questions | Iterative search across rounds | Owning an index | No index to keep in sync (S13) |
-| [5.4] Same system prompt and tools on every turn | Prompt caching on the stable prefix | A smaller model only to cut cost | Highest-leverage cost cut (S13) |
+| [5.3] Same system prompt and tools on every turn | Prompt caching on the stable prefix | A smaller model only to cut cost | Highest-leverage cost cut (S13) |
 | [1.1] Steps listable in code; step-level guardrails matter | Workflow | Agent | An agent adds only complexity (S16) |
 | [1.1] Goal and tools known; path and inputs vary | Agent | A workflow with dozens of branches | The path cannot be enumerated (S16) |
 | [1.2] Full control of every step | Raw Messages API loop | A hosted loop | You own every part (S16) |
@@ -107,25 +107,25 @@ Agents (S16–S17):
 - [1.3] ★ "Use a bigger context window." The course says a bigger window does not solve an oversized task. (S13)
 - [6.2] ★ "Add more words", "be concise", or "please format this correctly". Rewording does not add the missing structure. (S02, S03)
 - [8.1] "Add the exclusion to one tool only." Both tools need the boundary. (S08)
-- [2.3] ★ "Fix the description" after an ID validation error. Correct routing proves the description works; the pairing broke. (S09)
-- [2.3] ★ "Retry the same request" after a validation error. A corrupted turn in history fails again on every retry. (S11)
+- [2.1] ★ "Fix the description" after an ID validation error. Correct routing proves the description works; the pairing broke. (S09)
+- [2.4] ★ "Retry the same request" after a validation error. A corrupted turn in history fails again on every retry. (S11)
 - [6.3] ★ "The schema is guaranteed, so skip the checks." Refusals and `max_tokens` truncation still return unmatched output. (S02)
-- [2.3] "Prefill the reply and use JSON outputs together." The two do not work on the same request. (S02)
-- [5.3] "Switch to Haiku to save money." Start with Sonnet; move down only when an eval set shows the regression is acceptable. (S13)
+- [2.1] "Prefill the reply and use JSON outputs together." The two do not work on the same request. (S02)
+- [5.2] "Switch to Haiku to save money." Start with Sonnet; move down only when an eval set shows the regression is acceptable. (S13)
 
 ## Names, numbers, and exact strings to memorize
 
-- [2.3] ★ Stream events in order: `message_start`, `content_block_start`, `content_block_delta`, `content_block_stop`, `message_delta`, `message_stop`. (S10)
-- [2.3] Block types: text, `tool_use`, `tool_result`, thinking, and redacted thinking. (S05, S07)
-- [2.3] `stop_reason` values in this slice: `tool_use`, `refusal`, `max_tokens`, `model_context_window_exceeded`. (S02, S07, S13)
-- [2.3] S09 error: `invalid_request_error` with "tool_result block references unknown tool_use_id". (S09)
-- [2.3] Structured outputs: `output_config.format` with type `json_schema`, and `strict: true`. Compiled grammars stay cached 24 hours from last use. (S02)
+- [2.4] ★ Stream events in order: `message_start`, `content_block_start`, `content_block_delta`, `content_block_stop`, `message_delta`, `message_stop`. (S10)
+- [2.1] Block types: text, `tool_use`, `tool_result`, thinking, and redacted thinking. (S05, S07)
+- [2.1] `stop_reason` values in this slice: `tool_use`, `refusal`, `max_tokens`, `model_context_window_exceeded`. (S02, S07, S13)
+- [2.4] S09 error: `invalid_request_error` with "tool_result block references unknown tool_use_id". (S09)
+- [2.1] Structured outputs: `output_config.format` with type `json_schema`, and `strict: true`. Compiled grammars stay cached 24 hours from last use. (S02)
 - [5.1] Thinking controls: the `thinking` parameter and the effort setting. `budget_tokens` is deprecated. (S05)
 - [8.1] Tool schema: `name`, `description`, and `input_schema` with its `required` array. Also `is_error` and `disable_parallel_tool_use`. (S07)
 - [8.1] Description length: three to four sentences on what the tool does, when to use it, and what it returns. (S07)
 - [8.2] MCP Connector: `mcp_toolset`, `default_config`, `defer_loading`, `enabled`. Clients list tools with `ListToolsRequest`. (S07)
 - [8.2] Transports: stdio for local servers, Streamable HTTP for remote servers. The SSE-only transport is deprecated. (S07)
-- [5.4] Caching: `cache_control` type `ephemeral`, up to four breakpoints. `count_tokens` measures a request before it goes out, with no inference. (S13)
+- [5.3] Caching: `cache_control` type `ephemeral`, up to four breakpoints. `count_tokens` measures a request before it goes out, with no inference. (S13)
 - [6.1] Claude Code: `/compact` and `/clear`. API: server-side compaction, manual summarization, or a new session. (S13)
 - [1.2] `settingSources`: `["user", "project", "local"]` matches the Claude Code CLI; `[]` runs fully isolated. (S16)
 - [1.2] Managed Agents beta header: `managed-agents-2026-04-01`. (S16)
@@ -133,21 +133,21 @@ Agents (S16–S17):
 - [6.1] S14 case: 40k team cap; about 800 to 3,200 tokens per call; cap reached at turn 8. (S14)
 - [1.2] HITL points: before a destructive call (high), after a planning step (medium), on unexpected output (variable). (S16)
 - [1.3] Loop checklist: tools registered, prompt scoped, loop implemented, HITL point defined, exit conditions defined. (S16)
-- [5.3] Model tiers: Fable, Opus, Sonnet, Haiku. Sonnet is the default starting point. (S13)
+- [5.2] Model tiers: Fable, Opus, Sonnet, Haiku. Sonnet is the default starting point. (S13)
 
 ## Course checkpoint items
 
 - [6.2] Extractor with no format rule → constrain exact fields and allowed values; return only the JSON → parsers need a fixed contract. (S04)
 - [5.1] 50,000 tickets, three labels, overnight → leave thinking off → a label needs no reasoning, and cost multiplies. (S06)
 - [5.1] Refactor plan with dependent steps → enable thinking, budget for the planning step → otherwise the first dependent step fails. (S06)
-- [2.3] Strip the thinking block to save context → never → the signature breaks, and the next request is rejected. (S06)
-- [2.3] `tool_result` cites `toolu_02`, but the call was `toolu_01` → correct the `tool_use_id` → the API matches by ID; description and `required` are not involved. (S09)
-- [2.3] Handler appends the turn even without `message_stop` → append only if `stop_seen`, else raise `StreamInterruptedError` → only complete turns enter history. (S12)
+- [2.1] Strip the thinking block to save context → never → the signature breaks, and the next request is rejected. (S06)
+- [2.1] `tool_result` cites `toolu_02`, but the call was `toolu_01` → correct the `tool_use_id` → the API matches by ID; description and `required` are not involved. (S09)
+- [2.4] Handler appends the turn even without `message_stop` → append only if `stop_seen`, else raise `StreamInterruptedError` → only complete turns enter history. (S12)
 - [6.1] Correct picks on turns 1–4, wrong from turn 5 → prune `fetch_policy_document` results and compact before turn 5 → output crowds instructions; `max_tokens` is the wrong parameter. (S15)
 
 ## Hedged or model-dependent claims
 
-- [5.3] Model lineup and IDs: confirm at platform.claude.com/docs at build time. (S13)
+- [5.2] Model lineup and IDs: confirm at platform.claude.com/docs at build time. (S13)
 - [5.1] Newest models omit thinking content by default, and `budget_tokens` returns a 400 error on the newest generations. (S05)
 - [6.1] Window sizes: at least 200k on current API models; 1M on the newest flagships. S14 prose names Fable, but its table names Opus and Sonnet. (S14)
 - [6.1] Server-side compaction in the API is a beta strategy. (S13)

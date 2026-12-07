@@ -2,6 +2,7 @@
 # Built by study/tools/build_audio.py. Same syntax as cheatsheet-script.pt-en.txt.
 # Each question is followed by a silent pause for you to answer out loud. Then you hear the answer.
 # Every answer comes from ../cheatsheet.md. Nothing new is taught here.
+# Updated for the Exam Guide v1.1 (effective 7 Dec 2026): the life cycle round is gone; the new rounds are at the end.
 
 @section Rodada de recuperação | Recall round
 PT: Agora, uma rodada de recuperação. Eu faço a pergunta. Você responde em voz alta, durante a pausa. Depois, você ouve a resposta. Se errar, não se preocupe. Ouça a resposta com atenção, e siga em frente.
@@ -79,9 +80,25 @@ EN: Deny, ask, and allow. Which one wins? And which hook can block?[[3s]] Deny b
 PT: Uma chave vazou no repositório. O que você faz?[[5s]] Rotacione a chave. O histórico do {git} guarda a chave.
 EN: A key leaked into the repository. What do you do?[[3s]] Rotate the key. Git history keeps it.
 
-@mark Life cycle
-PT: Escrever a {eval} é qual fase do ciclo de vida? E condicionar a promoção a ela?[[5s]] Escrever a {eval} é a fase {test}. Condicionar a promoção a ela é a fase {deploy}.
-EN: Writing the eval is which life cycle phase? And gating promotion on it?[[3s]] Writing the eval is test. Gating promotion on it is deploy.
+@mark New: evals
+PT: Quais são as peças de uma {eval} sólida?[[5s]] Um {golden set} fixo | verificações de código a cada {commit} | um juiz de {LLM} calibrado com rótulos humanos | e uma bateria de regressão antes de trocar o modelo ou o {prompt}. Leia o resultado de cada caso.
+EN: What are the parts of a solid eval?[[3s]] A fixed golden set | code checks on every commit | an LLM judge calibrated on human labels | and a regression pass before you change the model or the prompt. Read the result of each case.
+
+@mark New: failure modes
+PT: Uma resposta diz que a tarefa terminou, mas não tem nenhum bloco {tool use}. Qual é o modo de falha? E o que você confere primeiro?[[5s]] É {under acting}. Confira primeiro a lista de ferramentas da requisição, porque poucas ferramentas forçam um caminho inventado.
+EN: A reply says the task is done, but it has no tool use block. What is the failure mode? And what do you check first?[[3s]] It is under acting. Check the request's tool list first, because too few tools force an invented path.
+
+@mark New: grounding
+PT: Como você ancora respostas em documentos? E quando o corpus vai inteiro no contexto?[[5s]] Documentos primeiro, pergunta por último, cada documento marcado. Permita a resposta {not found} e peça a fonte. Um corpus pequeno e estável vai inteiro, com {cache}. Um corpus grande, ou que muda o tempo todo, pede recuperação.
+EN: How do you ground answers in documents? And when does the corpus go whole into the context?[[3s]] Documents first, question last, each document tagged. Allow a not found answer and ask for the source. A small, stable corpus goes whole, cached. A large corpus, or one that changes all the time, calls for retrieval.
+
+@mark New: Claude Code extension
+PT: Uma ação precisa acontecer toda vez que o {Claude Code} edita um arquivo. Qual mecanismo?[[5s]] Um {hook}. Uma linha no {CLAUDE.md} é seguida na maior parte das vezes, mas não em todas.
+EN: An action must happen every time Claude Code edits a file. Which mechanism?[[3s]] A hook. A line in CLAUDE.md is followed most of the time, but not every time.
+
+@mark New: keys and streaming
+PT: O código do navegador chama a {API} com a chave dentro. O que muda?[[5s]] A chamada passa por um {proxy} no servidor, e a chave sai do navegador. Em {streaming}, o motivo da parada vem no evento {message delta}. O {content block stop} fecha só um bloco.
+EN: Browser code calls the API with the key inside. What changes?[[3s]] The call goes through a server side proxy, and the key leaves the browser. In streaming, the stop reason comes in the message delta event. The content block stop closes only one block.
 
 @section Fim da rodada | End of the round
 PT: Fim da rodada. Nos últimos vinte minutos da prova, revise todas as questões de selecionar duas ou selecionar três respostas. Boa sorte.

@@ -60,7 +60,7 @@ select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);b
 <body>
 <div class="wrap">
 <header>
-  <h1>CCDV-F Trainer <span class="muted" style="font-weight:400">· blueprint v1.0 weights</span></h1>
+  <h1>CCDV-F Trainer <span class="muted" style="font-weight:400">· blueprint v1.1 weights (7 Dec 2026)</span></h1>
   <nav id="tabs"></nav>
 </header>
 <main id="app"></main>
@@ -156,12 +156,12 @@ function renderHome(){
   var seen=Object.keys(store.stats).length;
   var rows=Object.keys(BP.domains).sort(function(a,b){return BP.domains[b][1]-BP.domains[a][1];}).map(function(d){
     var n=BANK.filter(function(q){return domOf(q.skill)===d;}).length;
-    return '<tr><td>'+d+'. '+esc(BP.domains[d][0])+'</td><td class="n">'+BP.domains[d][1]+'%</td><td class="n">'+(BP.domains[d][1]*0.53).toFixed(1)+'</td><td class="n">'+n+'</td></tr>';
+    return '<tr><td>'+d+'. '+esc(BP.domains[d][0])+'</td><td class="n">'+BP.domains[d][1]+'%</td><td class="n">'+(BP.domains[d][1]*BP.exam.scored/100).toFixed(1)+'</td><td class="n">'+n+'</td></tr>';
   }).join('');
-  app.innerHTML='<div class="card"><p><b>'+BANK.length+' questions</b> from the prep course and the API reference, tagged to the 25 exam skills. '+seen+' answered so far on this browser.</p>'+
+  app.innerHTML='<div class="card"><p><b>'+BANK.length+' questions</b> from the prep course and the API reference, tagged to the 24 exam skills. '+seen+' answered so far on this browser.</p>'+
   '<div class="row"><button class="primary" id="go-study">Study mode</button><button id="go-exam">Timed exam</button><button id="go-prog">Progress</button></div>'+
   '<p class="muted">Study mode: instant feedback and explanations. Exam mode: no feedback until you submit, weighted like the real exam, with a timer. Results save in this browser only.</p></div>'+
-  '<div class="card"><h2 style="margin-top:0">Where the marks are</h2><div class="tablewrap"><table><thead><tr><th>Domain</th><th class="n">Weight</th><th class="n">≈ items of 53</th><th class="n">Bank</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  '<div class="card"><h2 style="margin-top:0">Where the marks are</h2><div class="tablewrap"><table><thead><tr><th>Domain</th><th class="n">Weight</th><th class="n">≈ scored items of '+BP.exam.scored+'</th><th class="n">Bank</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
   document.getElementById('go-study').onclick=function(){setTab('study');};
   document.getElementById('go-exam').onclick=function(){setTab('exam');};
   document.getElementById('go-prog').onclick=function(){setTab('progress');};
@@ -175,13 +175,13 @@ function renderSetup(mode){
   var html='<div class="card"><h2 style="margin-top:0">'+(isExam?'Timed exam':'Study mode')+'</h2>';
   if(!isExam){html+='<p class="muted">Pick domains, size, and order. You see the explanation after each answer.</p><div class="grid">'+boxes+'</div>';}
   html+='<div class="row" style="margin-top:12px">'+
-    '<label>Questions <select id="n">'+(isExam?[10,25,40,53]:[10,20,40,80,1000]).map(function(n){return '<option value="'+n+'"'+((isExam?n===25:n===20)?' selected':'')+'>'+(n===1000?'all':n)+'</option>';}).join('')+'</select></label>';
+    '<label>Questions <select id="n">'+(isExam?[10,25,40,BP.exam.items]:[10,20,40,80,1000]).map(function(n){return '<option value="'+n+'"'+((isExam?n===25:n===20)?' selected':'')+'>'+(n===1000?'all':n)+'</option>';}).join('')+'</select></label>';
   if(!isExam){html+='<label>Order <select id="order"><option value="weak">Weak and unseen first</option><option value="weighted">Weighted like the exam</option><option value="random">Random</option></select></label>'+
     '<label>Type <select id="type"><option value="all">All</option><option value="multi">Select-two/three only</option><option value="single">Single answer only</option></select></label>';}
   else{html+='<span class="muted" id="tl"></span>';}
   html+='</div><div class="row" style="margin-top:14px"><button class="primary" id="start">Start</button></div></div>';
   app.innerHTML=html;
-  if(isExam){var sel=document.getElementById('n');var upd=function(){document.getElementById('tl').textContent='Time limit: '+Math.round(sel.value*2.25)+' minutes (the real exam is 53 items in 120).';};sel.onchange=upd;upd();}
+  if(isExam){var sel=document.getElementById('n');var upd=function(){document.getElementById('tl').textContent='Time limit: '+Math.round(sel.value*BP.exam.minutes/BP.exam.items)+' minutes (the real exam is '+BP.exam.items+' items in '+BP.exam.minutes+').';};sel.onchange=upd;upd();}
   document.getElementById('start').onclick=function(){startSession(mode);};
 }
 function startSession(mode){
@@ -202,7 +202,7 @@ function startSession(mode){
   }else{
     n=Math.min(n,BANK.length);
     var items2=weightedPick(n,pool).map(prep);
-    var secs=Math.round(n*2.25*60);
+    var secs=Math.round(n*BP.exam.minutes/BP.exam.items*60);
     session={mode:'exam',items:items2,idx:0,answers:{},flags:{},startedAt:Date.now(),deadline:Date.now()+secs*1000,done:false,secs:secs};
     session.timerId=setInterval(tick,1000);
   }

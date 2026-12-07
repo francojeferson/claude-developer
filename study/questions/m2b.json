@@ -1,7 +1,7 @@
 [
   {
     "id": "m2b-01",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A nightly job classifies 60,000 support tickets, and the team must keep API spend low; nobody reads the results before morning. The script splits the list into chunks of 500 and calls the synchronous Messages API once per ticket. It hits rate-limit errors at about the same point every night. What should the developer change?",
@@ -24,7 +24,7 @@
   },
   {
     "id": "m2b-02",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A team moves its nightly scoring of 20,000 product reviews to the Message Batches API. The result writer assumes that the nth result belongs to the nth submitted review, and audits now find scores attached to the wrong reviews. Data integrity is the priority. Which change makes the mapping reliable?",
@@ -47,7 +47,7 @@
   },
   {
     "id": "m2b-03",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "multi",
     "select": 2,
     "stem": "A platform team must cut Claude API spend without slowing any experience where a person waits for a reply. They list five workloads that now call the synchronous API. Which TWO should move to the Message Batches API? Select TWO.",
@@ -71,7 +71,7 @@
   },
   {
     "id": "m2b-04",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A design-review assistant calls the Claude API directly and receives one 3 MB floor-plan image at the start of each conversation. Conversations often run 30 turns, and the app resends the full history on every turn, so request size and latency climb. Which change cuts this payload overhead the most?",
@@ -94,7 +94,7 @@
   },
   {
     "id": "m2b-05",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "An insurance app sends one photo of vehicle damage per claim, and each photo is analyzed exactly once. The photos sit in storage behind the company's single sign-on, and security forbids making them public. Which way of sending each photo fits best?",
@@ -117,7 +117,7 @@
   },
   {
     "id": "m2b-06",
-    "skill": "2.3",
+    "skill": "2.4",
     "type": "multi",
     "select": 2,
     "stem": "A ticket-triage agent streams its responses with adaptive thinking and runs a tool loop. After network drops, its retries fail with tool-use errors, and on normal runs the request after a tool call is rejected. The code appends the assistant turn as soon as the event loop exits and filters out thinking blocks to save tokens. Which TWO changes fix these defects? Select TWO.",
@@ -141,7 +141,7 @@
   },
   {
     "id": "m2b-07",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "To cut token use, a developer changes an agent loop so that it no longer stores assistant turns in history. After each tool call, the loop appends only a user turn that holds the tool_result block. Now the request after every tool call fails validation. What is the correct fix?",

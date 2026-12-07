@@ -1,7 +1,7 @@
 # CCDV-F cheat sheet — read it the hour before the exam
 
-53 items · 120 min · pass = scaled 720/1000 on the **total** score · closed book · blank = 0 · count the answers each item wants.
-Marks: **Apps & Integration 33%** · Model Selection 17% · Agents 15% · Prompt/Context 11% · Tools/MCP 11% · Security 8% · Claude Code 3% · Evals 3%.
+70 items (60 scored; 10 unscored and not marked) · 120 min, about 1.7 min per item · pass = scaled 720/1000 on the **total** score · closed book · blank = 0 · count the answers each item wants.
+Marks (from 7 Dec 2026): **Apps & Integration 20%** · Agents 17% · Prompt/Context 15% · Model Selection 12% · Evals 10% · Tools/MCP 10% · Claude Code 8% · Security 8%.
 
 ## The 12 reflexes
 
@@ -41,9 +41,8 @@ Marks: **Apps & Integration 33%** · Model Selection 17% · Agents 15% · Prompt
 - Batch ≈50% off · ≤24 h · 100,000 requests or 256 MB.
 - Image tokens = ⌈w/28⌉ × ⌈h/28⌉. Test thumbnails hide production cost.
 - Orchestrator–worker ≈ **15×** tokens. Use only for independent parts. Coupled work (coding) = one agent.
-- Examples cost tokens on every call. Add the fewest that fix the shape.
 
-## Config, Claude Code, MCP (feeds 2.5, 2.6, 8.x, 7.x)
+## Config, Claude Code, MCP (feeds 2.2, 2.3, 3.x, 7.x, 8.x)
 
 - Modes: `plan` (no edits, no shell) · `default` · `acceptEdits` (edits **and** `rm/mv/cp/sed` in cwd auto-approved) · `auto` (classifier; preview) · `dontAsk` (allow-list only; CI) · `bypassPermissions` (everything; disposable VM only).
 - Precedence: **deny > ask > allow**. Enterprise managed deny cannot be removed.
@@ -54,12 +53,10 @@ Marks: **Apps & Integration 33%** · Model Selection 17% · Agents 15% · Prompt
 - MCP: stdio = local subprocess. HTTP = remote and shared (SSE is legacy). Scope: local · user · project (`.mcp.json`) · enterprise. Secrets as `${ENV_VAR}`, never inline. Leaked key → **rotate** (git history keeps it). OAuth = per-user identity. API key in env var or secret store = service identity. Redirect URIs are registered per host.
 - Plugin: skills + hooks + subagents + MCP in one versioned install. No absolute paths: use `${CLAUDE_PLUGIN_ROOT}` / `$CLAUDE_PROJECT_DIR`. A clean install does not prove it runs.
 
-## Platforms, requirements, life cycle (feeds 2.1, 2.2, 2.3, 2.6)
+## Platforms and pinning (feeds 2.3)
 
 - Customer's existing cloud, identity, and compliance decide. Bedrock = inside the AWS boundary. Vertex = inside GCP. **Claude Platform on AWS = inference outside the AWS boundary.** First-party = newest features. Compliance pass/fail ends the debate. Compare **total cost per call**, not token price. Measure latency from the customer's region.
 - **Pin the full model ID**, retain the previous version, promote through the eval gate. Version prompts with code. Aliases drift.
-- Life cycle: requirements → design → build → test → deploy → operate → iterate. A gate = decision to enter the next phase. Writing the eval = **test**; gating promotion on it = **deploy**. Residency rule = requirement; platform = design.
-- Functional requirement = checkable behavior. "Fast and accurate" is not one. Infrastructure = latency, scale, residency, identity.
 
 ## Errors, evals, security
 
@@ -67,10 +64,17 @@ Marks: **Apps & Integration 33%** · Model Selection 17% · Agents 15% · Prompt
 - Eval first. Change one thing at a time. Code grader for structure; judge for open quality; calibrate the judge on human labels. Integration tests catch seam bugs. Traces find where it broke.
 - Least privilege. OS sandbox holds when a hook is missing. Secrets: env var or secret manager. Layered defence; one control collapses.
 
+## New in the 7 Dec blueprint
+
+- **Evals (10%)**: golden set + code checks on every commit + a judge calibrated on human labels + a regression run before any model or prompt change. Read per-case results.
+- **Failure modes**: hallucination · refusal (`stop_reason: refusal`, HTTP `200`) · under-acting · context loss · format drift · inconsistent output. Ask first: integration layer or model output? Fix the cause.
+- **Grounding**: documents first, question last, allow "not found", cite the source. Small stable corpus → full context, cached. Large or changing corpus → retrieve.
+- **Claude Code extension**: procedure → Skill · team bundle → plugin · path-scoped rule → Rules file · must-happen action → hook · isolated context → subagent · shortcut → slash command.
+- **Keys**: server-side proxy, never a browser or app. One workspace-scoped key per environment. Rotate. Watch use per key.
+- **Streaming**: the stop reason is in `message_delta`. `content_block_stop` ends a block, not the message.
+
 ## The standard wrong answers
 
 `increase max_tokens` · `raise temperature` · `bigger model` · `one more prompt line` · `retry` · `try/except that swallows` · `alias/latest` · `one up-front approval` · `approval after the action` · `stdio for a shared remote server` · `trust internal users` · `it ran, so it is reusable` · `it installed, so it works`.
 
-## Last 20 minutes of the exam
-
-Re-read every "Select TWO/THREE" item. Count the picks. Check each option on its own. Answer every blank.
+**Last 20 minutes:** re-read every "Select TWO/THREE" item. Count the picks. Answer every blank.

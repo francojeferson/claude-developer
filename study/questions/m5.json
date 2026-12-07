@@ -1,7 +1,7 @@
 [
   {
     "id": "m5-01",
-    "skill": "2.5",
+    "skill": "2.2",
     "type": "multi",
     "select": 3,
     "stem": "A working code-review agent will go to teams that never spoke to its author. Maintainability is the goal: each team must adapt it for a new customer without rewriting it. Select THREE things the package must include.",
@@ -24,7 +24,7 @@
   },
   {
     "id": "m5-02",
-    "skill": "2.5",
+    "skill": "2.2",
     "type": "single",
     "select": 1,
     "stem": "An accelerator passes every customer demo, but it stalls at a bank's first security review. The reviewer asks what data it touches, what identity it acts under, and what log it leaves. Which change gets the accelerator through the review?",
@@ -69,145 +69,6 @@
     "trap": "fork per customer; wrong asset type; widen access instead of parameterizing scope"
   },
   {
-    "id": "m5-04",
-    "skill": "2.4",
-    "type": "multi",
-    "select": 3,
-    "stem": "Your pull request adds a pagination helper to an open-source tool's repository. The code does one thing, and you use it every day, but a month has passed with no review. Select THREE additions that let the maintainer verify it quickly.",
-    "options": {
-      "A": "A longer pull request description that explains in prose how the helper works",
-      "B": "The rest of your engagement application, so reviewers can see the helper in context",
-      "C": "A runnable example that shows the helper working",
-      "D": "A test that proves the helper's behavior",
-      "E": "A short statement of what the code assumes about its environment"
-    },
-    "answer": ["C", "D", "E"],
-    "why": "A maintainer accepts what they can verify. An example, a test, and an assumptions statement leave nothing for the reviewer to reverse-engineer.",
-    "why_not": {
-      "A": "The bar is a runnable example plus a test that proves the behavior, not a description of it.",
-      "B": "A sprawling contribution forces the reviewer to reconstruct your intent before evaluating it."
-    },
-    "source": "M5 S06",
-    "evidence": "Before opening a contribution, add the example that shows it running, the test that proves the behavior, and the short statement naming what it assumes.",
-    "trap": "more prose or more context instead of verifiable proof"
-  },
-  {
-    "id": "m5-05",
-    "skill": "2.4",
-    "type": "single",
-    "select": 1,
-    "stem": "During a customer engagement, you fixed a bug in an open-source MCP server. The fix is one line, and its test and example are ready. You want to open the pull request today. What must happen first?",
-    "options": {
-      "A": "Open the pull request now, because the maintainer's review will flag any licensing problem",
-      "B": "Remove the customer's name from the commit message and comments, then open the pull request",
-      "C": "Grow the fix into a full sample application, so that the maintainer sees the bug in context",
-      "D": "Confirm you have the right to contribute the engagement code, and attribute prior work"
-    },
-    "answer": ["D"],
-    "why": "Rights and attribution decide whether a contribution can be accepted at all, so they come before technical review. If you cannot clear the constraint, escalate to the owner.",
-    "why_not": {
-      "A": "The rights check is a gate before technical review; it is not the reviewer's job.",
-      "B": "Removing names does not confirm that you have the right to contribute engagement code.",
-      "C": "A bigger contribution is harder to verify; the fix should stay focused."
-    },
-    "source": "M5 S05",
-    "evidence": "Licensing and attribution decide whether a contribution can be accepted at all, which is why they come before the technical review.",
-    "trap": "letting technical review catch licensing; anonymizing is not rights clearance"
-  },
-  {
-    "id": "m5-06",
-    "skill": "2.1",
-    "type": "single",
-    "select": 1,
-    "stem": "An insurer asks for an agent that will 'help adjusters close claims faster.' You are writing the requirements record before design starts. Which statement is a valid functional requirement?",
-    "options": {
-      "A": "The agent makes adjusters noticeably more productive, so the team closes claims faster than today",
-      "B": "Claim data is processed only in the insurer's home country, as the insurance regulator requires",
-      "C": "The agent sorts each claim into one of four severity tiers and never approves a payout without sign-off",
-      "D": "The agent runs on Amazon Bedrock under the insurer's existing AWS role and is billed to its current AWS account"
-    },
-    "answer": ["C"],
-    "why": "A functional requirement is a checkable statement of what the system must do. The tier sorting and the sign-off rule can each become an eval line and a review criterion.",
-    "why_not": {
-      "A": "This restates the business goal; nobody can design against it or verify it.",
-      "B": "Data residency is an infrastructure requirement, not a functional one.",
-      "D": "The platform and identity are design choices, not functional requirements."
-    },
-    "source": "M5 S07A",
-    "evidence": "A functional requirement names what the system must do, stated with enough detail to check.",
-    "trap": "vague goal or infrastructure constraint posing as a functional requirement"
-  },
-  {
-    "id": "m5-07",
-    "skill": "2.1",
-    "type": "multi",
-    "select": 2,
-    "stem": "A hospital network wants an agent that drafts discharge summaries for clinicians. Before anyone picks a platform, you must derive the infrastructure requirements. Select TWO valid infrastructure requirements.",
-    "options": {
-      "A": "Each draft cites the chart entries that it used",
-      "B": "Patient data is processed only in the hospital's country, as its health-data law requires",
-      "C": "The assistant should feel quick and dependable to the clinicians who use it",
-      "D": "The prompt includes three example summaries written by senior clinicians",
-      "E": "Responses return within 4 seconds at the 95th percentile, measured from the hospital network"
-    },
-    "answer": ["B", "E"],
-    "why": "Infrastructure requirements are checkable non-functional constraints. Residency tied to its regulation and latency measured where the users are both qualify.",
-    "why_not": {
-      "A": "Citing chart entries is a system behavior, so it is a functional requirement.",
-      "C": "This is not checkable; it names no measurable target.",
-      "D": "A prompt with examples is a design choice, not an infrastructure requirement."
-    },
-    "source": "M5 S07A",
-    "evidence": "Latency, scale, residency, and identity are the infrastructure requirements that most often decide the deployment platform",
-    "trap": "uncheckable wording; functional behavior or design choice posing as infrastructure"
-  },
-  {
-    "id": "m5-08",
-    "skill": "2.2",
-    "type": "single",
-    "select": 1,
-    "stem": "A team is in the design phase for a regulated customer whose data must be processed in its own region. Nobody has confirmed that the preferred platform's regional option meets this rule. The deadline is close, so the lead wants to start building on the team's usual platform now. What should the team do?",
-    "options": {
-      "A": "Hold the design-to-build gate until the chosen platform is confirmed to meet the residency rule",
-      "B": "Start building on the usual platform now, and move the workload at deployment if review flags it",
-      "C": "Start building now, and add a system-prompt rule that tells the model to keep the data in-region",
-      "D": "Merge design and build into one phase to recover time, with a single gate before deployment"
-    },
-    "answer": ["A"],
-    "why": "A gate is where a regulated engagement keeps control. The team does not move from design to build until the platform satisfies the residency requirement.",
-    "why_not": {
-      "B": "A residency failure found at review forces a rebuild, the most expensive place to find it.",
-      "C": "The platform answers where data is processed; code and prompt text do not.",
-      "D": "A one-off experiment may collapse phases, but a regulated deployment cannot."
-    },
-    "source": "M5 S07C",
-    "evidence": "You do not move from design to build until the platform satisfies the residency requirement",
-    "trap": "skipping a gate under deadline; prompt text as a residency control"
-  },
-  {
-    "id": "m5-09",
-    "skill": "2.2",
-    "type": "single",
-    "select": 1,
-    "stem": "After launch, the operations dashboards show that a new user group in another region now sends 30% of traffic. Latency for that group misses the target. Under the systems life cycle, what is the right next step?",
-    "options": {
-      "A": "Lower max_tokens in production right away, so the slow region gets shorter replies sooner",
-      "B": "Switch that region's traffic to another platform directly in production, since operate owns live changes",
-      "C": "Note the finding in the operations runbook, and keep watching the dashboard until the annual review",
-      "D": "Feed the finding back into requirements, then take the change through design, test, and deploy gates"
-    },
-    "answer": ["D"],
-    "why": "The iterate phase feeds production findings back into requirements. The new latency constraint then passes through the normal phases and gates.",
-    "why_not": {
-      "A": "A parameter tweak skips the life cycle and does not change where the platform runs.",
-      "B": "A platform change is a design decision; making it directly in production skips the gates.",
-      "C": "Operate observes, but iterate must feed the finding back into requirements, not park it."
-    },
-    "source": "M5 S07C",
-    "evidence": "Iterate: feed production findings back into requirements",
-    "trap": "hotfix in production instead of closing the life-cycle loop"
-  },
-  {
     "id": "m5-10",
     "skill": "2.3",
     "type": "single",
@@ -232,7 +93,7 @@
   },
   {
     "id": "m5-11",
-    "skill": "5.3",
+    "skill": "5.2",
     "type": "multi",
     "select": 3,
     "stem": "A ticket classifier calls Claude through the alias `sonnet`. Last night the alias advanced to a new version: the JSON now carries an extra wrapper field, and the downstream schema validator rejects every response. No application code changed. Select THREE changes that stop the next upstream update from becoming a production incident.",
@@ -255,7 +116,7 @@
   },
   {
     "id": "m5-12",
-    "skill": "5.3",
+    "skill": "5.2",
     "type": "single",
     "select": 1,
     "stem": "A contract-review agent runs on a pinned model version that scores well on its bundled eval suite. A newer snapshot is now available, and the team wants it in production. Reliability is the priority. Which rollout should the team use?",
@@ -278,7 +139,7 @@
   },
   {
     "id": "m5-13",
-    "skill": "2.6",
+    "skill": "2.3",
     "type": "single",
     "select": 1,
     "stem": "A team pins the full model ID for its extraction service. Engineers edit the system prompt directly in a shared settings store that keeps no history. After one edit, extraction accuracy drops, and nobody can restore the earlier prompt. Which change fixes this maintainability problem?",
@@ -301,7 +162,7 @@
   },
   {
     "id": "m5-14",
-    "skill": "2.6",
+    "skill": "2.3",
     "type": "single",
     "select": 1,
     "stem": "To cut release overhead, a team lead proposes that some workloads reference the moving alias `sonnet` instead of a pinned full model ID. The team's rule is that nothing it ships may change without a deliberate decision. Which workload can use the alias without breaking that rule?",
@@ -324,7 +185,7 @@
   },
   {
     "id": "m5-15",
-    "skill": "2.6",
+    "skill": "2.3",
     "type": "single",
     "select": 1,
     "stem": "The same agent runs on the first-party Claude API for one customer and on Google Vertex AI for another. Both deployments use the alias `sonnet`, with the same code and the same prompt. Eval scores now differ between the two. What is the most likely cause, and the fix?",

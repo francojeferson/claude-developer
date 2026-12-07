@@ -1,5 +1,7 @@
 # diagnostic-1 — CCDV-F practice exam
 
+> Built for the v1.0 blueprint (53 items, old weights). For a diagnostic that follows Exam Guide v1.1, use the timed exam in `trainer.html`.
+
 **25 questions · suggested time 50 minutes · closed book (no notes, no docs, no AI).**
 
 How to answer: reply in the chat with one token per question, for example `1B 2AC 3D 4BE ...`.

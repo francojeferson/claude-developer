@@ -71,7 +71,7 @@
   },
   {
     "id": "m1-04",
-    "skill": "5.3",
+    "skill": "5.2",
     "type": "single",
     "select": 1,
     "stem": "A team classifies support tickets with the most capable tier at high reasoning effort. Cost and latency are too high. Their eval shows the task needs no multi-step reasoning. Which next step follows the course's guidance?",
@@ -164,7 +164,7 @@
   },
   {
     "id": "m1-08",
-    "skill": "5.2",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A teammate says the Python SDK reaches newer models than raw HTTP calls, so the team must never call the endpoint directly. Which response is most accurate?",
@@ -187,7 +187,7 @@
   },
   {
     "id": "m1-09",
-    "skill": "5.2",
+    "skill": "2.1",
     "type": "multi",
     "select": 2,
     "stem": "A service must issue many Claude requests concurrently without blocking its application thread. Select TWO correct statements about async patterns in the official SDKs.",
@@ -211,7 +211,7 @@
   },
   {
     "id": "m1-10",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A product has two workloads: a chat panel where users watch answers appear, and a nightly job that scores 50,000 documents for a report read the next morning. Which pairing fits?",
@@ -234,7 +234,7 @@
   },
   {
     "id": "m1-11",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "multi",
     "select": 2,
     "stem": "Select TWO correct statements about the Message Batches API.",

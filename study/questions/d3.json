@@ -1,0 +1,349 @@
+[
+  {
+    "id": "d3-01",
+    "skill": "3.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Maintainability is the priority for a team that uses the terminal CLI, the VS Code extension, and the desktop app on one repository. Each developer keeps separate copies of the project conventions and approval rules for each surface, and the copies keep drifting apart. What should you change?",
+    "options": {
+      "A": "Standardize on the terminal as the only supported surface, so that only one copy of the configuration needs to exist.",
+      "B": "Write a nightly script that copies the conventions into each surface's own configuration location.",
+      "C": "Put the conventions in each developer's user-level ~/.claude files so every surface on that machine reads them.",
+      "D": "Commit one CLAUDE.md and one .claude/settings.json to the repository, since every surface reads them."
+    },
+    "answer": ["D"],
+    "why": "The terminal, VS Code, JetBrains and the desktop app read the same CLAUDE.md files and settings files, so the repository's copies apply on all of them. One committed copy removes the drift.",
+    "why_not": {
+      "A": "It removes a capability instead of fixing the drift, and the other surfaces would have read the same files anyway.",
+      "B": "It builds a sync tool for per-surface copies that no surface needs.",
+      "C": "It leaves one copy per developer machine, so the copies still drift between teammates."
+    },
+    "source": "OUTSIDE",
+    "basis": "code.claude.com/docs/en/overview, section 'Use Claude Code everywhere' (fetched 2026-12-07): terminal, VS Code, JetBrains and desktop read the same settings files (docs settings page), and each connects to the same underlying Claude Code engine.",
+    "trap": "per-surface copies or sync scripts when the terminal, IDE and desktop surfaces read the same project files"
+  },
+  {
+    "id": "d3-02",
+    "skill": "3.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Security is the priority as you start work on an unfamiliar payments codebase. Claude must explore, propose a structured plan, and make no edit to your source files until you approve that plan. Which permission mode fits?",
+    "options": {
+      "A": "plan, which holds Claude in the explore phase until you release it.",
+      "B": "default, which prompts you before each individual edit or command.",
+      "C": "dontAsk with an empty allow list, so every other call is denied.",
+      "D": "acceptEdits, plus a first prompt that tells Claude to propose changes only."
+    },
+    "answer": ["A"],
+    "why": "plan mode holds Claude Code in the explore phase and blocks edits to your source until you release it. The course also says it blocks shell commands; current docs let it run read-only commands to explore.",
+    "why_not": {
+      "B": "Each approval lets one action through. It does not hold the agent in an explore-then-approve-a-plan flow.",
+      "C": "dontAsk denies with no queue for later approval. It is built for locked-down CI, not for plan review.",
+      "D": "acceptEdits auto-approves edits, and the prompt line is only an instruction."
+    },
+    "source": "M3 S02",
+    "evidence": "plan mode holds Claude Code in the explore phase, blocking all file edits and shell commands until you release it",
+    "trap": "default mode or a prompt instruction when the need is a mode that blocks edits and commands until a plan is approved"
+  },
+  {
+    "id": "d3-03",
+    "skill": "3.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Maintainability is the priority: your teammates' shared settings must not change. In one repository you want no approval prompt for npm run commands, with nothing else loosened. In default mode every npm run call prompts you. What should you do?",
+    "options": {
+      "A": "Set defaultMode to bypassPermissions in your user-level ~/.claude/settings.json.",
+      "B": "Set defaultMode to acceptEdits in the repository's committed .claude/settings.json.",
+      "C": "Add an allow rule for Bash(npm run:*) to .claude/settings.local.json in the repository.",
+      "D": "Add an allow rule for Bash(npm run:*) to the repository's committed .claude/settings.json."
+    },
+    "answer": ["C"],
+    "why": "The local project file holds personal overrides for one project and is git-ignored. A narrow allow rule opens only npm run commands, so nothing else loosens and the team is unaffected.",
+    "why_not": {
+      "A": "bypassPermissions removes nearly every prompt, including the protected-path guard, and it applies to all your projects.",
+      "B": "acceptEdits still prompts for other shell commands such as npm run, and a committed change reaches every teammate.",
+      "D": "A committed rule applies to everyone who clones the repository."
+    },
+    "source": "M3 S02",
+    "evidence": "Personal overrides for one project, automatically git-ignored. This is the right place for your own preferences that should not be committed to the whole team.",
+    "trap": "a broader mode or the committed settings file when the need is one narrow personal rule"
+  },
+  {
+    "id": "d3-04",
+    "skill": "3.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Cost and latency are the priority. Your Claude Code session spent two hours debugging a payment bug, and the window is full of stack traces. Your next task is an unrelated documentation rewrite, and the project conventions already live in CLAUDE.md. What should you do?",
+    "options": {
+      "A": "Run /compact and continue, so a summary of the debugging stays available.",
+      "B": "Run /clear and start the documentation task, relying on CLAUDE.md for the conventions.",
+      "C": "Continue in the same session and tell Claude to ignore everything about the payment bug.",
+      "D": "Switch to a model with a larger context window and keep the session as it is."
+    },
+    "answer": ["B"],
+    "why": "/clear starts a new conversation with empty context. It fits a task that is completely different, and CLAUDE.md keeps the conventions that must persist.",
+    "why_not": {
+      "A": "/compact keeps a summary for work on the same feature. Here the old debugging only adds noise and tokens.",
+      "C": "An instruction does not remove the stack traces from the window, so the cost and the bias stay.",
+      "D": "A larger window still carries and bills the irrelevant context."
+    },
+    "source": "M2 S13",
+    "evidence": "When the next task is completely different from the current one, and previous context would only introduce bias or confusion.",
+    "trap": "compaction, an ignore instruction, or a bigger window instead of a clean session for an unrelated task"
+  },
+  {
+    "id": "d3-05",
+    "skill": "3.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the priority. A nightly script launches Claude Code without a human, and a dashboard must show progress as events arrive, then record the final result and the session ID. Scraping terminal text has broken the dashboard twice. What should the script do?",
+    "options": {
+      "A": "Run claude -p with --output-format stream-json and --verbose, and parse each newline-delimited JSON event.",
+      "B": "Run an interactive session in a pseudo-terminal and scrape the visible text for progress lines.",
+      "C": "Run claude -p with the default text output and ask Claude to print progress lines in a fixed format.",
+      "D": "Run claude -p with --output-format json, which prints every event to the script as soon as it happens during the run."
+    },
+    "answer": ["A"],
+    "why": "stream-json prints newline-delimited JSON events in real time, and the final result message carries the session metadata. A script can parse it without scraping.",
+    "why_not": {
+      "B": "Scraping is the fragile pattern that already failed twice.",
+      "C": "A prompt asks the model to format text. It does not give a stable event stream.",
+      "D": "json returns one structured result at the end, so no progress events arrive while the run goes on."
+    },
+    "source": "OUTSIDE",
+    "basis": "code.claude.com/docs/en/headless (fetched 2026-12-07): claude -p runs non-interactively; --output-format text, json (result, session ID, metadata) or stream-json (newline-delimited JSON for real-time streaming, used with --verbose).",
+    "trap": "structured json output or a prompt format request when the need is a real-time event stream"
+  },
+  {
+    "id": "d3-06",
+    "skill": "3.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "Maintainability is the priority: the team's committed CLAUDE.md must stay free of personal content. You want a code-style preference to apply in every project on your machine, and a private sandbox URL to apply only in this repository. Neither may be committed. Select TWO placements that do this.",
+    "options": {
+      "A": "Add both lines to the repository's committed CLAUDE.md and mark them as personal.",
+      "B": "Put the style preference in ~/.claude/CLAUDE.md, which loads for all your projects.",
+      "C": "Put the sandbox URL in the organization's managed-policy CLAUDE.md.",
+      "D": "Put the sandbox URL in ./CLAUDE.local.md at the project root and add it to .gitignore.",
+      "E": "Put the style preference in a committed .claude/rules/ file that has no paths frontmatter."
+    },
+    "answer": ["B", "D"],
+    "why": "User instructions at ~/.claude/CLAUDE.md are personal and cover all projects. CLAUDE.local.md at the project root is personal and covers one project. Claude Code concatenates all discovered files rather than letting one override another.",
+    "why_not": {
+      "A": "The committed file is shared with the whole team, so a personal mark does not keep the lines private.",
+      "C": "The managed-policy file is organization-wide and reaches every user.",
+      "E": "A committed rules file is shared, and without paths it loads at launch for everyone."
+    },
+    "source": "OUTSIDE",
+    "basis": "code.claude.com/docs/en/memory (fetched 2026-12-07), table 'Choose where to put CLAUDE.md files': user ~/.claude/CLAUDE.md (only you, all projects); local ./CLAUDE.local.md (only you, current project, add to .gitignore); 'How CLAUDE.md files load': files are concatenated.",
+    "trap": "a committed file for private content, or a broader scope than the preference needs"
+  },
+  {
+    "id": "d3-07",
+    "skill": "3.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the priority. Your CLAUDE.md tells Claude to run the formatter after every file edit, but about one edit in ten lands unformatted and fails CI. The formatter must run on every edit. What should you change?",
+    "options": {
+      "A": "Move the formatter line to the top of CLAUDE.md and write it in capital letters so the agent weighs it more.",
+      "B": "Add a PostToolUse hook, matched to the edit tools, that runs the formatter after each edit.",
+      "C": "Add a PreToolUse hook that runs the formatter before each edit tool call executes.",
+      "D": "Package the formatting steps as a skill with a detailed description of when to apply them."
+    },
+    "answer": ["B"],
+    "why": "A hook fires independently of what the model decides, so it runs every time. PostToolUse runs after the edit completes, which is where a formatter belongs.",
+    "why_not": {
+      "A": "CLAUDE.md is an instruction that the agent follows most of the time. Placement and capitals do not make it certain.",
+      "C": "PreToolUse runs before the edit, so the new content would never be formatted.",
+      "D": "A skill loads when the model matches its description. That is a model decision, not a guarantee."
+    },
+    "source": "M3 S05",
+    "evidence": "a hook makes it happen every single time without exceptions because the hook fires independently of what the model decides to do.",
+    "trap": "a stronger CLAUDE.md line or a skill when the need is an every-time action, and the wrong hook event"
+  },
+  {
+    "id": "d3-08",
+    "skill": "3.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Safety is the priority. Your production deploy procedure is a skill with a precise description, yet Claude sometimes loads it during unrelated release chats. The workflow must run only when a developer types its name. What should you change?",
+    "options": {
+      "A": "Shorten the skill description so that it matches fewer requests.",
+      "B": "Add a CLAUDE.md line that tells Claude never to run the deploy skill unless a developer asks for it by name.",
+      "C": "Move the deploy steps into a custom subagent defined in .claude/agents.",
+      "D": "Set disable-model-invocation: true in the skill's frontmatter and invoke it as /skill-name."
+    },
+    "answer": ["D"],
+    "why": "With disable-model-invocation: true the skill runs only when a developer calls it explicitly. That removes the automatic loading instead of asking the model to hold back.",
+    "why_not": {
+      "A": "Any description can still match some request, so a shorter one only lowers the odds.",
+      "B": "CLAUDE.md is an instruction, and the word 'never' needs configuration that enforces it.",
+      "C": "The main session still decides when to delegate to a subagent, so the trigger stays automatic."
+    },
+    "source": "M3 S08",
+    "evidence": "Use skills with `disable-model-invocation: true` in the frontmatter when you want a workflow that only runs when you explicitly call it.",
+    "trap": "description tuning or a CLAUDE.md instruction when the need is explicit-only invocation"
+  },
+  {
+    "id": "d3-09",
+    "skill": "3.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the priority. Your security-review procedure is a skill that works in the main session. You want the built-in Explore subagent to apply it during codebase searches, but its findings never reflect the skill. What should you do?",
+    "options": {
+      "A": "Load the skill in the main session first, so that the Explore subagent inherits it when it starts up.",
+      "B": "Add a line to the Explore prompt that tells it to follow the security-review skill.",
+      "C": "Create a custom subagent in .claude/agents and list the security-review skill in its frontmatter.",
+      "D": "Run Explore on a larger model so it can infer the review steps without the skill."
+    },
+    "answer": ["C"],
+    "why": "A subagent starts clean and does not inherit skills, and built-in agents have none preloaded. A custom subagent with the skill listed in its configuration is the supported path.",
+    "why_not": {
+      "A": "A subagent does not inherit the main session's loaded skills or history.",
+      "B": "A prompt line does not preload the skill. Only a custom subagent that lists it in `skills` gets its full content at startup.",
+      "D": "A bigger model still lacks the skill's content."
+    },
+    "source": "M3 S05",
+    "evidence": "If a built-in agent needs skill-backed behavior, the correct path is to create a custom subagent with those skills listed in its configuration.",
+    "trap": "inheritance, prompt text, or a bigger model for a skill the subagent never loaded"
+  },
+  {
+    "id": "d3-10",
+    "skill": "3.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Security is the priority for a platform team that runs an internal plugin marketplace in a GitHub repository. Developers may add marketplaces only from approved sources, and every developer must get this one without running the add command. Which configuration meets both needs?",
+    "options": {
+      "A": "A managed marketplace allowlist paired with extraKnownMarketplaces in managed settings.",
+      "B": "A managed marketplace allowlist alone, which registers the approved marketplace for every user.",
+      "C": "A README that tells each developer to run /plugin marketplace add for the internal repository.",
+      "D": "An allowlist in each repository's committed .claude/settings.json, which sits below managed settings."
+    },
+    "answer": ["A"],
+    "why": "The allowlist limits which sources users may add. extraKnownMarketplaces in managed settings pushes the marketplace to all users. Managed settings outrank user and project settings, so developers cannot override either.",
+    "why_not": {
+      "B": "The allowlist restricts what users can add but does not register any marketplace.",
+      "C": "A README is manual work, and it enforces no source limit.",
+      "D": "Project settings sit below managed settings and do not give the organization control over sources."
+    },
+    "source": "M3 S08",
+    "evidence": "The allowlist restricts what users can add but does not register marketplaces automatically.",
+    "trap": "an allowlist alone, or a README, when the need is a managed push of one marketplace"
+  },
+  {
+    "id": "d3-11",
+    "skill": "3.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability of automatic loading is the priority. Your migration-checks skill runs correctly when a developer calls it by name, but Claude rarely loads it when someone asks whether a migration is safe. Its description reads \"Helps with database work.\" What should you change?",
+    "options": {
+      "A": "Add more steps to the skill body, so that the model has more content to compare with each request.",
+      "B": "Rewrite the description to say when it applies, such as validating migration scripts before production.",
+      "C": "Copy the skill's steps into CLAUDE.md so that they load at the start of every session instead.",
+      "D": "Move the work to a larger model that can infer what the skill is for from its name alone."
+    },
+    "answer": ["B"],
+    "why": "The model loads a skill by comparing the request with its description, so the description must identify when the skill applies.",
+    "why_not": {
+      "A": "The match runs against the description, not the body.",
+      "C": "It loads a niche procedure into every session and dilutes CLAUDE.md, and it gives up on-demand loading.",
+      "D": "A larger model still compares the request with the same vague description."
+    },
+    "source": "M3 S08",
+    "evidence": "The model loads a skill by comparing your request to its description, so a description that identifies when the skill applies works in every runtime, but a vague one fails to load in all of them.",
+    "trap": "more body text, CLAUDE.md, or a bigger model when the description is the matching criterion"
+  },
+  {
+    "id": "d3-12",
+    "skill": "3.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Maintainability is the priority. Your payments plugin and your billing plugin each ship a command named run-tests, and both teams plan to rename their commands to avoid a collision. What should you advise?",
+    "options": {
+      "A": "Rename both commands to unique names and republish each plugin before anyone installs both.",
+      "B": "Install only one of the two plugins on each machine so that run-tests stays unambiguous.",
+      "C": "Keep both names. The plugin name prefixes each command: /payments:run-tests and /billing:run-tests.",
+      "D": "Set disable-model-invocation: true on both commands so that neither command can be picked up by mistake."
+    },
+    "answer": ["C"],
+    "why": "Plugin commands are namespaced automatically with the plugin name, so two plugins can ship the same command name without colliding. Treat the plugin name as part of the interface.",
+    "why_not": {
+      "A": "It does unneeded work, because the prefix already separates the two commands.",
+      "B": "It gives up a working setup to solve a collision that does not exist.",
+      "D": "That setting controls automatic invocation. It does not change command names or resolve a collision."
+    },
+    "source": "M3 S08",
+    "evidence": "This is why two plugins can both ship a `run-tests` command without colliding.",
+    "trap": "renaming or uninstalling to avoid a collision that plugin namespacing already prevents"
+  },
+  {
+    "id": "d3-13",
+    "skill": "3.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Maintainability is the priority. A staff engineer's dependency-upgrade setup works on her laptop: one skill, one PreToolUse hook, and one custom subagent. Twelve repositories need the same setup, versioned and kept consistent. What should you do?",
+    "options": {
+      "A": "Copy the three files into each repository's .claude directory by hand and update each copy when needed.",
+      "B": "Merge the skill, the hook rules, and the subagent instructions into each repository's CLAUDE.md.",
+      "C": "Describe the setup steps in a README in her repository and ask each team to follow them.",
+      "D": "Package the three components as a plugin and publish it through a marketplace for one-step installs."
+    },
+    "answer": ["D"],
+    "why": "A plugin bundles skills, hooks, and subagents into one versioned install. It fits a working setup that lives on one machine and must be shared and kept consistent.",
+    "why_not": {
+      "A": "Twelve hand-made copies drift, and nothing versions them together.",
+      "B": "CLAUDE.md cannot hold a hook or a subagent definition, and a larger file dilutes every rule in it.",
+      "C": "A page of manual steps is what a plugin replaces, and each team repeats the work."
+    },
+    "source": "M3 S08",
+    "evidence": "Reach for a plugin when a working setup currently lives on one machine and needs to be shared, versioned, and kept consistent across a team.",
+    "trap": "copies, CLAUDE.md, or a README for a setup that needs one versioned install"
+  },
+  {
+    "id": "d3-14",
+    "skill": "3.2",
+    "type": "multi",
+    "select": 2,
+    "stem": "Reliability is the priority. Your team wants two automations that fire every time, whatever the model decides: a chat message when Claude finishes responding, and a check that required services are reachable before the agent begins work. Select TWO hooks that meet these needs.",
+    "options": {
+      "A": "A Stop hook that posts the chat message at the end of each turn.",
+      "B": "A PostToolUse hook that runs the reachability check after each tool call.",
+      "C": "A PreToolUse hook that posts the chat message before each tool call runs.",
+      "D": "A UserPromptSubmit hook that posts the chat message when you send a prompt.",
+      "E": "A SessionStart hook that checks service reachability when a session starts or resumes."
+    },
+    "answer": ["A", "E"],
+    "why": "Stop runs when the model finishes responding, which fits a notification. SessionStart runs when a session starts or resumes, before work begins, which fits a reachability check.",
+    "why_not": {
+      "B": "PostToolUse runs after tool calls, so the agent has already started work and the check repeats on every call.",
+      "C": "PreToolUse fires before each tool call, not once when Claude finishes responding.",
+      "D": "UserPromptSubmit fires when you send a prompt, not when Claude finishes."
+    },
+    "source": "M3 S05",
+    "evidence": "Use it to initialize state, validate environment variables, or confirm required services are reachable before the agent begins work.",
+    "trap": "matching a hook event by name instead of by the point in the lifecycle where the action belongs"
+  },
+  {
+    "id": "d3-15",
+    "skill": "3.2",
+    "type": "multi",
+    "select": 3,
+    "stem": "Maintainability is the priority. A team has three recurring needs: an incident-postmortem procedure that should load only when asked for, an investigation across forty service logs that must not fill the main session, and Terraform conventions that matter only under infra/. Select THREE mechanisms that fit these needs.",
+    "options": {
+      "A": "Put all three in CLAUDE.md so that every session carries them.",
+      "B": "A skill whose description says when the postmortem procedure applies.",
+      "C": "A subagent that reads the logs in its own context and returns only its output.",
+      "D": "A UserPromptSubmit hook that injects the postmortem steps on every prompt.",
+      "E": "A rules file in .claude/rules/ with a paths glob that matches the infra/ files."
+    },
+    "answer": ["B", "C", "E"],
+    "why": "Each need has its own mechanism: a skill loads on demand, a subagent keeps investigation out of the main context, and a paths-scoped rules file loads only for matching files.",
+    "why_not": {
+      "A": "Forcing all three into CLAUDE.md makes one file that is harder to maintain and easier to ignore.",
+      "D": "It loads the procedure into every prompt, not only when it is asked for."
+    },
+    "source": "M3 S20",
+    "evidence": "These four mechanisms each solve a different problem, so forcing all of them into CLAUDE.md produces a single file that is harder to maintain and easier to ignore.",
+    "trap": "one mechanism, CLAUDE.md, for needs that differ in when they load and where they run"
+  }
+]

@@ -1,7 +1,7 @@
 [
   {
     "id": "m4-01",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "multi",
     "select": 2,
     "stem": "Cost is the priority for a weekly compliance job. Every Sunday it scores 60,000 archived chat transcripts against the same 7,000-token rubric, which sits in the system prompt. Nobody reads the results until Monday. Select TWO changes that cut the bill the most.",
@@ -25,7 +25,7 @@
   },
   {
     "id": "m4-02",
-    "skill": "2.3",
+    "skill": "2.4",
     "type": "single",
     "select": 1,
     "stem": "Reliability is the problem in a streaming support agent. About one tool call in fifty reaches the order API with partial JSON arguments, yet the final logged message always holds complete arguments. The handler runs each tool while the stream is still open, using whatever input has arrived so far. What should the team change?",
@@ -48,7 +48,7 @@
   },
   {
     "id": "m4-03",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "Reliability is the constraint for a document-triage service that counts every HTTP 200 as a success. Some of those 200 responses carry `stop_reason: \"refusal\"`, and the service stores them as finished triage results. What is the correct handling?",
@@ -71,7 +71,7 @@
   },
   {
     "id": "m4-04",
-    "skill": "5.2",
+    "skill": "2.4",
     "type": "single",
     "select": 1,
     "stem": "Reliability drops at peak for a service that uses the Anthropic Python SDK with default client settings. The team also wraps every call in its own five-attempt retry loop. During a rate-limit spike, logs show far more requests per user action than expected, and the 429 errors last longer. What should the team change?",
@@ -188,7 +188,7 @@
   },
   {
     "id": "m4-09",
-    "skill": "5.4",
+    "skill": "5.3",
     "type": "single",
     "select": 1,
     "stem": "Cost doubled last month for a five-step document pipeline, and the team has only the monthly invoice to go on. Each step makes one or more Claude calls. What should the team do first?",
@@ -211,7 +211,7 @@
   },
   {
     "id": "m4-10",
-    "skill": "5.4",
+    "skill": "5.3",
     "type": "single",
     "select": 1,
     "stem": "Cost is the issue for a chatbot that sends the same 9,000-token system prompt on about 30 requests per minute. The team enabled prompt caching, but the bill did not drop. Each request starts the system prompt with a line that holds the current time and the user's name. What is the fix?",
@@ -234,7 +234,7 @@
   },
   {
     "id": "m4-11",
-    "skill": "5.4",
+    "skill": "5.3",
     "type": "single",
     "select": 1,
     "stem": "Cost must drop 30%, finance says, on a user-facing endpoint. Its design document sets a reliability floor: replies within 3 seconds, up to two retries of a flaky dependency, and a pinned eval baseline. Which proposal is acceptable?",
@@ -257,7 +257,7 @@
   },
   {
     "id": "m4-12",
-    "skill": "5.3",
+    "skill": "5.2",
     "type": "single",
     "select": 1,
     "stem": "Cost matters for a new contract-summary feature, and no eval exists yet. The product manager wants Opus on all traffic 'to be safe'. What should the team do?",
@@ -280,7 +280,7 @@
   },
   {
     "id": "m4-13",
-    "skill": "5.3",
+    "skill": "5.2",
     "type": "single",
     "select": 1,
     "stem": "Cost is the constraint for an internal assistant that runs every request on Opus. About 85% of requests are one-line policy lookups. The rest are multi-document comparisons, where an eval shows that only Opus meets the bar. What should the team change?",
@@ -303,7 +303,7 @@
   },
   {
     "id": "m4-14",
-    "skill": "4.1",
+    "skill": "2.4",
     "type": "multi",
     "select": 2,
     "stem": "Reliability matters for a nightly enrichment job, and its retry budget is small. Last night it logged the five failures below. Select TWO that the job should fail fast on and surface, instead of retrying.",
@@ -443,7 +443,7 @@
   },
   {
     "id": "m4-20",
-    "skill": "7.4",
+    "skill": "7.3",
     "type": "single",
     "select": 1,
     "stem": "Security review found a production API key that a developer committed in a config file three months ago. The developer removed it in a new commit this morning. Which next step closes the exposure?",

@@ -27,13 +27,14 @@ SECTION_TAGS = [
     ("Loop and stream mechanics", [("loop", "Loop mechanics"), ("models", "Models")], False),
     ("Cost numbers", [("batch", "Reflex 4:"), ("cache", "Reflex 6:")], True),
     ("Config, Claude Code, MCP", [("config", "Configuration"), ("MCP", "MCP")], False),
-    ("Platforms, requirements, life cycle", [("platforms", "Platforms"), ("life cycle", "Life cycle")], False),
+    ("Platforms and pinning", [("platforms", "Platforms")], False),
     ("Errors, evals, security", [("errors", "Reflex 11:")], True),
+    ("New in the 7 Dec blueprint", [("new topics", "New in the seven")], False),
     ("The standard wrong answers", [("", "The standard wrong answers")], False),
     ("Last 20 minutes of the exam", [("", "The last twenty minutes")], False),
 ]
 # The two opening lines of the sheet, and the audio chapter for each.
-INTRO_TAGS = [("53 items", "The exam in numbers"), ("Marks:", "Where the marks are")]
+INTRO_TAGS = [("70 items", "The exam in numbers"), ("Marks", "Where the marks are")]
 
 CSS = """
 @page { size: A4; margin: 10mm 11mm 11mm 11mm; }

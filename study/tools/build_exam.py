@@ -17,7 +17,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from blueprint import DOMAINS, SKILLS, domain_of  # noqa: E402
+from blueprint import DOMAINS, EXAM_ITEMS, EXAM_MINUTES, SKILLS, domain_of  # noqa: E402
 
 
 def largest_remainder(weights: dict, n: int) -> dict:
@@ -64,7 +64,7 @@ def main() -> int:
     ap.add_argument("--name", required=True)
     ap.add_argument("--n", type=int, default=25)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--minutes", type=int, default=0, help="suggested time; default = n * 2.25 rounded")
+    ap.add_argument("--minutes", type=int, default=0, help="suggested time; default = n * 120/70 rounded")
     ap.add_argument("--exclude", nargs="*", default=[], help="key files whose question ids must not repeat")
     ap.add_argument("--skills", default="", help="comma list: only these skills (weights renormalised)")
     ap.add_argument("--files", default="", help="comma list of question files (without .json) to draw from; makes an exam reproducible")
@@ -109,7 +109,7 @@ def main() -> int:
     rng.shuffle(chosen)
     items = [shuffle_question(q, rng) for q in chosen]
 
-    minutes = args.minutes or round(len(items) * 2.25)
+    minutes = args.minutes or round(len(items) * EXAM_MINUTES / EXAM_ITEMS)
     multi = sum(1 for q in items if q["type"] == "multi")
     lines = [
         f"# {args.name} — CCDV-F practice exam",
@@ -117,8 +117,8 @@ def main() -> int:
         f"**{len(items)} questions · suggested time {minutes} minutes · closed book (no notes, no docs, no AI).**",
         "",
         "How to answer: reply in the chat with one token per question, for example `1B 2AC 3D 4BE ...`.",
-        f"{multi} items are multiple-response: the stem says how many answers to pick. Answer every item; a blank scores zero.",
-        "Pace: about two minutes per question. Flag hard items, return later.",
+        f"{multi} items are multiple-response: the stem says how many answers to pick. Answer every item.",
+        f"Pace: about {EXAM_MINUTES / EXAM_ITEMS:.1f} minutes per question (the real exam is {EXAM_ITEMS} items in {EXAM_MINUTES} minutes). Flag hard items, return later.",
         "",
         "---",
         "",

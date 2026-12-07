@@ -1,7 +1,7 @@
 [
   {
     "id": "m3-01",
-    "skill": "2.5",
+    "skill": "2.2",
     "type": "single",
     "select": 1,
     "stem": "Your team's code-review skill works in Claude Code, where step 2 runs a lint script stored on each developer's machine. A backend service now attaches the same skill to Messages API requests, and step 2 fails on every call. Reliability is the priority. What should you change?",
@@ -24,7 +24,7 @@
   },
   {
     "id": "m3-02",
-    "skill": "2.5",
+    "skill": "2.2",
     "type": "single",
     "select": 1,
     "stem": "A nightly headless job uses the Agent SDK to run your repository's release-notes skill. The skill works when developers invoke it in Claude Code, but in the SDK job it silently does nothing. Reliability is the priority. What should you change?",
@@ -47,7 +47,7 @@
   },
   {
     "id": "m3-03",
-    "skill": "2.5",
+    "skill": "2.2",
     "type": "multi",
     "select": 2,
     "stem": "Your CLAUDE.md marks the vendor/ directory as read-only. You delegate a dependency-upgrade investigation to the built-in Explore subagent, and its findings recommend edits inside vendor/. The findings must respect project rules, so reliability is the priority. Select TWO changes that fix this.",
@@ -71,7 +71,7 @@
   },
   {
     "id": "m3-04",
-    "skill": "2.6",
+    "skill": "2.3",
     "type": "single",
     "select": 1,
     "stem": "Your security team must stop Claude Code from editing .env files in every repository and every session. Some developers run bypassPermissions inside disposable containers. Security is the priority, and no developer or project file may remove the control. Where should the control live?",
@@ -94,7 +94,7 @@
   },
   {
     "id": "m3-05",
-    "skill": "2.6",
+    "skill": "3.2",
     "type": "single",
     "select": 1,
     "stem": "Your CLAUDE.md holds a rule that every SQL file under src/db/ must declare an explicit transaction boundary. The rule adds noise to sessions that never touch the database. Maintainability is the priority, so the rule should load only when Claude works with those files. What should you do?",
@@ -117,7 +117,7 @@
   },
   {
     "id": "m3-06",
-    "skill": "2.6",
+    "skill": "3.2",
     "type": "multi",
     "select": 3,
     "stem": "Your team's CLAUDE.md has grown to 900 lines, including a historical decisions log and many path-specific rules. Last week the agent edited a protected directory that line 512 forbids. Reliability is the priority. Select THREE actions that address the root cause.",
@@ -140,7 +140,7 @@
   },
   {
     "id": "m3-07",
-    "skill": "2.6",
+    "skill": "3.2",
     "type": "multi",
     "select": 3,
     "stem": "You package your team's deploy workflow as a plugin. One skill calls a script bundled in the plugin through a path in your home directory, needs a DEPLOY_TOKEN environment variable, and relies on a PreToolUse hook from your personal settings. Each install must run and stay protected on teammates' machines. Select THREE changes to make before distribution.",
@@ -324,7 +324,7 @@
   },
   {
     "id": "m3-15",
-    "skill": "7.4",
+    "skill": "7.3",
     "type": "multi",
     "select": 2,
     "stem": "A teammate committed .mcp.json with a warehouse service-account key written inline in the Authorization header. Four engineers and a CI runner have cloned the repository since then. Security is the priority. Select TWO actions that are required.",
@@ -348,7 +348,7 @@
   },
   {
     "id": "m3-16",
-    "skill": "7.4",
+    "skill": "7.3",
     "type": "single",
     "select": 1,
     "stem": "Five internal services and two CI pipelines use the same payment-gateway API key, each from its own config file. The last rotation broke two consumers nobody knew about, and auditors now ask who read the key. Auditability is the priority. What should you do?",
@@ -371,7 +371,7 @@
   },
   {
     "id": "m3-17",
-    "skill": "7.3",
+    "skill": "7.2",
     "type": "multi",
     "select": 2,
     "stem": "A regulated customer needs two controls in every Claude Code session. No tool may edit files under infra/prod/ in any permission mode, and auditors need a record of every tool call with its parameters. Both controls must hold no matter what the model decides. Select TWO configurations that meet these needs.",
@@ -395,7 +395,7 @@
   },
   {
     "id": "m3-18",
-    "skill": "4.1",
+    "skill": "4.2",
     "type": "single",
     "select": 1,
     "stem": "Your MCP integration signs users in to a SaaS tool through OAuth, and it passed every staging test. After the production cutover, every sign-in fails with a redirect URI mismatch and loops back to the sign-in screen. The code did not change, and reliability is the priority. What is the targeted fix?",
@@ -418,7 +418,7 @@
   },
   {
     "id": "m3-19",
-    "skill": "5.4",
+    "skill": "5.3",
     "type": "single",
     "select": 1,
     "stem": "Your agent sends the same long system prompt and tool definitions on every step, with a cache breakpoint after them. Steps arrive 20 to 40 minutes apart, and billing shows a new cache write on nearly every step. Cost is the priority. What should you change?",

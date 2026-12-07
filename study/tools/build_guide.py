@@ -14,7 +14,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from blueprint import DOMAINS, SKILLS, domain_of  # noqa: E402
+from blueprint import DOMAINS, SCORED_ITEMS, SKILLS, domain_of  # noqa: E402
+
+K = SCORED_ITEMS / 100  # expected scored items = weight * K
 
 TAG = re.compile(r"\[(\d\.\d)\]")
 SECTION_KIND = [
@@ -28,21 +30,24 @@ SECTION_KIND = [
 ]
 
 BREATH = {
-    2: "A third of the exam. Know the Messages API loop, `stop_reason`, streaming events, caching, batch vs real time, "
-       "error classes, config layers (CLAUDE.md, settings.json), version pinning, platforms (first-party, Bedrock, Vertex), "
-       "and the general engineering basics (REST, JSON, async, git, CI, requirements, life cycle).",
-    5: "Tokens, context window, sampling, thinking and effort, zero/few-shot, SDK over REST, tier choice, and caching "
-       "as the main cost lever. Evals decide model and example changes, never habit.",
+    2: "A fifth of the exam. Know the Messages API loop, `stop_reason`, streaming events (`message_delta` carries the stop reason, "
+       "`message_stop` ends the message), caching, batch vs real time, API error classes and which ones to retry, the Files API, "
+       "config layers (CLAUDE.md, settings.json), version pinning, and how first-party, Bedrock and Vertex differ.",
+    5: "Tokens, context window, sampling, thinking and effort. Choose the tier by eval, and plan for behavior change across releases. "
+       "Caching is the main cost lever: read the `usage` block to find the dominant cost, then place the breakpoints.",
     1: "Workflow when the path is known; agent when the model must choose the path. Subagents isolate context. "
        "Hooks give deterministic control. Know the loop, memory scope, human-in-the-loop, and managed vs self-hosted.",
     6: "Fix format with examples and schemas, not more words. Keep context lean: prune tool output, compact, isolate. "
+       "Ground answers in supplied documents, cite them, and allow \"not found\". "
        "Treat model output as untrusted: validate, parse defensively, check `stop_reason`.",
-    8: "Tool descriptions are the selection mechanism. Pick the lightest mechanism: built-in, custom tool, Skill, "
-       "or MCP server (reuse across apps). Know stdio vs HTTP transport, MCP scope, and tool error handling.",
+    8: "Tool descriptions are the selection mechanism. Shape each result to the minimum the model needs and return structured errors. "
+       "Pick the lightest mechanism: built-in, custom tool, Skill, or MCP server (reuse across apps). Know stdio vs HTTP transport and MCP scope.",
     7: "Prompt wording is not a control. Enforce with removed capability, scoped credentials, hooks, and human sign-off. "
-       "Untrusted content stays apart from instructions. Secrets live in managed stores and get rotated, not overwritten.",
-    3: "Only about 1.6 items. Know the permission modes, the CLAUDE.md hierarchy, headless mode, and where hooks and Skills live.",
-    4: "Only about 1.4 items. Classify errors, retry only what a retry can fix, and use traces to find where the fault starts.",
+       "Untrusted content stays apart from instructions. Keys stay server-side, one per environment and workspace, and get rotated.",
+    3: "8% of the exam, up from 3%. Know the permission modes, the CLAUDE.md hierarchy and precedence, settings.json scopes, headless mode, "
+       "and which mechanism fits a team workflow: Skill, plugin, Rules file, hook, subagent, or slash command.",
+    4: "10% of the exam, up from 3%. Write the eval before the feature: golden set, code checks, a judge calibrated on human labels, "
+       "regression tests. Name the failure mode from a trace, then find where it starts: integration layer or model output.",
 }
 
 
@@ -118,16 +123,18 @@ def render(by_skill, untagged, stars_only: bool) -> list:
         out.append("Generated from the digests in `study/digests/`. ★ = very likely to be tested. "
                    "Course screen IDs (S12) and digest file names point to the source. "
                    "If time is short, read `cram-guide-stars.md` instead.\n")
-    out.append("| Domain | Weight | ≈ items |\n| --- | ---: | ---: |")
-    for d in sorted(DOMAINS, key=lambda k: -DOMAINS[k][1]):
-        out.append(f"| {d}. {DOMAINS[d][0]} | {DOMAINS[d][1]}% | {DOMAINS[d][1] * 0.53:.1f} |")
+    out.append("| Domain | Weight | ≈ scored items (of %d) |\n| --- | ---: | ---: |" % SCORED_ITEMS)
+    for d in sorted(DOMAINS, key=lambda k: (-DOMAINS[k][1], k)):
+        out.append(f"| {d}. {DOMAINS[d][0]} | {DOMAINS[d][1]:g}% | {DOMAINS[d][1] * K:.1f} |")
     out.append("")
+    out.append("Source: Anthropic Exam Guide v1.1, effective 7 Dec 2026. The guide publishes domain weights only. "
+               "Each skill below shows an equal share of its domain weight, as an estimate.\n")
 
-    for d in sorted(DOMAINS, key=lambda k: -DOMAINS[k][1]):
+    for d in sorted(DOMAINS, key=lambda k: (-DOMAINS[k][1], k)):
         name, w = DOMAINS[d]
-        out.append(f"\n---\n\n## Domain {d}: {name} — {w}% (≈ {w * 0.53:.1f} items)\n")
+        out.append(f"\n---\n\n## Domain {d}: {name} — {w:g}% (≈ {w * K:.1f} items)\n")
         out.append(f"**In one breath:** {BREATH.get(d, '')}\n")
-        for s in sorted((k for k in SKILLS if domain_of(k) == d), key=lambda k: -SKILLS[k][1]):
+        for s in sorted(k for k in SKILLS if domain_of(k) == d):
             sname, sw = SKILLS[s]
             items = by_skill[s]
             must = [i for i in items if i["kind"] == "must-know" and i["star"]]
@@ -142,10 +149,10 @@ def render(by_skill, untagged, stars_only: bool) -> list:
                 names = [i for i in names if i["star"]]
             if not (must or also or dec or trap or names or other):
                 if not stars_only:
-                    out.append(f"\n### {s} {sname} — {sw}% (≈ {sw * 0.53:.1f} items)\n")
+                    out.append(f"\n### {s} {sname} — {sw:g}% (≈ {sw * K:.1f} items)\n")
                     out.append("_No digest lines are tagged to this skill._\n")
                 continue
-            out.append(f"\n### {s} {sname} — {sw}% (≈ {sw * 0.53:.1f} items)\n")
+            out.append(f"\n### {s} {sname} — {sw:g}% (≈ {sw * K:.1f} items)\n")
 
             def bullets(title, group, show_star=False):
                 if not group:

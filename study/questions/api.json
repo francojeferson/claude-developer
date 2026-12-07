@@ -1,7 +1,7 @@
 [
   {
     "id": "api-01",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A retailer must classify 60,000 product reviews every night, and the results are needed within a day. Cost is the main constraint. The current job calls `messages.create()` synchronously in a loop. Which change best fits this workload?",
@@ -24,7 +24,7 @@
   },
   {
     "id": "api-02",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A report service calls `client.messages.create()` without streaming and sets `max_tokens=64000`, because some reports are very long. The Python SDK raises `ValueError` before it sends the request. A user waits for each report, so latency matters. What should the developer do?",
@@ -47,7 +47,7 @@
   },
   {
     "id": "api-03",
-    "skill": "2.3",
+    "skill": "2.4",
     "type": "single",
     "select": 1,
     "stem": "A team consumes raw events from `messages.create(..., stream=True)`. For cost tracking, its logger must record why each response stopped and how many output tokens it used. Which event should the logger read for these values?",
@@ -70,7 +70,7 @@
   },
   {
     "id": "api-04",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A company runs all its Claude workloads on Amazon Bedrock. It now needs a nightly 50,000-request classification job at the lowest token price, and a developer plans to port the team's Message Batches API code. What should the architect conclude?",
@@ -93,7 +93,7 @@
   },
   {
     "id": "api-05",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A support chatbot answers the first turn well, but on the second turn it has forgotten the user's name and order number. Reliability matters. Each request sends the system prompt and only the newest user message. Which change fixes the cause?",
@@ -116,7 +116,7 @@
   },
   {
     "id": "api-06",
-    "skill": "2.3",
+    "skill": "2.4",
     "type": "multi",
     "select": 2,
     "stem": "A Message Batches job has ended. Most results are `succeeded`, but some are `errored` with error type `invalid_request`, and some are `expired`. Reliability matters: every item must be processed. Select TWO correct actions.",
@@ -140,7 +140,7 @@
   },
   {
     "id": "api-07",
-    "skill": "5.4",
+    "skill": "5.3",
     "type": "multi",
     "select": 2,
     "stem": "A team caches a 6,000-token system prompt with a breakpoint on its last block, yet every request shows `cache_read_input_tokens: 0`. Cost is the constraint. The code builds `system = f\"Now: {datetime.now()}. \" + POLICY` and `tools = [TOOLS[n] for n in enabled_names]`, where `enabled_names` is a Python `set`. Select TWO changes that restore cache hits.",
@@ -164,7 +164,7 @@
   },
   {
     "id": "api-08",
-    "skill": "5.4",
+    "skill": "5.3",
     "type": "single",
     "select": 1,
     "stem": "To cut cost, a team moves a classifier from Claude Sonnet 4.5 to Claude Haiku 4.5. The 3,000-token system prompt keeps its `cache_control` marker. After the switch, `cache_creation_input_tokens` and `cache_read_input_tokens` are 0 on every request, and no error appears. What is the cause?",
@@ -182,12 +182,12 @@
       "D": "Moving the marker does not lengthen the prefix, which stays under the minimum."
     },
     "source": "API shared/prompt-caching.md",
-    "evidence": "A 3K-token prompt caches on Claude Opus 5, Opus 4.8, and Sonnet 4.5, and silently won't on Opus 4.6 or Haiku 4.5.",
+    "evidence": "The minimum is not monotonic across generations - 512 on the newest models, but 4096 on Opus 4.6/4.5 and Haiku 4.5.",
     "trap": "assume no caching support; marker placement; waiting for expiry"
   },
   {
     "id": "api-09",
-    "skill": "5.4",
+    "skill": "5.3",
     "type": "single",
     "select": 1,
     "stem": "A RAG service sends the same 20,000 tokens of instructions and few-shot examples on every request, followed by retrieved rows and a question that differ every time. It uses top-level automatic caching, and usage shows cache writes on every request while `cache_read_input_tokens` never covers the shared part. Cost is the constraint. What should the team change?",
@@ -210,7 +210,7 @@
   },
   {
     "id": "api-10",
-    "skill": "5.4",
+    "skill": "5.3",
     "type": "single",
     "select": 1,
     "stem": "A cost dashboard estimates input spend for a long-running agent as `usage.input_tokens` × the base input price. The agent uses prompt caching, and its context holds about 150,000 tokens, but the dashboard shows only a few thousand input tokens per call. Cost tracking must be accurate. Which statement explains the gap?",
@@ -233,7 +233,7 @@
   },
   {
     "id": "api-11",
-    "skill": "4.1",
+    "skill": "2.4",
     "type": "single",
     "select": 1,
     "stem": "An insurance app sends full-resolution phone photos of car damage as base64 image blocks. Some requests now fail with HTTP 413 and error type `request_too_large`, and retries fail the same way. Reliability is the constraint. What fix addresses the cause?",
@@ -256,7 +256,7 @@
   },
   {
     "id": "api-12",
-    "skill": "4.1",
+    "skill": "2.4",
     "type": "single",
     "select": 1,
     "stem": "A billing service wraps each call in this order: `except anthropic.APIStatusError: log_and_fail()` and then `except anthropic.RateLimitError: back_off_and_retry()`. Reliability matters, but in production the back-off branch never runs for 429 responses. What is the fault?",
@@ -279,7 +279,7 @@
   },
   {
     "id": "api-13",
-    "skill": "4.1",
+    "skill": "2.4",
     "type": "multi",
     "select": 3,
     "stem": "A nightly pipeline logs the API failures below. The team wants automatic retries with exponential backoff only where a retry can succeed, to keep the pipeline reliable. Select THREE failures that the retry policy should cover.",
@@ -296,8 +296,8 @@
       "B": "A 400 is not retryable; fix the message order in the request.",
       "D": "This is the monthly spend cap; retries fail until access resumes."
     },
-    "source": "API shared/error-codes.md",
-    "evidence": "429 | rate_limit_error | Yes, except a spend-cap 429 | Too many requests, or a monthly spend cap | | 500 | api_error | Yes | Anthropic service issue | | 529 | overloaded_error | Yes | API is temporarily overloaded",
+    "source": "OUTSIDE",
+    "basis": "platform.claude.com/docs/en/cli-sdks-libraries/sdks/python, Retries (read 2026-12-07): the SDK retries connection errors, timeouts, 408, 409, 429 and 5xx errors, two retries by default. claude-api skill shared/error-codes.md, 429: a monthly spend cap makes requests fail until access resumes.",
     "trap": "retry everything; spend-cap 429 looks like a rate limit"
   },
   {
@@ -452,14 +452,14 @@
       "D": "Treat `pause_turn` as a transient server error, and retry the same original request with exponential backoff and jitter."
     },
     "answer": ["A"],
-    "why": "The server-side tool loop reached its iteration limit (default 10). Re-send the user message and the paused assistant response; the server resumes where it left off.",
+    "why": "The server-side tool loop reached its iteration limit. Re-send the user message and the paused assistant response; the server resumes where it left off.",
     "why_not": {
       "B": "Do not add a \"Continue.\" message; the API detects the trailing server tool use and resumes on its own.",
       "C": "Starting over discards the work done so far; `pause_turn` is not a `max_tokens` stop.",
       "D": "`pause_turn` is a resumable pause, not an error."
     },
     "source": "API shared/tool-use-concepts.md",
-    "evidence": "To continue, re-send the user message and assistant response and make another API request - the server will resume where it left off.",
+    "evidence": "To continue, append the response to `messages` as a new assistant message, unchanged, and make another API request - the server will resume where it left off.",
     "trap": "add a 'Continue' prompt; restart; treat as error"
   }
 ]

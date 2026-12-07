@@ -71,7 +71,7 @@
   },
   {
     "id": "m2a-04",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "A nightly job extracts invoice fields as JSON and loads them into a database. The prompt says \"Return only valid JSON\" and passed every test, but malformed JSON from rare inputs breaks the load about once a week. Reliability is the constraint. What is the best change?",
@@ -164,7 +164,7 @@
   },
   {
     "id": "m2a-08",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "An agent uses extended thinking with tools. To cut context cost, a developer makes the history builder replace each thinking block with a one-line summary, and the next request in the tool loop now fails. Reliability matters. What is the correct fix?",
@@ -257,7 +257,7 @@
   },
   {
     "id": "m2a-12",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "single",
     "select": 1,
     "stem": "Claude issues two tool_use blocks in one assistant turn: get_stock and get_price. The price service times out, so the code sends back only the get_stock result, and the next request fails with invalid_request_error. Reliability is the constraint. What should the code do?",
@@ -280,7 +280,7 @@
   },
   {
     "id": "m2a-13",
-    "skill": "2.3",
+    "skill": "2.1",
     "type": "multi",
     "select": 3,
     "stem": "A help-desk app streams Claude's replies so users see text as it forms, and it runs the tools that Claude calls. On unstable networks some streams drop mid-reply, and later requests fail validation on a malformed tool_use block in the history. Reliability is the constraint. Which THREE handler rules keep partial output from corrupting state? (Select THREE.)",

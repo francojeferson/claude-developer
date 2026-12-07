@@ -1,0 +1,327 @@
+[
+  {
+    "id": "d6-01",
+    "skill": "6.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the problem in a claims assistant. The app pastes three policy PDFs into the user message as plain text and tells the model, \"Cite the policy name and a short quote for every claim.\" Auditors found quotes that appear in no policy, and a section number that does not exist. What structural change fixes this?",
+    "options": {
+      "A": "Add a firm rule to the prompt saying that the model must never invent a quote or a section number.",
+      "B": "Switch to a larger model and lower the sampling temperature for the answering step.",
+      "C": "Send each policy as a `document` block with citations enabled, and render the citations.",
+      "D": "Add a second pass that asks the model to re-read its answer and fix any doubtful quote."
+    },
+    "answer": ["C"],
+    "why": "With `citations.enabled` on each `document` block, the API parses citations into location pointers and extracts `cited_text` itself, so the pointers are guaranteed to be valid. A quote that the model types in free text has no such guarantee.",
+    "why_not": {
+      "A": "A prompt rule is an instruction. It adds no check that a quote exists in a policy.",
+      "B": "Model size and temperature give a free-text quote no verifiable pointer.",
+      "D": "The same model re-checks its own free text, so a wrong quote can pass the second look."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Citations page, https://platform.claude.com/docs/en/build-with-claude/citations: citations are guaranteed to contain valid pointers to the provided documents; set citations.enabled on each document block.",
+    "trap": "a stricter prompt rule, a bigger model, or self-review in place of API-level citation pointers"
+  },
+  {
+    "id": "d6-02",
+    "skill": "6.4",
+    "type": "multi",
+    "select": 2,
+    "stem": "Reliability is the priority for an HR assistant that answers from a 60-page leave policy placed in the prompt. When the policy is silent on a question, the assistant fills the gap with generic labor-law advice that sounds authoritative. Select TWO changes that make it report that the answer is not in the policy.",
+    "options": {
+      "A": "Raise `max_tokens` so that the reply has room to explain its uncertainty.",
+      "B": "Ask for word-for-word quotes first, with the exact reply \"No relevant quotes found.\" when none exist.",
+      "C": "Switch to a larger model that knows more about leave law in general.",
+      "D": "Add few-shot examples that each end in a confident, complete answer.",
+      "E": "Limit answers to the supplied policy, and give the model an exact \"not found\" reply it may use."
+    },
+    "answer": ["B", "E"],
+    "why": "Quote-first grounding anchors the answer in real text, and the exact fallback reply gives the model a sanctioned way out. Restricting answers to the supplied document, with explicit permission to say it lacks the answer, removes the pressure to fill the gap from general knowledge.",
+    "why_not": {
+      "A": "More output room lets the model write a longer invented answer. It does not make it decline.",
+      "C": "A larger model has more general knowledge to fill the gap with, and no more of your policy text.",
+      "D": "Examples that always end in a confident answer teach the model never to decline."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Reduce hallucinations page, https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations: allow Claude to say it does not know; extract word-for-word quotes first, else state 'No relevant quotes found.'; restrict to provided documents.",
+    "trap": "more tokens, a bigger model, or confident few-shot examples instead of an explicit not-found exit"
+  },
+  {
+    "id": "d6-03",
+    "skill": "6.4",
+    "type": "multi",
+    "select": 2,
+    "stem": "Reliability is the issue for a contract Q&A prompt. It starts with the question, then adds six contracts as one block of concatenated text, about 90,000 tokens in all. Answers sometimes credit a clause to the wrong contract. Select TWO prompt changes that address this.",
+    "options": {
+      "A": "Wrap each contract in a `<document>` tag with `<source>` and `<document_content>` subtags.",
+      "B": "Add a line that tells the model to keep the six contracts separate and to be careful.",
+      "C": "Convert each contract to an image so that its page layout stays intact.",
+      "D": "Place the contracts at the top of the prompt, and put the question after them.",
+      "E": "Cut each contract to its first 2,000 tokens so that the prompt is shorter."
+    },
+    "answer": ["A", "D"],
+    "why": "Anthropic advises placing long documents above the query, because a query at the end can improve quality by up to 30 percent on multidocument inputs. It also advises wrapping each document in `<document>` tags with `<document_content>` and `<source>` subtags, so each clause stays tied to its contract.",
+    "why_not": {
+      "B": "A careful-reading line is an instruction. It adds no boundary between the contracts.",
+      "C": "An image does not label which contract it came from, so the confusion stays.",
+      "E": "Cutting each contract to 2,000 tokens drops most clauses from the evidence."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Prompting best practices, Long context prompting section, https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices: put long-form data at the top above the query; wrap each document in <document> with <document_content> and <source>.",
+    "trap": "question first and untagged text, then a reminder line, instead of documents first with XML structure"
+  },
+  {
+    "id": "d6-04",
+    "skill": "6.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Cost is the constraint for an internal assistant that answers questions about one 70-page product handbook of about 55,000 tokens. The handbook changes once a quarter, and employees ask a question every few seconds all day. The team plans to build a chunking and embedding pipeline. What should they build instead?",
+    "options": {
+      "A": "Put the whole handbook first in each request as a `document` block marked with `cache_control`.",
+      "B": "Summarize the handbook to 3,000 tokens once, and send that summary with every employee question.",
+      "C": "Send the questions through the Message Batches API to get the batch discount on the handbook text.",
+      "D": "Build the index as planned, because retrieval is always cheaper than putting a long text in the prompt."
+    },
+    "answer": ["A"],
+    "why": "The corpus is small, stable, and read again every few seconds. A cached prefix is read at a fraction of the base input price, and the 5-minute lifetime refreshes on each use. The whole handbook in context also removes the index to build and keep in sync.",
+    "why_not": {
+      "B": "A 3,000-token summary drops detail, so some answers lose their source text.",
+      "C": "Batch results are asynchronous, and employees wait for each answer.",
+      "D": "\"Always\" is false. For a small, stable corpus, a cached prefix avoids the whole pipeline."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Prompt caching page, https://platform.claude.com/docs/en/build-with-claude/prompt-caching: embed whole knowledge bases in the prompt; cache reads cost a fraction of base input (0.1x on standard models, less on newer ones); 5-minute lifetime refreshed on use. Also https://www.anthropic.com/news/contextual-retrieval (small knowledge base can go whole in the prompt).",
+    "trap": "retrieval pipeline by reflex for a corpus that fits in context and repeats every few seconds"
+  },
+  {
+    "id": "d6-05",
+    "skill": "6.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Freshness is the constraint for a support assistant that answers from 40,000 policy pages, about 30 million tokens. Editors change dozens of pages every hour, and an answer must reflect an edit within minutes. Which design fits?",
+    "options": {
+      "A": "Put the full corpus in every prompt, and mark it with `cache_control` to cut the cost.",
+      "B": "Give the model a search tool that reads current pages at query time and returns matching passages.",
+      "C": "Rebuild the embedding index every night, and have the assistant answer only from that index.",
+      "D": "Summarize each policy section once a week, and keep the summaries in the system prompt."
+    },
+    "answer": ["B"],
+    "why": "The corpus is far larger than one context window, and any edit would change a cached prefix. A search tool that reads the current pages returns only the passages a question needs, and it carries no index that can go stale.",
+    "why_not": {
+      "A": "Thirty million tokens do not fit in one request, and each edit would break the cached prefix.",
+      "C": "An overnight rebuild leaves an edit invisible for up to a day, and the target is minutes.",
+      "D": "Weekly summaries are older than the edits, and they lose the detail that answers need."
+    },
+    "source": "M2 S13",
+    "evidence": "The search-across-rounds path removes that infrastructure and the staleness that comes with it, since the model reads the current files at query time",
+    "trap": "full-context prompt or a periodic index for a corpus that is huge and edited hourly"
+  },
+  {
+    "id": "d6-06",
+    "skill": "6.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Maintainability is the problem in a RAG support bot. A retrieval tool returns five passages as one joined string, and the prompt tells Claude to end each sentence with the page URL. URLs often land on the wrong sentence, and the UI team keeps a regex to repair them. What should the team change?",
+    "options": {
+      "A": "Add a few-shot example that shows where the URL belongs inside a sentence.",
+      "B": "Have the tool return the passages as JSON text, and keep the URL rule in the prompt.",
+      "C": "Post-process each answer with a regex that attaches the nearest passage URL to each sentence.",
+      "D": "Return each passage as a `search_result` block with citations enabled, and render the returned citations."
+    },
+    "answer": ["D"],
+    "why": "`search_result` blocks let Claude cite your own content the way it cites web search results. Each citation carries the `source` and `title` you provided, and no special prompting is needed. The UI then reads the citations instead of parsing prose.",
+    "why_not": {
+      "A": "An example is still an instruction, so the model can place the URL on the wrong sentence.",
+      "B": "JSON text is plain text to the model, so the URL rule is still a prompt rule with no pointer.",
+      "C": "A regex guesses which passage supported which sentence, and it breaks when the wording changes."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Search results page, https://platform.claude.com/docs/en/build-with-claude/search-results: search_result blocks (source, title, content, citations) let Claude cite your own content; usable in a tool result or a user message.",
+    "trap": "formatting the URL by prompt or regex instead of passing retrieved passages as citable search_result blocks"
+  },
+  {
+    "id": "d6-07",
+    "skill": "6.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the problem in an invoice-extraction service. The team enabled citations on each invoice `document` block so that every extracted field has a source, and it also set a JSON schema in `output_config.format`. Every request now fails with HTTP 400. What is the correct fix?",
+    "options": {
+      "A": "Retry each failed request with exponential backoff, because a 400 usually clears within a minute.",
+      "B": "Raise `max_tokens` so that the citation blocks fit beside the JSON in the reply.",
+      "C": "Keep both settings, and add a prompt line that asks for a JSON object and nothing else.",
+      "D": "Remove the schema format, ask for one `field: value` line per field with citations, and parse the lines."
+    },
+    "answer": ["D"],
+    "why": "Citations cannot be used with structured outputs: enabling citations on a `document` or `search_result` block together with `output_config.format` returns 400. To get a source per value, ask for one line per field, parse the lines in code, and check that each field has a value and a citation.",
+    "why_not": {
+      "A": "A 400 is a request error. The same request fails the same way on every retry.",
+      "B": "Output size is not the cause. The two settings conflict by design.",
+      "C": "The conflict with the format parameter stays. A JSON-only prompt can also leave the reply with few or no citations."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Citations page, https://platform.claude.com/docs/en/build-with-claude/citations: 'Citations and structured outputs are incompatible' (400 with output_config.format); 'Get structured data with citations' gives the one-line-per-field pattern.",
+    "trap": "retry or token tuning on a request that is invalid by design, or JSON-only wording that suppresses citations"
+  },
+  {
+    "id": "d6-08",
+    "skill": "6.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Maintainability is the concern for a call-review tool that sends a 200-turn support transcript as a plain text `document` with citations enabled. Citations point to automatically chunked sentences, and a cited span often starts mid-turn and ends in the next turn. Reviewers want each citation to name whole turns. What should the team change?",
+    "options": {
+      "A": "Put the turn numbers in the document `title` and `context` fields so that citations can use them.",
+      "B": "Send the transcript as a custom content document with one text block for each turn.",
+      "C": "Change the document to a PDF so that citations carry page numbers instead of character ranges.",
+      "D": "Ask Claude to state the turn numbers in each answer, and ignore the citation offsets."
+    },
+    "answer": ["B"],
+    "why": "Plain text documents are chunked into sentences. In a custom content document the API does no further chunking: each text block is one chunk, the smallest unit Claude can cite, and citations return the block index range. One block per turn makes whole turns the citable units.",
+    "why_not": {
+      "A": "`title` and `context` go to the model, but they are not used toward cited content.",
+      "C": "A PDF is chunked into sentences and cited by page range, which is coarser than a turn.",
+      "D": "Turn numbers in prose are free text with no pointer, and the sentence-level offsets stay."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Citations page, https://platform.claude.com/docs/en/build-with-claude/citations: custom content documents (each text block is one chunk, no further chunking); title and context are not used toward cited content; plain text is chunked into sentences.",
+    "trap": "metadata fields or prose as a substitute for choosing the citation chunk size"
+  },
+  {
+    "id": "d6-09",
+    "skill": "6.4",
+    "type": "multi",
+    "select": 3,
+    "stem": "Reliability is the priority for a press-release generator that drafts from product briefs. Reviewers keep finding claims that no brief supports. Select THREE changes that make every claim traceable and remove unsupported ones.",
+    "options": {
+      "A": "Ask the model to rate its confidence in each claim from 1 to 10, and keep claims above 7.",
+      "B": "Tell the model to use only the supplied briefs, not its general knowledge.",
+      "C": "Ask the model to add background to each claim so that reviewers can see its reasoning.",
+      "D": "Add a review step in which the model finds a direct quote from the briefs for each claim.",
+      "E": "Have the model remove any claim with no supporting quote and mark the gap with `[]`."
+    },
+    "answer": ["B", "D", "E"],
+    "why": "Restricting the model to the supplied briefs, finding a direct quote for each claim after drafting, and removing every claim without a quote make each remaining claim traceable. This is the verify-and-retract pattern in Anthropic's hallucination guide, and it reduces hallucination without eliminating it.",
+    "why_not": {
+      "A": "A self-rated score is not evidence. A model can rate an unsupported claim 9 out of 10.",
+      "C": "More background gives the model more room to add facts that the briefs do not hold."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Reduce hallucinations page, https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations: external knowledge restriction; verify with citations (find a supporting quote per claim, retract the claim if none).",
+    "trap": "self-rated confidence or longer explanations in place of a supporting-quote check"
+  },
+  {
+    "id": "d6-10",
+    "skill": "6.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the issue in a knowledge-base agent. When its `search_kb` tool finds no matching article, the harness returns an empty list, and the agent then answers from general knowledge and sometimes invents a policy. What change fits the grounding requirement?",
+    "options": {
+      "A": "Return a \"No results found.\" text block, and tell the agent to say so when nothing fits.",
+      "B": "Retry the search with the same query, up to ten times, until it returns at least one article.",
+      "C": "Switch to a larger model, which will know the company policies without searching.",
+      "D": "Return the five nearest articles every time, even when none of them match the question."
+    },
+    "answer": ["A"],
+    "why": "An empty hit list is an outcome, not an error. A text block that states \"No results found.\" is an explicit not-found signal, and the instruction says what the agent must do with it. Anthropic guidance for a search with no results is a plain text block that describes the outcome, not a raised error.",
+    "why_not": {
+      "B": "A retry cannot make an article exist. It only repeats the same empty result.",
+      "C": "A larger model fills the gap from memory, which is the failure in this case.",
+      "D": "Off-topic passages tempt the model to build an answer from text that does not support it."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Search results page, https://platform.claude.com/docs/en/build-with-claude/search-results: best practice 'when a search fails or returns nothing, return a plain text block describing the outcome (for example No results found.)'; https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations for allowing 'I do not know'.",
+    "trap": "silent empty result, retry, or filler passages instead of an explicit not-found signal"
+  },
+  {
+    "id": "d6-11",
+    "skill": "7.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Security is the constraint for a customer-facing web app. The browser code calls the Messages API directly, with the API key inside the JavaScript bundle, and a penetration test extracted the key in minutes. Which design change keeps the key out of users' reach?",
+    "options": {
+      "A": "Minify and obfuscate the bundle so that the key string is hard for a visitor to find.",
+      "B": "Serve the key from a login-protected endpoint at page load, and keep it in `localStorage` for reuse.",
+      "C": "Cap the workspace spend limit at a low value, and keep calling the API from the browser.",
+      "D": "Call the API from your back end, which holds the key, and have the browser call that back end."
+    },
+    "answer": ["D"],
+    "why": "Anyone who uses a web page can read a credential in that page's code. Obfuscation, a key fetched at page load, and local storage all leave the key in the browser. The back end holds the key and calls the API. Add user authentication and rate limits there, and rotate the exposed key.",
+    "why_not": {
+      "A": "Obfuscation only slows reading. The browser still holds the key and sends it on every request.",
+      "B": "A key fetched at page load is readable in the page or in storage by any user.",
+      "C": "A spend cap limits the damage, but the key stays public and usable up to the cap."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Authentication page, https://platform.claude.com/docs/en/manage-claude/authentication (Browser-based applications: call the Claude API from your own back end, not from browser code) and https://platform.claude.com/docs/en/manage-claude/api-keys (keep keys out of client-side code).",
+    "trap": "hiding, delaying, or capping a key that the browser still holds, instead of removing it from the client"
+  },
+  {
+    "id": "d6-12",
+    "skill": "7.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Security is the constraint for a production chat service that calls the Messages API in only the Production workspace, on a host with no identity provider. A developer proposes storing an Admin API key in its secret store, because it \"has the most access and never needs replacing\". Which credential should the service hold?",
+    "options": {
+      "A": "The Admin API key, kept in the secret store with a reminder to rotate it every 90 days.",
+      "B": "A service account key scoped to the Production workspace, kept in the secret store.",
+      "C": "A key scoped to the organization, with the workspace named in a header on every request.",
+      "D": "The personal key of the engineer who built the service, scoped to the Production workspace."
+    },
+    "answer": ["B"],
+    "why": "An Admin API key manages the organization (members, invites, workspaces, Developer API keys) and cannot call Claude, so it is both unusable here and dangerous if it leaks. A key scoped to one workspace works only there. A service account key suits an unattended workload and does not depend on one person.",
+    "why_not": {
+      "A": "An Admin API key cannot call the Messages API, and a leak would expose organization management.",
+      "C": "A key scoped to the organization reaches several workspaces, which is wider than this service needs.",
+      "D": "A personal key acts as that engineer and stops working when they leave the organization."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Admin API keys page https://platform.claude.com/docs/en/manage-claude/admin-api-keys (an Admin API key can't call Claude; manages members, workspaces, keys) and Developer API keys page https://platform.claude.com/docs/en/manage-claude/api-keys (key types, scope to one workspace).",
+    "trap": "the key with the most access, or a key with a wider scope than the task, instead of the narrowest key that works"
+  },
+  {
+    "id": "d6-13",
+    "skill": "7.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the problem at a company that uses one API key and one workspace for development, staging, and production. Last week a load-test script in staging used up the rate limit, and production requests returned 429 errors for twenty minutes. What structural change prevents a repeat?",
+    "options": {
+      "A": "Add exponential backoff with jitter to the production client so that 429 errors clear sooner.",
+      "B": "Ask the staging team to run load tests only at night, when production traffic is low.",
+      "C": "Give each environment its own workspace, with its own key and rate and spend limits.",
+      "D": "Move production to a larger model that has a higher request limit per minute."
+    },
+    "answer": ["C"],
+    "why": "Workspaces exist to separate environments. A key scoped to a workspace works only in that workspace, and each workspace can have its own rate and spend limits, so a staging cap keeps staging inside the share you give it.",
+    "why_not": {
+      "A": "Backoff softens the symptom in production, but staging still draws on the shared limit.",
+      "B": "A request about timing is not enforced, and any script can still run at any hour.",
+      "D": "A different model leaves both environments on one shared pool of limits."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Workspaces page, https://platform.claude.com/docs/en/manage-claude/workspaces: Environment separation (separate workspaces for development, staging, production); custom spend and rate limits per workspace; keys scoped to a workspace.",
+    "trap": "retry, schedule, or model changes in place of separate workspaces and keys per environment"
+  },
+  {
+    "id": "d6-14",
+    "skill": "7.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "Security is the concern after an unexplained spike in token spend. Four services share one API key, so usage reports by key cannot separate them, and a copied key would look the same as the real services. Select TWO changes that make usage attributable per key.",
+    "options": {
+      "A": "Issue each service its own key, so that every key's usage is separate.",
+      "B": "Have each service log its token counts, and add up the logs once a month.",
+      "C": "Have a monitoring job read the Usage and Cost API with an Admin API key, filtered by API key.",
+      "D": "Store the Admin API key in every service so that each one can read its own usage.",
+      "E": "Lower `max_tokens` on every service so that any future spike costs less."
+    },
+    "answer": ["A", "C"],
+    "why": "One key per service gives each key its own usage line. The Usage and Cost API filters and groups usage by API key, and it needs an Admin credential, so only the monitoring job holds it. A key scoped to one workspace cannot read it. That API is now marked legacy, and the Usage and Cost Analytics API is the newer one.",
+    "why_not": {
+      "B": "Service logs miss requests that someone makes with a copied key, and a monthly sum finds a spike too late.",
+      "D": "It spreads an organization-wide credential across four services, and one leak exposes member, workspace, and key management.",
+      "E": "A lower output cap shrinks each call but does not show who made the calls."
+    },
+    "source": "OUTSIDE",
+    "basis": "Anthropic docs, Usage and Cost API page (marked legacy; use the Usage and Cost Analytics API for new work), https://platform.claude.com/docs/en/manage-claude/usage-cost-api: filter and group by API key (api_key_ids[]); requires Admin API credentials; keys scoped to a single workspace don't work. Admin keys page https://platform.claude.com/docs/en/manage-claude/admin-api-keys.",
+    "trap": "client-side logs, spreading an admin key, or a parameter cap in place of per-key usage reporting"
+  }
+]

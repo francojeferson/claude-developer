@@ -1,0 +1,282 @@
+[
+  {
+    "id": "d1-01",
+    "skill": "1.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Maintainability is the constraint for a team that runs a code-modernization agent on every ticket. A run lasts up to four hours, the data is ordinary source code with no PHI or Zero Data Retention rule, and nobody on the team wants to build or secure an execution sandbox. Which runtime should the team choose?",
+    "options": {
+      "A": "A raw Messages API loop in a service the team hosts, with a container sandbox that the team builds for tool calls.",
+      "B": "The Agent SDK embedded in the ticket-intake service, with that process keeping each four-hour run open until it ends.",
+      "C": "Claude Managed Agents, with the agent defined once and referenced by ID for each ticket.",
+      "D": "The Agent SDK on a larger model, so that each run finishes in a fraction of the four hours."
+    },
+    "answer": ["C"],
+    "why": "In Claude Managed Agents, Anthropic runs the loop and the sandbox, and sessions can run for minutes or hours. Nothing here rules it out, because no PHI or ZDR rule applies. The team keeps only the agent definition and the event layer. The service is a public beta, so plan for change.",
+    "why_not": {
+      "A": "A raw loop leaves the loop, the retries, the sandbox, and tool execution with the team. That is the work the team wants to avoid.",
+      "B": "The SDK runs the loop inside your own process and your code still executes the tools. The team would hold hours-long runs open and still own the sandbox.",
+      "D": "Model size changes neither who runs the loop nor who builds the sandbox."
+    },
+    "source": "M2 S16",
+    "evidence": "Execution measured in minutes or hours is awkward to hold open in your own process, and the managed loop is built for exactly that.",
+    "trap": "the familiar self-hosted path or a model change, when the stated need is to avoid building the loop and the sandbox"
+  },
+  {
+    "id": "d1-02",
+    "skill": "1.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Auditability is the constraint for a dispute-resolution system. Gathering evidence differs for every case and cannot be listed in advance. The final refund or denial must follow one fixed policy, and auditors want a standard per-step operational log of that decision. Which architecture fits?",
+    "options": {
+      "A": "One agent that holds every tool, with a system prompt rule that tells it to narrate every decision step for the auditors.",
+      "B": "An agent loop with read-only evidence tools, then code that applies the policy, records the decision, and logs each step.",
+      "C": "A fixed pipeline with one branch per dispute type, adding a new branch each time a new type appears in the logs.",
+      "D": "A lead agent plus an auditor agent that reads the lead's transcript after every case and flags any problem it sees."
+    },
+    "answer": ["B"],
+    "why": "The evidence path cannot be enumerated, so an agent fits that part. The decision follows a fixed policy and needs step-level logs, so it belongs in code that standard tooling can log. Read-only tools keep the agent from committing the outcome.",
+    "why_not": {
+      "A": "Narration is a request in a prompt, not enforcement, and the record stays a transcript instead of standard operational logs.",
+      "C": "The evidence path cannot be listed in advance, so the pipeline breaks whenever a case falls outside its branches.",
+      "D": "A second agent adds cost and failure surface. Reading a transcript afterward does not make the decision deterministic or put it in standard logs."
+    },
+    "source": "M2 S16",
+    "evidence": "Observability requires transcript-level tooling rather than standard operational logging.",
+    "trap": "a narration prompt or a reviewer agent instead of moving the fixed, auditable step into logged code"
+  },
+  {
+    "id": "d1-03",
+    "skill": "1.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "Cost per turn is the constraint for a lead agent that is modernizing a payments module. Five subtasks remain. Select TWO to delegate to subagents, and keep the rest in the lead's own context.",
+    "options": {
+      "A": "Rewriting three coupled classes, where each rewrite needs the interface produced by the one before it.",
+      "B": "Searching a 5,000-ticket archive for incidents that mention the payments queue, where only the matching ticket IDs matter.",
+      "C": "Choosing the final merge order, which depends on every earlier result and on the lead's full context.",
+      "D": "Reading the verbose CI logs of three unrelated services and reporting each service's failing tests.",
+      "E": "Changing one config value in a file that the lead already has open and understands."
+    },
+    "answer": ["B", "D"],
+    "why": "B and D are self-contained exploration. The journey would clutter the lead's context, but the answer is short. The three services in D are also independent, so their subagents can run side by side.",
+    "why_not": {
+      "A": "Coupled steps wait on each other, so subagents add token cost without any parallel benefit.",
+      "C": "A subagent starts with a clean context, and this step needs the lead's full context.",
+      "E": "A fresh subagent context costs more than a one-line change in a context that already holds the file."
+    },
+    "source": "M2 S13",
+    "evidence": "When a subtask is self-contained enough to delegate, especially exploration work where the journey clutters the main context but the answer is short.",
+    "trap": "delegating coupled, context-dependent, or tiny work instead of verbose self-contained exploration"
+  },
+  {
+    "id": "d1-04",
+    "skill": "1.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "Error tolerance is near zero for an agent that rewrites firewall rules. When its plan is wrong, every step can run correctly and still produce the wrong network. Today one agent plans and executes in a single loop. Select TWO changes that fit.",
+    "options": {
+      "A": "Separate planning from execution: a planner produces a structured plan, and an executor works only from that plan.",
+      "B": "Run the whole loop on a larger model, so that wrong plans become rare.",
+      "C": "Add a system prompt line that tells the agent to re-read its plan before every rule change.",
+      "D": "Raise the iteration cap, so that the agent can repair a wrong plan while it executes.",
+      "E": "Pause for human approval after the plan exists and before the first rule change runs."
+    },
+    "answer": ["A", "E"],
+    "why": "Planning-and-execution splits deciding the plan from carrying it out. A human check after the planning step catches a plan that would give the wrong outcome even when every step runs correctly.",
+    "why_not": {
+      "B": "A larger model makes wrong plans rarer but not impossible, and nothing gates the first write.",
+      "C": "A prompt line is only a request and creates no checkpoint.",
+      "D": "More iterations let a wrong plan run longer, and live firewall edits may already have taken effect."
+    },
+    "source": "M2 S19",
+    "evidence": "planning-and-execution separates deciding the plan from carrying it out, the same split the human-in-the-loop check after a planning step guards.",
+    "trap": "a bigger model, a prompt reminder, or a higher iteration cap instead of splitting the plan and gating it"
+  },
+  {
+    "id": "d1-05",
+    "skill": "1.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the constraint for a custom agent harness. It gates each `update_record` call behind operator approval. When the operator declines, the code skips the call with `continue` and appends nothing for that block. The next request then fails because a tool_use block has no matching result. What should the harness do when the operator declines?",
+    "options": {
+      "A": "Catch the failed request and resend the same messages after waiting with exponential backoff and jitter.",
+      "B": "Delete the assistant turn that holds the declined tool_use block, then resend the shorter history.",
+      "C": "Move the approval request into the system prompt, so that the model asks before it requests an update.",
+      "D": "Append a tool_result with the same tool_use_id and a decline message, then keep the loop running."
+    },
+    "answer": ["D"],
+    "why": "Every tool_use block needs a matching tool_result with the same ID in the next user turn. A decline is also a result, so return it as a message that the model can read and plan around.",
+    "why_not": {
+      "A": "The history is unchanged, so every retry meets the same error.",
+      "B": "This erases the model's request, loses the results for any other tool_use blocks in that turn, and the model may ask again.",
+      "C": "A prompt line is not a gate, and it does not repair the missing result."
+    },
+    "source": "M2 S28",
+    "evidence": "Every tool_use block must be answered by a matching tool_result block in the immediately following user turn, with the same ID preserved exactly.",
+    "trap": "a retry or history surgery instead of answering the declined tool_use with a tool_result"
+  },
+  {
+    "id": "d1-06",
+    "skill": "1.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Security is the constraint for an Agent SDK agent whose PreToolUse guard must deny any Bash command that touches `/prod`. The guard parses each command and raises an exception on commands that contain a heredoc. In testing, those commands still ran. What should you change?",
+    "options": {
+      "A": "Register the guard with `on_failure=\"block\"`, so that a callback that crashes denies the call.",
+      "B": "Wrap the guard body in try/except and return an empty dict on any error, so that it never crashes.",
+      "C": "Move the guard to PostToolUse, so that the callback runs once the command has produced its output.",
+      "D": "Add a system prompt line that tells the agent to avoid heredoc commands anywhere near `/prod`."
+    },
+    "answer": ["A"],
+    "why": "By default a callback that throws lets the action go ahead, so a crashing PreToolUse guard fails open. Setting on_failure to block makes a failed callback deny the call. The option needs a recent SDK release (Python v0.2.177 or later).",
+    "why_not": {
+      "B": "An empty dict means no opinion, so the swallowed error fails open exactly as a crash does.",
+      "C": "PostToolUse runs after the tool has already run, so it cannot stop the command.",
+      "D": "A prompt line is a request and enforces nothing."
+    },
+    "source": "OUTSIDE",
+    "basis": "code.claude.com/docs/en/agent-sdk/hooks, section 'Block the action when a callback fails' (fetched 2026-12-07)",
+    "trap": "swallowing the error, a later event, or a prompt line instead of making a failed guard fail closed"
+  },
+  {
+    "id": "d1-07",
+    "skill": "1.2",
+    "type": "multi",
+    "select": 2,
+    "stem": "Reliability is the constraint for a coding agent that runs headless in CI. Its CLAUDE.md lists five team rules. Select TWO rules that must become hooks, because a single skipped execution is unacceptable.",
+    "options": {
+      "A": "Prefer small, well-named functions when the agent writes new code.",
+      "B": "Explain design trade-offs in the pull request description in plain language.",
+      "C": "Never write to any file under the infra/prod/ directory.",
+      "D": "Run the code formatter after every file edit.",
+      "E": "Use the project's logging helper rather than direct console calls."
+    },
+    "answer": ["C", "D"],
+    "why": "A hook fires independently of what the model decides, so it runs every time. The never-write rule maps to a PreToolUse hook that blocks the call. The after-every-edit rule maps to a PostToolUse hook. The other three rules are style or communication preferences, so CLAUDE.md fits them.",
+    "why_not": {
+      "A": "Naming and function size are a style judgment, and no lifecycle event can judge them.",
+      "B": "Plain-language explanation is a judgment of the model, and no event can check it.",
+      "E": "This is a convention that CLAUDE.md can carry, and a lapse is a review comment rather than an incident."
+    },
+    "source": "M3 S05",
+    "evidence": "a hook makes it happen every single time without exceptions because the hook fires independently of what the model decides to do.",
+    "trap": "keeping must-run rules in CLAUDE.md, where the model follows them most of the time"
+  },
+  {
+    "id": "d1-08",
+    "skill": "1.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Cost is the constraint for an Agent SDK orchestrator. Claude decides how many subagents to spawn. One run spawned dozens and cost far more than planned, even though the system prompt says to delegate sparingly. What should you change?",
+    "options": {
+      "A": "Strengthen the system prompt with a sentence that forbids more than three subagents for any one task.",
+      "B": "Switch every subagent to a cheaper model tier, while the number of subagents stays unchanged.",
+      "C": "Set `max_budget_usd`, and cap subagent depth and concurrency with the SDK's environment variables.",
+      "D": "Read `total_cost_usd` after each run, and send an alert whenever a run passes the planned cost."
+    },
+    "answer": ["C"],
+    "why": "Prompt text only steers Claude. The budget cap and the depth and concurrency limits are enforced by Claude Code however Claude decides to delegate, and the budget counts subagent spend. At the cap, further subagent spawns are refused. The limits need a recent SDK release.",
+    "why_not": {
+      "A": "A prompt instruction steers Claude but is not a limit.",
+      "B": "A cheaper tier lowers the price of each subagent but still allows any number of them.",
+      "D": "The alert arrives after the money is spent."
+    },
+    "source": "OUTSIDE",
+    "basis": "code.claude.com/docs/en/agent-sdk/subagents, section 'Cap subagent depth, concurrency, and spend', and agent-sdk/agent-loop, 'Turns and budget' (fetched 2026-12-07)",
+    "trap": "prompt wording, a cheaper tier, or an after-the-fact alert instead of enforced budget and spawn limits"
+  },
+  {
+    "id": "d1-09",
+    "skill": "1.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Cost is the constraint for an order-status agent. The log of one run reads: t1 lookup_order(id='A-77') -> {'results': []} | t2 lookup_order(id='A-77') -> {'results': []} | t3 lookup_order(id='A-77') -> {'results': []} | t4 lookup_order(id='A-77') -> {'results': []}. The loop continues until someone kills the run. Which missing pattern should you add?",
+    "options": {
+      "A": "A system prompt line that tells the agent not to repeat a call that returned no results.",
+      "B": "A loop branch that treats an empty result as unexpected output and routes the case to a human.",
+      "C": "Exponential backoff between the lookups, so that each repeated call waits longer than the last.",
+      "D": "A higher `max_tokens` value, so that the agent can finish reasoning about why the lookup is empty."
+    },
+    "answer": ["B"],
+    "why": "The loop has no response to unexpected output. An empty result is a failure that retrying cannot fix. A checkpoint in the loop turns repeated empty results into an escalation, and the run stops spending.",
+    "why_not": {
+      "A": "A prompt line asks, but the loop itself still has no stop for this case.",
+      "C": "Backoff is retry logic, so the same call returns the same empty result, only more slowly.",
+      "D": "max_tokens limits output length and has no effect on repeated calls."
+    },
+    "source": "M2 S16",
+    "evidence": "The tool result contains an error flag, an empty result, or a value outside expected bounds.",
+    "trap": "retry, prompt text, or max_tokens instead of an in-loop checkpoint on unexpected output"
+  },
+  {
+    "id": "d1-10",
+    "skill": "1.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the constraint for a custom coding agent that compacts its own history. Trace: turn 6, the user says 'Never use the v1 billing endpoint'; turn 31, context at 91%, the summarizer prompt 'Summarize the conversation so far.' replaces the history; turn 33, the agent calls POST /v1/billing/charge. What should you change?",
+    "options": {
+      "A": "Move to a model with a larger context window, so that the session does not need compaction at all.",
+      "B": "Lower the compaction threshold, so that the summary runs while the instruction is still recent.",
+      "C": "Clear the session at turn 31, then restart the task from the user's original request alone.",
+      "D": "Rewrite the summarizer prompt so that it preserves decisions made, files modified, and errors found."
+    },
+    "answer": ["D"],
+    "why": "A generic summarizer prompt can drop task-critical state, such as a decision made at a branch point. Specify what the summary must keep. The v1 ban is a decision, so it then survives compaction.",
+    "why_not": {
+      "A": "A bigger window only delays compaction, and a long session can still reach it with the same summarizer problem.",
+      "B": "Earlier compaction runs the same generic prompt and drops the same decision.",
+      "C": "Clearing discards every decision and all the work, including the ban that the agent forgot."
+    },
+    "source": "M2 S13",
+    "evidence": "preserving all file paths modified, all decisions made, and any errors encountered and their resolutions",
+    "trap": "a bigger window or an earlier trigger instead of specifying what the summary must keep"
+  },
+  {
+    "id": "d1-11",
+    "skill": "1.3",
+    "type": "multi",
+    "select": 2,
+    "stem": "Cost is the constraint for a lead agent with a 60,000-token context budget. Trace: lead -> subagent: 'Check the logs for the outage.' The subagent makes 17 tool calls, then returns a 29,000-token reply that pastes every matching log line. The lead's context is now at 52,000 tokens. Select TWO changes to the delegation.",
+    "options": {
+      "A": "Give the subagent a larger context window, so that it can hold every matching log line.",
+      "B": "Rewrite the brief as a scoped task that demands a short return format, such as signature and counts.",
+      "C": "Raise the lead's `max_tokens` value, so that the lead can read the long reply in full.",
+      "D": "Compact the lead's history after every delegation, so that the older turns shrink.",
+      "E": "Have the subagent save the raw matches to a file, and return only the summary and the file path."
+    },
+    "answer": ["B", "E"],
+    "why": "A subagent keeps its own context and returns a summary, so the brief must define that summary. A bounded return format, plus external storage for the raw lines, keeps the lead's context small while the detail stays reachable on demand.",
+    "why_not": {
+      "A": "The subagent's own window is not the problem. The reply that it returns is.",
+      "C": "max_tokens limits output, not how much the lead can take in.",
+      "D": "Compaction runs after the 29,000 tokens have landed and can drop decisions. It does not change what the subagent returns."
+    },
+    "source": "M2 S13",
+    "evidence": "Spawns a subagent in its own isolated context window with only the task description and system prompt it needs. The subagent does the work and returns a summary.",
+    "trap": "a bigger window, a bigger max_tokens, or after-the-fact compaction instead of constraining what the subagent returns"
+  },
+  {
+    "id": "d1-12",
+    "skill": "1.3",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the constraint for a coding agent. Trace: turns 1-58 refactor the billing module; turn 59, the user says 'Now draft release notes for the mobile app'; turn 60, the agent's draft cites InvoiceLedger rounding fixes from the billing work. Context use is 34%. Which context pattern fixes this?",
+    "options": {
+      "A": "Start the release notes in a new session with empty context, and persist anything it must carry over.",
+      "B": "Compact the session first, so that the billing work becomes a short summary that the agent carries along.",
+      "C": "Add a system prompt line that tells the agent to ignore billing details when it writes release notes.",
+      "D": "Move to a model with a larger context window, so that the billing history is a smaller share of it."
+    },
+    "answer": ["A"],
+    "why": "When the next task is completely different, earlier context only adds bias. Clearing starts fresh. Anything needed across sessions goes into something persistent, such as a CLAUDE.md file.",
+    "why_not": {
+      "B": "A summary still carries billing detail into an unrelated task, which defeats the fresh start.",
+      "C": "A prompt line asks the model to ignore context that stays in the window and keeps pulling on it.",
+      "D": "A bigger window does not remove the billing context, and 34% use shows that size is not the problem."
+    },
+    "source": "M2 S13",
+    "evidence": "When the next task is completely different from the current one, and previous context would only introduce bias or confusion.",
+    "trap": "compaction, prompt wording, or a bigger window when the right move is a clean session"
+  }
+]

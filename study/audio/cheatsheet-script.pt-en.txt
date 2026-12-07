@@ -1,5 +1,5 @@
 # CCDV-F cheat sheet: bilingual audio script (Portuguese first, then English).
-# Built by study/tools/build_audio.py. The facts are the same as in cheatsheet-script.txt and ../cheatsheet.md.
+# Built by study/tools/build_audio.py. The facts are the same as in ../cheatsheet.md (Exam Guide v1.1, effective 7 Dec 2026).
 #
 # Syntax
 #   @section PT title | EN title   chapter, soft chime, and the title spoken in both languages
@@ -16,15 +16,15 @@ PT: Este é o resumo em áudio da prova {CCDV-F}. Esta é a edição bilíngue. 
 EN: This is the CCDV-F audio cheat sheet. This is the bilingual edition. Each paragraph comes first in Portuguese, and then in English. In the Portuguese parts, the English terms are on purpose. They are the exact words from the exam. Listen the evening before the exam, and on the way to it. Take your time. You do not need to take notes.
 
 @section A prova em números | The exam in numbers
-PT: A prova tem cinquenta e três questões, para fazer em cento e vinte minutos. A nota para passar é setecentos e vinte, numa escala de cem a mil. Só a sua nota total conta. Responda todas as questões, porque uma questão em branco vale zero. E conte quantas respostas cada questão pede.
-EN: The exam has fifty-three items, in one hundred twenty minutes. The pass mark is seven hundred twenty, on a scale from one hundred to one thousand. Only your total score counts. Answer every item, because a blank scores zero. And count how many answers each item wants.
+PT: A prova tem setenta questões, para fazer em cento e vinte minutos. Sessenta valem nota, e dez não valem. Você não sabe quais são as dez. O tempo é de pouco menos de dois minutos por questão. A nota para passar é setecentos e vinte, numa escala de cem a mil. Só a sua nota total conta. Responda todas as questões. E conte quantas respostas cada questão pede.
+EN: The exam has seventy items, in one hundred twenty minutes. Sixty items count, and ten do not. You do not know which ten. That is a little under two minutes per item. The pass mark is seven hundred twenty, on a scale from one hundred to one thousand. Only your total score counts. Answer every item. And count how many answers each item wants.
 
 @section Onde estão os pontos | Where the marks are
-PT: Aplicações e integração vale trinta e três por cento. Seleção e otimização de modelos vale dezessete por cento. Agentes e {workflows} vale quinze por cento. Engenharia de {prompt} e de contexto vale onze por cento. Ferramentas e {MCP} vale onze por cento. Segurança vale oito por cento. {Claude Code} vale três por cento. E {evals} vale três por cento.
-EN: Applications and integration is worth thirty-three percent. Model selection and optimization is worth seventeen percent. Agents and workflows is worth fifteen percent. Prompt and context engineering is worth eleven percent. Tools and MCP is worth eleven percent. Security is worth eight percent. Claude Code is worth three percent. And evals are worth three percent.
+PT: Aplicações e integração vale vinte por cento. Agentes e {workflows} vale dezessete por cento. Engenharia de {prompt} e de contexto vale quinze por cento. Seleção e otimização de modelos vale doze por cento. {Evals}, testes e depuração valem dez por cento. Ferramentas e {MCP} vale dez por cento. {Claude Code} vale oito por cento. E segurança vale oito por cento.
+EN: Applications and integration is worth twenty percent. Agents and workflows is worth seventeen percent. Prompt and context engineering is worth fifteen percent. Model selection and optimization is worth twelve percent. Evals, testing, and debugging is worth ten percent. Tools and MCP is worth ten percent. Claude Code is worth eight percent. And security is worth eight percent.
 
-PT: Os três primeiros domínios, juntos, valem cerca de sessenta e cinco por cento da prova. {Claude Code} e {evals}, juntos, valem só uns seis por cento.
-EN: The first three domains, together, are worth about sixty-five percent of the exam. Claude Code and evals, together, are worth only about six percent.
+PT: Os quatro primeiros domínios, juntos, valem sessenta e quatro por cento da prova. {Claude Code} e {evals}, juntos, valem dezoito por cento. Não deixe esses dois de fora.
+EN: The first four domains, together, are worth sixty-four percent of the exam. Claude Code and evals, together, are worth eighteen percent. Do not skip them.
 
 @section Os doze reflexos | The twelve reflexes
 PT: Agora, os doze reflexos. Um reflexo é uma regra rápida. Você vê um sinal na questão, e já sabe que tipo de resposta escolher. E também que tipo de resposta evitar.
@@ -116,9 +116,24 @@ EN: Standard I O is a local subprocess. HTTP is for remote, shared servers. The 
 PT: A nuvem que o cliente já usa, e a conformidade, decidem. O {Bedrock} mantém os dados dentro do limite da {AWS}. O {Claude Platform on AWS} roda a inferência fora desse limite. Fixe o {model ID} completo. Guarde a versão anterior. E só promova uma versão passando pelo {eval gate}.
 EN: The customer's existing cloud and compliance decide. Bedrock keeps data inside the AWS boundary. Claude Platform on AWS runs inference outside that boundary. Pin the full model ID. Keep the previous version. And promote only through the eval gate.
 
-@section Ciclo de vida | Life cycle
-PT: As fases são: {requirements} | {design} | {build} | {test} | {deploy} | {operate} | e {iterate}. Escrever a {eval} é a fase {test}. Condicionar a promoção a essa {eval} é a fase {deploy}. Uma regra de residência de dados é um {requirement}. A plataforma é uma escolha de {design}.
-EN: The phases are: requirements | design | build | test | deploy | operate | and iterate. Writing the eval is test. Gating promotion on that eval is deploy. A residency rule is a requirement. The platform is a design choice.
+@section Novidades de sete de dezembro | New in the seven December guide
+PT: Estas são as novidades do guia de sete de dezembro. São seis. Primeira: {evals}. Valem dez por cento. Use um {golden set}, que é um conjunto fixo de casos com respostas conferidas por pessoas. Rode verificações de código a cada {commit}. Use um juiz de {LLM} calibrado com rótulos humanos. E rode uma bateria de regressão antes de trocar o modelo ou o {prompt}. Leia o resultado de cada caso, não só a média.
+EN: These are the news from the seven December guide. There are six. First: evals. They are worth ten percent. Use a golden set, which is a fixed set of cases with human checked answers. Run code checks on every commit. Use an LLM judge calibrated on human labels. And run a regression pass before you change the model or the prompt. Read the result of each case, not only the average.
+
+PT: Segunda: modos de falha. Os nomes são: {hallucination}, {refusal}, {under acting}, perda de contexto, {format drift} e saída inconsistente. Uma recusa chega com {HTTP} duzentos e {stop reason} igual a {refusal}. Primeiro pergunte: a falha está na camada de integração ou na saída do modelo? Depois corrija a causa, não o sintoma.
+EN: Second: failure modes. The names are: hallucination, refusal, under acting, context loss, format drift, and inconsistent output. A refusal arrives with HTTP two hundred and stop reason equal to refusal. First ask: is the fault in the integration layer or in the model output? Then fix the cause, not the symptom.
+
+PT: Terceira: ancoragem. Ponha os documentos primeiro e a pergunta por último. Marque cada documento. Deixe o modelo responder {not found} quando a resposta não está nos documentos. E peça a fonte. Um corpus pequeno e estável vai inteiro no contexto, com {cache}. Um corpus grande, ou que muda o tempo todo, pede recuperação de trechos.
+EN: Third: grounding. Put the documents first and the question last. Tag each document. Let the model answer not found when the answer is not in the documents. And ask for the source. A small, stable corpus goes whole into the context, cached. A large corpus, or one that changes all the time, calls for retrieving passages.
+
+PT: Quarta: como estender o {Claude Code}. Um procedimento repetível é uma {Skill}. Um pacote para o time é um {plugin}. Uma regra para uma parte do código é um arquivo de {rules} com {paths}. Uma ação que precisa acontecer sempre é um {hook}. Um contexto isolado é um {subagent}. Um atalho digitado é um {slash command}.
+EN: Fourth: how to extend Claude Code. A repeatable procedure is a Skill. A bundle for the team is a plugin. A rule for one part of the codebase is a rules file with paths. An action that must always happen is a hook. An isolated context is a subagent. A typed shortcut is a slash command.
+
+PT: Quinta: chaves. Nunca coloque uma chave num navegador ou num {app}. Use um {proxy} no servidor. Use uma chave por ambiente, dentro de um {workspace}. Chaves de administrador ficam fora dos {apps}. Rotacione as chaves. E acompanhe o uso de cada chave.
+EN: Fifth: keys. Never put a key in a browser or in an app. Use a server side proxy. Use one key per environment, inside a workspace. Admin keys stay out of apps. Rotate keys. And watch the use of each key.
+
+PT: Sexta: {streaming}. O motivo da parada vem no evento {message delta}. O evento {content block stop} fecha só um bloco, e não a mensagem. A mensagem termina em {message stop}.
+EN: Sixth: streaming. The stop reason comes in the message delta event. The content block stop event closes only one block, not the message. The message ends at message stop.
 
 @section As respostas erradas clássicas | The standard wrong answers
 PT: Estas são as respostas erradas clássicas. Quando você vir uma delas numa questão, desconfie.

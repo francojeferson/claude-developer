@@ -1,0 +1,462 @@
+[
+  {
+    "id": "d4-01",
+    "skill": "4.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the concern for a release gate that uses an LLM-as-judge faithfulness score. The team labeled 60 summaries by hand, ran the judge on the same 60, and found that it matches the human verdict on only 31. The rubric says only 'score faithfulness from 1 to 10'. What should the team do before it uses the score as a gate?",
+    "options": {
+      "A": "Replace the judge with a larger model, then use its scores as the gate without further checks.",
+      "B": "Run the judge three times on every summary, and average the scores to smooth out the disagreement.",
+      "C": "Add anchored score bands and a good and a bad example to the rubric, then re-measure agreement.",
+      "D": "Keep the judge as it is, and lower the gate from 8 to 6 so that fewer summaries fail."
+    },
+    "answer": [
+      "C"
+    ],
+    "why": "Agreement of 31 in 60 is about 52%, close to a coin flip, so the number is not yet evidence. The course fix is to tighten the rubric, add a good and a bad example, and measure agreement again.",
+    "why_not": {
+      "A": "A larger judge with the same vague rubric has no measured agreement with humans either.",
+      "B": "Averaging reduces run-to-run noise, but it cannot fix a rubric that disagrees with human labels.",
+      "D": "Moving the threshold changes which scores pass, not whether the scores mean anything."
+    },
+    "source": "M4 S02",
+    "evidence": "If agreement is low, you fix the rubric: tighten what each score means, add an example of a good and a bad answer, and re-measure.",
+    "trap": "bigger judge, repeated judging, or a lower gate instead of fixing the rubric and re-measuring agreement"
+  },
+  {
+    "id": "d4-02",
+    "skill": "4.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "Maintainability is the goal for a regression suite that gates every prompt change in CI. Each night a job samples 200 fresh production inputs and has Claude write the expected output for each. The pass rate swings 12 points between nights with no code change. Here, a golden set means a fixed, versioned set of inputs with human-checked expected outputs or behaviors. Select TWO changes that make scores comparable across commits.",
+    "options": {
+      "A": "Have the judge model write each expected output too, so that grader and cases always agree.",
+      "B": "Freeze the cases in a versioned file whose expected outputs a human has checked.",
+      "C": "Regenerate 2,000 cases each night, so that the noise from fresh samples averages out.",
+      "D": "Average the last seven nightly scores before the gate compares them with its threshold.",
+      "E": "Add each new production failure as a case with a human-written expectation, bump the set version, and re-score the baseline commit on it."
+    },
+    "answer": [
+      "B",
+      "E"
+    ],
+    "why": "A score is comparable across commits only when the cases do not change underneath it. A frozen, human-checked set ties a change in score to a change in code. New failures enter as new cases in a new version, so every score stays tied to the version that produced it.",
+    "why_not": {
+      "A": "A judge that writes its own answer key grades itself, and no human has checked the reference.",
+      "C": "More cases shrink sampling noise, but each night still tests a different set with unchecked answer keys, so two commits are not scored on the same cases.",
+      "D": "Smoothing hides the swing and delays the signal, and the moving case set is still the cause."
+    },
+    "source": "OUTSIDE",
+    "basis": "CCDV-F Exam Guide v1.1, skill 4.1 (golden sets, regression tests), as listed in the official guide, section 5. The term 'golden set' is not in course M4 and not in the part of platform.claude.com develop-tests that I read, so the stem defines it. Fixed set and human-checked cases: course M4 S02 and S03.",
+    "trap": "regenerating or smoothing a moving test set instead of fixing the cases and versioning them"
+  },
+  {
+    "id": "d4-03",
+    "skill": "4.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the goal for a classifier that must flag urgent support tickets. Its release gate is 'accuracy of at least 95% on 1,000 real tickets', and 30 of those tickets are urgent. A stub that always answers 'routine' scores 97% and passes the gate. Which change makes the gate defensible?",
+    "options": {
+      "A": "Raise the accuracy bar to 99%, so that the always-'routine' stub fails the gate.",
+      "B": "Gate on recall and precision for the urgent class, measured on the same real-traffic tickets.",
+      "C": "Grade each label with an LLM judge in place of exact match, so that partial credit is possible.",
+      "D": "Add 500 more routine tickets, so that the 97% baseline is measured on a larger set."
+    },
+    "answer": [
+      "B"
+    ],
+    "why": "With 3% urgent tickets, accuracy is dominated by the routine class. Recall on the urgent class shows how many urgent tickets are caught, and precision shows how many alarms are false. Both are measured on a set that mirrors real traffic.",
+    "why_not": {
+      "A": "A classifier can reach 99% while missing 10 of the 30 urgent tickets, so accuracy still hides the failure.",
+      "C": "A judge adds cost and noise to a single-label task, and it does not change what accuracy hides.",
+      "D": "More routine tickets make the class imbalance worse and push the stub's score higher."
+    },
+    "source": "OUTSIDE",
+    "basis": "platform.claude.com/docs/en/test-and-evaluate/develop-tests: lists accuracy, precision, recall, and F1 as example metrics, and says to design evals that mirror the real-world task distribution and to include edge cases. The 97% figure is arithmetic: 970 of 1,000 tickets are routine.",
+    "trap": "an overall accuracy bar on a rare-class task, or a higher bar that the same blind spot can still pass"
+  },
+  {
+    "id": "d4-04",
+    "skill": "4.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the constraint for a release gate on a refund-policy assistant. The gate passes a prompt change when the mean judge score over 80 cases stays at or above 7.0. A prompt edit left the mean at 7.4, the gate passed, and support then reported new errors on partial refunds. The per-case export shows five cases that passed before and now fail, and five that failed before and now pass. What should the team change?",
+    "options": {
+      "A": "Raise the mean threshold to 7.6, so that smaller regressions fail the gate next time.",
+      "B": "Add 20 more cases to the set, but keep gating on the mean score alone as before.",
+      "C": "Run the judge three times per case, and gate on the average of those three runs.",
+      "D": "Compare per case with a pinned baseline, and block the merge when a passing case now fails."
+    },
+    "answer": [
+      "D"
+    ],
+    "why": "The mean did not move because five fixes offset five breaks. A per-case comparison with a pinned baseline shows each newly failing case, so the gate blocks the regression that the average hid.",
+    "why_not": {
+      "A": "A higher mean bar still passes any change in which gains offset losses.",
+      "B": "More cases improve coverage, but a gate on the mean alone still hides which cases flipped.",
+      "C": "Repeated judging reduces noise in each score and still reports one average."
+    },
+    "source": "M4 S02",
+    "evidence": "A steady average can hide a change that fixed three cases and broke three others.",
+    "trap": "gating on the mean score, or a higher mean threshold, when per-case flips are the signal"
+  },
+  {
+    "id": "d4-05",
+    "skill": "4.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the constraint for an order-status agent that must look up an order before it states a status. The eval grades only the final answer text with a judge, and fluent answers score 9 out of 10 even in runs where the logs show no `get_order` call. Which change makes the eval catch this?",
+    "options": {
+      "A": "Add a code check on each case's trace: a `get_order` call with the right order ID must come first.",
+      "B": "Tell the judge to give lower scores to answers that sound unsure or that lack concrete detail.",
+      "C": "Add a system-prompt line that says the agent must always call `get_order` before it answers a user.",
+      "D": "Compare each final answer with a stored reference answer by exact string match, case by case."
+    },
+    "answer": [
+      "A"
+    ],
+    "why": "The requirement is about what the run did, and the trace records the tool calls. A code check on the trace passes or fails on that behavior alone, however fluent the answer is.",
+    "why_not": {
+      "B": "A judge that reads only the text cannot see whether a tool ran, and an invented status sounds confident.",
+      "C": "A prompt line asks for the behavior but does not measure it, so the eval would still miss the gap.",
+      "D": "Exact match rejects valid wording and still says nothing about whether the tool was called."
+    },
+    "source": "M4 S05",
+    "evidence": "A trace records each step of a run: the prompt, the tool calls, the intermediate outputs, and the timing.",
+    "trap": "grading the final text, or editing the prompt, when the requirement is a behavior that the trace can check"
+  },
+  {
+    "id": "d4-06",
+    "skill": "4.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "Cost and speed matter for the CI suite of a reply-drafting feature. Each reply must be JSON with `subject` and `body` fields, and the body must sound empathetic. The suite holds 500 cases and runs on every commit. Select TWO grading steps that fit these requirements.",
+    "options": {
+      "A": "A code-graded check that parses the JSON and requires both fields, run on every commit.",
+      "B": "An exact string match of each reply against a stored reference reply.",
+      "C": "A code check that the body is a non-empty string, used as the empathy score.",
+      "D": "A judge with an anchored empathy rubric, run on a scheduled pass rather than on every commit.",
+      "E": "A human reviewer who reads all 500 replies after every commit."
+    },
+    "answer": [
+      "A",
+      "D"
+    ],
+    "why": "Structure is a rule that code can check for almost no cost, so it runs on every commit. Empathy is open-ended quality that only a judge can score, and the judge is the costly, noisy grader, so it runs on a slower scheduled pass.",
+    "why_not": {
+      "B": "Any good reply can be worded in many ways, so exact match fails valid output.",
+      "C": "A non-empty string says nothing about tone, so the score would be nearly worthless.",
+      "E": "Reading 500 replies on every commit is slow and costly, and it does not scale with the suite."
+    },
+    "source": "M4 S02",
+    "evidence": "Many teams grade format and structure with code on every commit and reserve the judge for a slower, scheduled quality pass.",
+    "trap": "one grader for every requirement, or the costly grader on every commit"
+  },
+  {
+    "id": "d4-07",
+    "skill": "4.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Maintainability is the goal for a team that tunes a claims-summary feature. In one pull request an engineer rewrote the prompt, added two examples, and switched the model from Sonnet to Opus. The eval score rose from 6.2 to 7.5, and the reviewer cannot say which change helped or whether one of them hurt. What process should the team adopt?",
+    "options": {
+      "A": "Accept the pull request, because a higher score on the same eval shows that all three changes were good ones.",
+      "B": "Run the eval three times on the combined change, and judge the pull request on the average of those runs.",
+      "C": "Change one lever per run, read the per-case results, and keep a change only if the score rises.",
+      "D": "Ask the model to explain which of the three changes caused the rise, and trust that explanation."
+    },
+    "answer": [
+      "C"
+    ],
+    "why": "With three changes in one pass, the score moved and nothing was learned about the cause. One lever per run ties each change to its effect, and the per-case view shows whether it broke anything.",
+    "why_not": {
+      "A": "A higher total can hide a change that hurt, because the three effects are mixed together.",
+      "B": "Repeated runs measure noise in the combined change, and they still cannot separate its parts.",
+      "D": "The model's explanation is an opinion, and the eval is the instrument that makes the effect measurable."
+    },
+    "source": "M4 S02",
+    "evidence": "If you rewrite the prompt, add two examples, and switch the model all in one pass, and the score moves, you have learned nothing about which change caused it.",
+    "trap": "bundling several changes and trusting the total, instead of one lever per eval run"
+  },
+  {
+    "id": "d4-08",
+    "skill": "4.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "Coverage is the problem for a new date-extraction feature. The team has 12 human-labeled cases, all with a single date, and wants about 150 graded cases before launch. Select TWO ways to grow the set that keep it honest.",
+    "options": {
+      "A": "Have Claude write cases and expected outputs, then add them without review to save time.",
+      "B": "Replace the 12 cases with three hand-graded cases that use a much stricter rubric.",
+      "C": "Have Claude generate more cases from the 12 labeled ones, and spot-check every generated case.",
+      "D": "Set temperature to 0 for the eval run, so that each case gives the same result every time.",
+      "E": "Ask Claude to list edge cases such as two dates in one message, and add the plausible ones with human-checked expectations."
+    },
+    "answer": [
+      "C",
+      "E"
+    ],
+    "why": "Volume and edge inputs are what catch regressions, and Claude can help produce both. The human spot-check and the human-checked expectations keep the cases honest, so the set measures the feature and not the generator.",
+    "why_not": {
+      "A": "Unreviewed generated cases can carry wrong expectations, which then score the feature against errors.",
+      "B": "Three cases give less coverage, and a stricter rubric does not add the missing edge inputs.",
+      "D": "A sampling setting does not add coverage, and temperature 0 does not guarantee identical outputs."
+    },
+    "source": "M4 S02",
+    "evidence": "When you need more cases, you can have Claude generate additional ones from a small, labeled starting set. You can then spot-check the generated cases so the set stays honest.",
+    "trap": "perfect rubric on few cases, or unreviewed generated cases, instead of reviewed volume plus edge inputs"
+  },
+  {
+    "id": "d4-09",
+    "skill": "4.1",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the goal for an FAQ bot whose answers must keep the same meaning when users reword a question. The eval sends one phrasing of each of 40 questions and scores each answer by exact match against a stored answer. Valid answers keep failing, and rewordings are never tested. Which eval design measures the stated goal?",
+    "options": {
+      "A": "Keep exact match, but lower the temperature so that each answer repeats its wording on every run.",
+      "B": "Build groups of paraphrased questions, and score the similarity of answers inside each group.",
+      "C": "Score each answer with a ROUGE overlap against the stored answer for the single phrasing sent.",
+      "D": "Store ten reference answers per question, and count a match with any one of them."
+    },
+    "answer": [
+      "B"
+    ],
+    "why": "The goal is consistency across rewordings, so the test set must contain rewordings and the metric must compare answers within a group. A similarity score across paraphrase groups measures that goal directly.",
+    "why_not": {
+      "A": "Repeating the wording on one phrasing never tests what happens when the user rewords the question.",
+      "C": "ROUGE against a stored answer measures overlap with a reference, and it still tests one phrasing only.",
+      "D": "More references still test a single phrasing, and exact match still fails valid wording."
+    },
+    "source": "OUTSIDE",
+    "basis": "platform.claude.com/docs/en/test-and-evaluate/develop-tests, example eval 'Cosine similarity (FAQ bot)': criterion consistency, metric mean cosine similarity across paraphrases, test set of 50 groups of paraphrased questions.",
+    "trap": "a metric that scores one phrasing against a reference when the stated goal is consistency across rewordings"
+  },
+  {
+    "id": "d4-10",
+    "skill": "4.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the concern for a policy chatbot that users trust for return rules. A trace of one wrong answer reads: `step 1 retrieve(q, tenant='acme-eu') ok -> 0 chunks`, then `step 2 build_prompt ok -> 'Context:' (empty)`, then `step 3 model.call ok -> 'Returns are accepted within 90 days.'` The policy has no 90-day rule. Which change addresses the cause?",
+    "options": {
+      "A": "Add a system-prompt rule that says the bot must never answer when it has no source to cite.",
+      "B": "Move the bot to a larger model, so that it invents fewer return rules when context is empty.",
+      "C": "Lower the temperature, so that the model guesses less when the context it receives is empty.",
+      "D": "Fix the tenant filter, and return 'no source found' from code when retrieval gives 0 chunks."
+    },
+    "answer": [
+      "D"
+    ],
+    "why": "The failure mode is hallucination, but it starts in the integration layer: retrieval returned nothing and the builder passed an empty context, so the model answered from memory. The cause is fixed by repairing retrieval and by a code guard for the empty case.",
+    "why_not": {
+      "A": "A prompt line only asks; the model still sees an empty context and can still fill the gap.",
+      "B": "A larger model still has no source, and it can still invent a plausible rule.",
+      "C": "Sampling does not supply the missing context, and the symptom stays."
+    },
+    "source": "M4 S06",
+    "evidence": "This causes the context to arrive malformed and the model to answer from its own memory instead of the retrieved policy.",
+    "trap": "treating a hallucination as a model fault when an empty or malformed context caused it"
+  },
+  {
+    "id": "d4-11",
+    "skill": "4.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the constraint for a contract assistant. In a failing case the trace shows that retrieval returned the right clause ('Termination requires 60 days written notice'), the built prompt contains it, and the model answers '30 days'. Retrieval, builder, and handoff tests all pass. Where does the failure start, and which fix addresses it?",
+    "options": {
+      "A": "In model output; require a verbatim supporting quote with each answer, and retract any claim without one.",
+      "B": "In the retriever; return more clauses per query, so that the right clause shows up more often in prompts.",
+      "C": "In the handoff; add an integration test between retrieval and the builder, then fix what it finds.",
+      "D": "In the output limit; raise `max_tokens`, so that the model has room to check its own answer first."
+    },
+    "answer": [
+      "A"
+    ],
+    "why": "The prompt held the right clause, so the integration layer did its job and the fault is in model output. Requiring a supporting quote makes every claim checkable, and a claim without a quote is retracted. These checks reduce hallucination but do not eliminate it.",
+    "why_not": {
+      "B": "The retriever already returned the right clause, so it is the wrong layer.",
+      "C": "The handoff test passes, and the trace shows the clause inside the built prompt.",
+      "D": "Nothing in the trace shows truncation, and an output limit does not verify a claim."
+    },
+    "source": "OUTSIDE",
+    "basis": "platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations: use direct quotes for grounding; verify with citations and retract a claim when no supporting quote is found; techniques reduce hallucinations but do not eliminate them.",
+    "trap": "fixing retrieval or the handoff after the trace proves the right context reached the model"
+  },
+  {
+    "id": "d4-12",
+    "skill": "4.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the constraint for a loan-document extractor. Alerts show `JSONDecodeError` on about 1 in 400 requests, and the team plans to loosen the parser. One failing trace reads: `step 3 model.call ok HTTP 200 stop_reason=refusal text='I can't help with that.'`, then `step 4 json.loads FAIL JSONDecodeError`. Which diagnosis and fix address the cause?",
+    "options": {
+      "A": "Refusal that starts in model output; check `stop_reason` before parsing, and log refusals for review.",
+      "B": "Format drift; add a regex that cuts the JSON object out of the reply text before the parser runs on it.",
+      "C": "Truncation; raise `max_tokens` so that the whole JSON object fits in the reply the model writes.",
+      "D": "Hallucination; add 'Return only JSON, with no other text' to the end of the system prompt text."
+    },
+    "answer": [
+      "A"
+    ],
+    "why": "The parser error is the symptom. Step 3 shows a 200 with `stop_reason=refusal`, so the model declined and there is no JSON to parse. The code must check `stop_reason` first and handle the refusal as its own path.",
+    "why_not": {
+      "B": "The reply holds no JSON object at all, so a regex has nothing to extract.",
+      "C": "The stop reason is refusal, not max_tokens, so the reply was not cut off.",
+      "D": "The model declined; it did not invent content, and a prompt line does not change a refusal."
+    },
+    "source": "M2 S02",
+    "evidence": "Your code still checks `stop_reason` rather than assuming every response parses.",
+    "trap": "reading a parse error at step 4 as a format problem when step 3 holds a refusal"
+  },
+  {
+    "id": "d4-13",
+    "skill": "4.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the concern for a ticket assistant that must reassign tickets. A user wrote 'Move ticket 4417 to billing.' The reply says 'Done, ticket 4417 is now with billing', but the trace shows `stop_reason=end_turn` and no tool_use block. The logged request lists `tools: [get_ticket, add_comment]`. The `reassign_ticket` tool exists in the code base, but this route's list omits it. What is the failure mode, and what is the fix?",
+    "options": {
+      "A": "Under-acting caused by the model; add 'Always use your tools before you say a task is done' to the system prompt.",
+      "B": "Under-acting from the integration layer; register `reassign_ticket`, and test that 'done' needs a tool call.",
+      "C": "Inconsistent output; lower the temperature so that the model calls the same tools on each run of this route.",
+      "D": "Context loss in the history; send the complete history with every request on this route, not a slice."
+    },
+    "answer": [
+      "B"
+    ],
+    "why": "The model cannot call a tool that the request does not list, so it claims success without acting. The fault starts in the integration layer, in the route's tool list. The fix registers the tool and adds a test that ties a 'done' reply to a real tool call.",
+    "why_not": {
+      "A": "A prompt line cannot make the model call a tool that is not in the request.",
+      "C": "Sampling is not the cause; the tool is absent from every run on this route.",
+      "D": "The trace shows no truncated history, and the missing tool explains the reply."
+    },
+    "source": "M2 S16",
+    "evidence": "Too few tools force the agent to either hallucinate a path or return an incomplete result.",
+    "trap": "blaming the model or the prompt when the request never offered the tool"
+  },
+  {
+    "id": "d4-14",
+    "skill": "4.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the issue for a research assistant. The trace shows the same call, `search_knowledge_base('EU data residency fees')`, on turns 6, 9, and 12, although `get_cached_result` exists for repeat queries and both tool descriptions state exclusion conditions. The app sends `messages[-4:]` on each request to save tokens. What is the failure mode, and what is the fix?",
+    "options": {
+      "A": "Wrong-tool selection; lengthen the exclusion sentences in both tool descriptions so the boundary is clear.",
+      "B": "Under-acting; add 'check the cache first' to the system prompt in capital letters so that it stands out.",
+      "C": "Context loss that starts in the app; summarize older turns and prune bulky results, instead of slicing.",
+      "D": "Inconsistent output; set the temperature to 0 so that the same tool is picked each time a query arrives."
+    },
+    "answer": [
+      "C"
+    ],
+    "why": "The exclusion conditions work only when the earlier calls are in the history. The app's slice removes them, so the model cannot see that it already searched. The failure mode is context loss, and it starts in the integration layer, so the fix is to manage history by summarizing and pruning.",
+    "why_not": {
+      "A": "The descriptions already state exclusions; the model cannot apply them to turns it never receives.",
+      "B": "A louder prompt line does not restore turns that the app cut away.",
+      "D": "Sampling does not return missing turns, and temperature 0 does not guarantee identical choices."
+    },
+    "source": "M2 S07",
+    "evidence": "These conditions rely on complete conversation history being passed in each request. If prior turns are truncated or dropped, Claude cannot evaluate them and the exclusion logic silently fails.",
+    "trap": "rewriting tool descriptions or prompts when the app's own history trim removed the evidence"
+  },
+  {
+    "id": "d4-15",
+    "skill": "4.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the constraint for a ticket router that expects `{\"category\": ...}`. After a deployment, 12% of replies are prose, all from the `eu-west` workers, and the same prompt passes on the others. The logged request on a failing call shows `system: \"\"`. The `eu-west` config lacks the `PROMPT_V3` variable, and the loader falls back to an empty string. Where does the failure start, and what should change?",
+    "options": {
+      "A": "Model output; add two few-shot pairs to the user message of every request on every worker.",
+      "B": "Model output; route the EU region to a larger model that follows output formats more closely.",
+      "C": "Integration layer; add a regex that pulls the label out of the prose before the router reads it.",
+      "D": "Integration layer; make the loader fail on a missing prompt, and test each assembled request."
+    },
+    "answer": [
+      "D"
+    ],
+    "why": "The format drift is a symptom. The request left the app with an empty system prompt, so nothing held the output contract. The cause is a silent fallback in the loader, and the fix is to fail loudly there and to test the assembled request.",
+    "why_not": {
+      "A": "Few-shot pairs treat a model fault, and the model never received its contract in this region.",
+      "B": "Other workers pass with the same model, so model strength is not the difference.",
+      "C": "A regex hides the symptom, and it fails on any reply that holds no label."
+    },
+    "source": "M2 S02",
+    "evidence": "The system prompt sets the rules that apply to every response regardless of the user turn.",
+    "trap": "treating format drift as a model fault, or patching the output, when the request lost its system prompt"
+  },
+  {
+    "id": "d4-16",
+    "skill": "4.2",
+    "type": "single",
+    "select": 1,
+    "stem": "Reliability is the issue for a refund-triage prompt. A team sent the same ticket ten times: 'Charged twice, but one charge was a pre-authorization'. Seven runs returned APPROVE and three returned ESCALATE. Every run saw identical, correct context, and no run raised an error. Which change addresses the cause?",
+    "options": {
+      "A": "Set temperature to 0, which guarantees that every run returns the same label for the same ticket.",
+      "B": "Add a rule for pre-authorization charges and an example of this case, then add the case to the eval.",
+      "C": "Send each ticket five times, and take the majority label as the answer for the customer.",
+      "D": "Move to a larger model, so that borderline tickets resolve the same way on every single run."
+    },
+    "answer": [
+      "B"
+    ],
+    "why": "The failure mode is inconsistent output on an input variant. The context is correct and no layer failed, so the prompt has no rule for this case and the model resolves it differently each time. A rule and an example close the gap, and an eval case keeps it closed.",
+    "why_not": {
+      "A": "Temperature 0 makes output more repeatable, but it does not guarantee identical output.",
+      "C": "Voting multiplies cost and hides the gap, and the prompt still has no rule for the case.",
+      "D": "A larger model can split on the same undefined case, and the cost rises on every request."
+    },
+    "source": "M2 S02",
+    "evidence": "A constraint covering the variant. The prompt handles the happy path and has no rule for the case the parser breaks on.",
+    "trap": "tuning sampling, voting, or a bigger model for an undefined decision rule"
+  },
+  {
+    "id": "d4-17",
+    "skill": "4.2",
+    "type": "multi",
+    "select": 3,
+    "stem": "Maintainability is the goal for a triage runbook that sorts each failure by where it starts. Each option below is one trace excerpt. Select THREE excerpts that start in the integration layer, not in model output.",
+    "options": {
+      "A": "`prompt holds \"30-day returns\"; model.call -> \"returns accepted within 90 days\"`",
+      "B": "`get_stock -> {}` after the wrapper caught a 503 from the stock service; no `is_error` flag",
+      "C": "`build_prompt -> context: \"<Chunk object at 0x7f3a>, <Chunk object at 0x7f3b>\"`",
+      "D": "`model.call HTTP 200 stop_reason=refusal` on a request to export a patient record",
+      "E": "`request.messages` holds only the newest user turn; turns 1 to 7 are absent"
+    },
+    "answer": [
+      "B",
+      "C",
+      "E"
+    ],
+    "why": "In B, the wrapper dropped the error before the model saw it. In C, the builder inserted object reprs in place of text. In E, the app sent a request with no history. In each, the prompt or tool result the model received is already wrong, so the fault is in the integration layer.",
+    "why_not": {
+      "A": "The prompt holds the right fact and the answer contradicts it, so the fault is in model output.",
+      "D": "A refusal is a content decision of the model, not a fault of the app."
+    },
+    "source": "M4 S05",
+    "evidence": "When a case fails, the trace lets you see which step produced the bad result.",
+    "trap": "blaming the model for every bad answer, instead of reading which step first produced a wrong value"
+  },
+  {
+    "id": "d4-18",
+    "skill": "4.2",
+    "type": "multi",
+    "select": 2,
+    "stem": "Maintainability is the constraint for an agent whose eval failures take days to explain. Each run now logs only the final answer and its pass or fail grade. The team will add tracing. Select TWO items that each trace must record, so that an integration fault can be told apart from a model fault.",
+    "options": {
+      "A": "The exact prompt of each model call, with the retrieved context as it was inserted.",
+      "B": "One run-level total for tokens and latency, without a breakdown by step.",
+      "C": "Each tool call with its arguments, its result or error, and its timing.",
+      "D": "The average grade of the whole eval, saved after every run.",
+      "E": "A hash of the final answer, so that runs with the same text can be grouped."
+    },
+    "answer": [
+      "A",
+      "C"
+    ],
+    "why": "The prompt shows what the model actually received, which separates a bad input from a bad answer. The tool calls with results and errors show where a step went wrong. Together they let the team name the first step that produced a bad value.",
+    "why_not": {
+      "B": "A run-level total cannot show which step failed.",
+      "D": "An average says that failures exist, but it does not say where they happened.",
+      "E": "A hash groups identical outputs, and it records nothing about how any step behaved."
+    },
+    "source": "M4 S05",
+    "evidence": "Without a trace, a failed eval tells you something is wrong but does not tell you where it failed.",
+    "trap": "logging results and scores in place of the steps, so a failed case cannot be localized"
+  }
+]

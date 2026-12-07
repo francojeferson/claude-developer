@@ -17,5 +17,9 @@
 16:23  Models: temperature
 17:20  Configuration: precedence and hooks
 18:08  MCP: leaked key
-18:40  Life cycle
-19:22  End of the round (Fim da rodada)
+18:40  New: evals
+19:36  New: failure modes
+20:31  New: grounding
+21:37  New: Claude Code extension
+22:22  New: keys and streaming
+23:20  End of the round (Fim da rodada)

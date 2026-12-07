@@ -1,0 +1,142 @@
+[
+  {
+    "id": "swe-04",
+    "skill": "2.4",
+    "type": "single",
+    "select": 1,
+    "stem": "Your team will split one 6,000-token prompt into three smaller prompts that code chains together. The product owner requires that answer quality stays the same after the change. What should the team do first?",
+    "options": {
+      "A": "Build an eval set from real cases, record the current prompt's scores, and rerun it after each split step.",
+      "B": "Release the three new prompts to all users behind a feature flag, and then watch support tickets for complaints.",
+      "C": "Copy every instruction from the old prompt into each of the three new prompts, so that no rule gets lost.",
+      "D": "Raise `max_tokens` on each of the three calls, so that the new split cannot truncate any answer."
+    },
+    "answer": ["A"],
+    "why": "Refactoring must keep behavior the same, so you capture the current behavior before you change anything. For a prompt, the eval baseline is that capture, and small steps make any regression easy to locate.",
+    "why_not": {
+      "B": "Complaints are a late, noisy signal, and there is no baseline to compare against.",
+      "C": "Duplicated instructions change behavior and cost, and they still measure nothing.",
+      "D": "Truncation is not the risk here, and a parameter change does not verify quality."
+    },
+    "source": "OUTSIDE",
+    "basis": "Refactoring preserves observable behavior and needs tests in place first (Fowler, Refactoring); for a prompt, an eval baseline acts as the characterization test.",
+    "trap": "ship-and-watch and parameter tweaks skip the behavior baseline"
+  },
+  {
+    "id": "swe-05",
+    "skill": "2.4",
+    "type": "single",
+    "select": 1,
+    "stem": "A 4,000-line legacy module serves live traffic: it builds one prompt for every request type and parses Claude's replies with regular expressions. The team must replace it without a risky all-at-once cutover. Which approach fits?",
+    "options": {
+      "A": "Rewrite the module from scratch on a long-lived branch, then move all traffic to the new code in a single release.",
+      "B": "Keep the module, and add each new request type as more instructions at the end of the existing prompt.",
+      "C": "Put a facade in front, move one request type at a time to new code, and retire each old path when its evals pass.",
+      "D": "Have Claude rewrite the whole module in one pass, and merge the result when the existing unit tests compile."
+    },
+    "answer": ["C"],
+    "why": "The strangler fig pattern replaces a live system piece by piece behind a stable facade. Each step is small, testable, and reversible, so no single cutover carries all the risk.",
+    "why_not": {
+      "A": "A big-bang rewrite puts all the risk in one cutover and often loses behavior that nobody wrote down.",
+      "B": "More instructions on one giant prompt make the problem worse.",
+      "D": "Code that compiles is not verified behavior, and a one-pass rewrite is still a big-bang cutover."
+    },
+    "source": "OUTSIDE",
+    "basis": "Strangler fig pattern (Martin Fowler): replace a legacy system incrementally behind a facade instead of a big-bang rewrite.",
+    "trap": "a big-bang rewrite looks faster but concentrates the risk"
+  },
+  {
+    "id": "swe-12",
+    "skill": "5.2",
+    "type": "single",
+    "select": 1,
+    "stem": "A call-center assistant must send the agent's live microphone audio to your backend and, at the same time, push transcript lines and Claude's suggestions back to the browser. Low latency in both directions is the constraint. Which transport fits best between the browser and your backend?",
+    "options": {
+      "A": "Server-sent events for the suggestions, with the audio uploaded in separate `POST` requests every few seconds",
+      "B": "A WebSocket connection, which keeps one full-duplex channel open for both directions",
+      "C": "Long polling, where the browser asks the backend for new suggestions again after each response",
+      "D": "The Message Batches API, which groups many requests into one job and returns the results later"
+    },
+    "answer": ["B"],
+    "why": "WebSockets keep one persistent, full-duplex connection, so audio flows up while suggestions flow down with low latency. SSE is one-way, so it covers only the server-to-browser half.",
+    "why_not": {
+      "A": "Uploading audio every few seconds adds delay, and SSE cannot carry the upstream audio.",
+      "C": "Long polling needs a new request for each update and cannot stream audio upward.",
+      "D": "Batches are for offline bulk work that can take up to 24 hours."
+    },
+    "source": "OUTSIDE",
+    "basis": "RFC 6455: WebSocket gives a full-duplex channel over one TCP connection; server-sent events (WHATWG HTML standard) flow from server to client only.",
+    "trap": "reusing the Claude API's SSE transport where the client must also stream data"
+  },
+  {
+    "id": "swe-13",
+    "skill": "2.1",
+    "type": "single",
+    "select": 1,
+    "stem": "An insurer states the business goal: 'Help our claims adjusters handle new claims faster.' You are turning this goal into requirements for a Claude-based assistant. Which statement is a valid functional requirement?",
+    "options": {
+      "A": "The assistant should be fast, accurate, and easy for every claims adjuster to use each day.",
+      "B": "Claim data must be stored and processed only in the insurer's home region, as the local insurance regulator requires.",
+      "C": "The assistant routes each new claim to one of five queues, and an adjuster approves every draft note before saving.",
+      "D": "The assistant must be built on the most capable Claude model that the insurer's account can access."
+    },
+    "answer": ["C"],
+    "why": "A functional requirement states what the system must do, in a form you can check. This one names a behavior and a human-approval step, so it can become an eval case and a review criterion.",
+    "why_not": {
+      "A": "'Fast, accurate, and easy' cannot be checked as written.",
+      "B": "Data residency is an infrastructure requirement, not a functional one.",
+      "D": "A model choice is a design decision that must follow from the requirements."
+    },
+    "source": "OUTSIDE",
+    "basis": "Course M5 S07A-S07B and ISO/IEC/IEEE 29148: a functional requirement is a checkable statement of system behavior; residency is non-functional; model choice is design.",
+    "trap": "a vague goal, a non-functional constraint, or a design choice offered as a functional requirement"
+  },
+  {
+    "id": "swe-14",
+    "skill": "2.1",
+    "type": "multi",
+    "select": 2,
+    "stem": "A hospital wants Claude to summarize patient intake notes for nurses, who read each summary during a live visit. You must derive the infrastructure requirements before anyone chooses a platform. Which TWO statements are valid infrastructure requirements? Select TWO.",
+    "options": {
+      "A": "95% of summaries appear within 3 seconds of the request, measured at the nurse's workstation.",
+      "B": "Each summary uses plain language and lists the patient's allergies first.",
+      "C": "The system should be scalable, secure, and highly available for every department of the hospital.",
+      "D": "Patient data is processed only in data centers inside the country, as the hospital's regulator requires.",
+      "E": "The assistant uses the prompt template that the clinical lead reviewed and approved last quarter."
+    },
+    "answer": ["A", "D"],
+    "why": "Infrastructure requirements are non-functional constraints that the deployment must meet, stated so that someone can check them. A measured latency target and a residency rule tied to its source both qualify.",
+    "why_not": {
+      "B": "This describes behavior, so it is a functional requirement.",
+      "C": "'Scalable, secure, and highly available' has no measure, so no one can verify it.",
+      "E": "A prompt template is a design choice, not an infrastructure constraint."
+    },
+    "source": "OUTSIDE",
+    "basis": "Course M5 S07A-S07B: infrastructure requirements cover latency, scale, residency, and identity, stated so they can be checked; vague goals and design choices are not requirements.",
+    "trap": "functional statements, unmeasurable qualities, and design choices offered as infrastructure requirements"
+  },
+  {
+    "id": "swe-16",
+    "skill": "2.2",
+    "type": "multi",
+    "select": 2,
+    "stem": "A team is taking a Claude claims-summary agent through its life cycle, from requirements to operate. The compliance lead wants each activity placed in the right phase so that no gate is skipped. Which TWO activities belong to the deploy phase? Select TWO.",
+    "options": {
+      "A": "Writing the eval suite and the scoring rubric for summary quality",
+      "B": "Deciding that claim data must be processed in one specific region",
+      "C": "Pinning the full model ID and keeping the prior version available",
+      "D": "Recording token cost and latency for each call on the production monitoring dashboards",
+      "E": "Promoting a new version only after it clears the eval against the pinned baseline"
+    },
+    "answer": ["C", "E"],
+    "why": "In the course's life cycle, the deploy phase pins the version and gates promotion on the eval result. Writing the eval is test, the residency rule is requirements, and production instrumentation is operate.",
+    "why_not": {
+      "A": "Writing the eval suite and rubric is test-phase work.",
+      "B": "A residency rule is a requirement.",
+      "D": "Instrumenting cost and latency in production is operate-phase work."
+    },
+    "source": "OUTSIDE",
+    "basis": "Course M5 S07C-S07D: deploy pins the version and gates promotion on the eval; test writes the evals; requirements set residency; operate instruments cost and latency.",
+    "trap": "confusing who writes the eval (test) with where it gates promotion (deploy)"
+  }
+]

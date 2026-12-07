@@ -7,7 +7,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from blueprint import DOMAINS, SKILLS  # noqa: E402
+from blueprint import DOMAINS, EXAM_ITEMS, EXAM_MINUTES, SCORED_ITEMS, SKILLS  # noqa: E402
 
 KEEP = ["id", "skill", "type", "select", "stem", "options", "answer", "why", "why_not", "source", "trap", "evidence", "basis"]
 
@@ -26,6 +26,7 @@ def main() -> int:
     bp = {
         "domains": {str(d): [n, w] for d, (n, w) in DOMAINS.items()},
         "skills": {s: [n, w] for s, (n, w) in SKILLS.items()},
+        "exam": {"items": EXAM_ITEMS, "scored": SCORED_ITEMS, "minutes": EXAM_MINUTES},
     }
     with open(os.path.join(HERE, "trainer.template.html"), encoding="utf-8") as fh:
         html = fh.read()

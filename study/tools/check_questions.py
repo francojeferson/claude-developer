@@ -2,6 +2,8 @@
 """Validate study/questions/*.json against the schema and the course text.
 
 Usage: python -I check_questions.py <repo_root> [files...]
+Questions with source "API <file>" need the claude-api skill files. Set CLAUDE_API_SKILL_DIR to that folder
+(the Skill tool prints it as "Base directory"). Re-check after each skill update: the quotes can drift.
 Exit code 1 if any hard error is found.
 """
 import glob
@@ -11,11 +13,10 @@ import re
 import sys
 from collections import Counter
 
-SKILLS = {
-    "1.1", "1.2", "1.3", "2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "3.1", "4.1",
-    "5.1", "5.2", "5.3", "5.4", "6.1", "6.2", "6.3", "7.1", "7.2", "7.3", "7.4",
-    "8.1", "8.2", "8.3",
-}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from blueprint import SKILLS as _BLUEPRINT  # noqa: E402
+
+SKILLS = set(_BLUEPRINT)
 MODULE_FILES = {
     "M1": "modules/01-mso-foundations/content.md",
     "M2": "modules/02-production-grade-prompting-agents-tool-use/content.md",
@@ -26,7 +27,7 @@ MODULE_FILES = {
 REQUIRED = ["id", "skill", "type", "select", "stem", "options", "answer", "why", "why_not", "source", "trap"]
 API_BASE = os.environ.get(
     "CLAUDE_API_SKILL_DIR",
-    "C:/Users/jrfc/AppData/Local/Temp/claude/bundled-skills/2.1.334/c32b6b9ec1d724ebe8b41ef7e4472b45/claude-api",
+    "C:/Users/jrfc/AppData/Local/Temp/claude/bundled-skills/2.1.337/6e68416cd981788468a69e171ed5d23a/claude-api",
 )
 _api_cache = {}
 
