@@ -2,8 +2,8 @@
 """Validate study/questions/*.json against the schema and the course text.
 
 Usage: python -I check_questions.py <repo_root> [files...]
-Questions with source "API <file>" need the claude-api skill files. Set CLAUDE_API_SKILL_DIR to that folder
-(the Skill tool prints it as "Base directory"). Re-check after each skill update: the quotes can drift.
+Questions with source "API <file>" need the claude-api skill files. The newest copy in the temp folder is used;
+load the skill once if there is none, or set CLAUDE_API_SKILL_DIR. Re-check after each skill update: the quotes can drift.
 Exit code 1 if any hard error is found.
 """
 import glob
@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,10 +26,8 @@ MODULE_FILES = {
     "M5": "modules/05-accelerators-ip-contribution/content.md",
 }
 REQUIRED = ["id", "skill", "type", "select", "stem", "options", "answer", "why", "why_not", "source", "trap"]
-API_BASE = os.environ.get(
-    "CLAUDE_API_SKILL_DIR",
-    "C:/Users/jrfc/AppData/Local/Temp/claude/bundled-skills/2.1.337/6e68416cd981788468a69e171ed5d23a/claude-api",
-)
+_SKILL_DIRS = glob.glob(os.path.join(tempfile.gettempdir(), "claude", "bundled-skills", "*", "*", "claude-api"))
+API_BASE = os.environ.get("CLAUDE_API_SKILL_DIR") or max(_SKILL_DIRS, key=os.path.getmtime, default="")
 _api_cache = {}
 
 
@@ -41,6 +40,8 @@ def api_text(rel: str):
         except OSError:
             _api_cache[rel] = None
     return _api_cache[rel]
+# The trainer and build_exam.py shuffle the options, so a letter in an explanation points at the wrong one.
+LETTER_REF = re.compile(r"\([A-E]\)|\b[Oo]ptions? [A-E]\b|\b[A-E] and [A-E]\b|\b[B-E] (?:is|are)\b")
 BAD_OPTION = re.compile(r"all of the above|none of the above|both [a-e] and [a-e]\b|\b[a-e] and [a-e]\b(?! \w)", re.I)
 
 
@@ -55,7 +56,7 @@ def norm(text: str) -> str:
 
 def main() -> int:
     root = sys.argv[1]
-    files = sys.argv[2:] or sorted(glob.glob(os.path.join(root, "study", "questions", "m*.json")))
+    files = sys.argv[2:] or sorted(glob.glob(os.path.join(root, "study", "questions", "*.json")))
     corpus = {}
     for key, rel in MODULE_FILES.items():
         with open(os.path.join(root, rel), encoding="utf-8") as fh:
@@ -133,6 +134,9 @@ def main() -> int:
             for k, v in opts.items():
                 if BAD_OPTION.search(v):
                     warns.append(f"option {k} looks cross-referencing or all/none")
+            for text in [q["why"], *q["why_not"].values()]:
+                if LETTER_REF.search(text):
+                    errs.append("explanation cites an option letter, but options are shuffled")
             missing_why = [k for k in opts if k not in ans and k not in q["why_not"]]
             if missing_why:
                 warns.append(f"why_not missing for {','.join(missing_why)}")

@@ -27,7 +27,7 @@
     "skill": "2.1",
     "type": "single",
     "select": 1,
-    "stem": "Users upload a long contract and expect an answer within about two minutes. Your service splits each contract into 400 chunks and starts all 400 `AsyncAnthropic` calls at once with `asyncio.gather()`. Many calls fail with 429 `rate_limit_error`. Which change best meets the latency goal and stops the failures?",
+    "stem": "Users upload a long contract and expect an answer within about two minutes. Your service splits each contract into 400 chunks and starts all 400 `AsyncAnthropic` calls at once with `asyncio.gather()`. Many calls fail with 429 `rate_limit_error`, although the rate limit is high enough to finish all 400 within two minutes. Which change best meets the latency goal and stops the failures?",
     "options": {
       "A": "Submit all 400 chunks as one Message Batches API job, then poll the job ID until every result is ready.",
       "B": "Set `max_retries=10` on the client so that each failed call keeps trying until the API accepts it.",
@@ -35,7 +35,7 @@
       "D": "Limit in-flight calls with a semaphore sized to the rate limit, and honor `retry-after` with jittered backoff."
     },
     "answer": ["D"],
-    "why": "A semaphore keeps the request rate under the limit while many calls still run at the same time. Jittered backoff that honors `retry-after` absorbs the remaining 429s without a synchronized retry storm.",
+    "why": "A semaphore caps the calls in flight; sized to the rate limit, it keeps the request rate near that limit while many calls still run at the same time. Jittered backoff that honors `retry-after` absorbs the remaining 429s without a synchronized retry storm.",
     "why_not": {
       "A": "A batch job can take up to 24 hours, so it breaks the two-minute goal.",
       "B": "More retries add load to an exhausted quota and do not remove the burst that causes the 429s.",

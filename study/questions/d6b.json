@@ -233,7 +233,7 @@
     "skill": "6.3",
     "type": "single",
     "select": 1,
-    "stem": "Reliability is the constraint for a ticket router. Its schema, sent in output_config.format, lists the enum values 'Billing issue', 'Technical issue', and 'Account access', and a dict keyed by those exact strings dispatches each ticket. About 0.3% of replies hold 'Billing Issue', so the lookup raises KeyError, although stop_reason is end_turn. What should the team change?",
+    "stem": "Reliability is the constraint for a ticket router that runs on Claude Haiku 5.5. Its schema, sent in output_config.format, lists the enum values 'Billing issue', 'Technical issue', and 'Account access', and a dict keyed by those exact strings dispatches each ticket. About 0.3% of replies hold 'Billing Issue', so the lookup raises KeyError, although stop_reason is end_turn. What should the team change?",
     "options": {
       "A": "Add a line to the prompt that demands the exact capitalization of each enum value.",
       "B": "Compare the returned value with the enum case-insensitively in code, and avoid enum values that differ only by case.",
@@ -243,14 +243,14 @@
     "answer": [
       "B"
     ],
-    "why": "A schema enum does not guarantee the capitalization of string values. A reply can differ from an enum entry only by case, and the response still completes normally. The code must compare case-insensitively, and the enum should not hold values that differ only by case.",
+    "why": "On Claude 5.5 and earlier models, a schema enum does not guarantee the capitalization of string values. A reply can differ from an enum entry only by case, and the response still completes normally. The code must compare case-insensitively, and the enum should not hold values that differ only by case.",
     "why_not": {
-      "A": "A prompt line is a request, and the docs say capitalization is not guaranteed.",
+      "A": "A prompt line is a request, and the docs say capitalization is not guaranteed on these models.",
       "C": "Free text loses the schema constraint and adds a fragile parser.",
       "D": "The reply is complete, so max_tokens is not the cause, and a retry can return the same casing."
     },
     "source": "OUTSIDE",
-    "basis": "platform.claude.com/docs/en/build-with-claude/structured-outputs, section 'Invalid outputs', subsection 'Enum value casing' (fetched 2026-12-07): enum casing is not guaranteed; compare enum values case-insensitively.",
+    "basis": "platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models, 'Enum value capitalization' (fetched 2026-12-31): Claude 5.5 and earlier do not guarantee enum capitalization; compare case-insensitively.",
     "trap": "a prompt demand, a regex, or a retry instead of a case-insensitive check in code"
   },
   {

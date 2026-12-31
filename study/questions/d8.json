@@ -193,7 +193,7 @@
     "answer": [
       "D"
     ],
-    "why": "A skill loads only when its description matches or someone invokes it, can carry the script beside the steps, and travels with the repository, so teammates get changes when they pull. No server to host.",
+    "why": "A project skill travels with the repository, so teammates get changes when they pull, and it can carry the script beside the steps. Its full body loads only when it is invoked; adding `disable-model-invocation: true` lets only a person start it and keeps its description out of context.",
     "why_not": {
       "A": "CLAUDE.md loads into every session, so a rarely used procedure dilutes the rules that matter daily.",
       "B": "A server adds a host, authentication, and uptime for a procedure that one team uses in one client. The need is a procedure, not a shared service.",
@@ -239,20 +239,20 @@
       "B": "Write a custom rename tool with a JSON schema and keep its handler in the repository, so that Claude can call it.",
       "C": "Use Claude Code's built-in Read, Edit, and Bash tools for the renames and the import updates, with nothing new to build.",
       "D": "Write a Skill that adds a file-editing tool to Claude Code, so that teammates install it with one command.",
-      "E": "Keep the built-in tools and add a deny rule for `infra/prod/`, so that the boundary is enforced without replacing the tools."
+      "E": "Keep the built-in tools, add an `Edit` deny rule for `infra/prod/`, and enable sandboxing so that Bash scripts cannot write there either."
     },
     "answer": [
       "C",
       "E"
     ],
-    "why": "Claude Code already ships tools that read and edit files and run shell commands, so a rename needs no new capability. Permission rules govern those tools where a path must stay untouched.",
+    "why": "Claude Code already ships tools that read and edit files and run shell commands, so a rename needs no new capability. A deny rule covers the file tools but not every script that Bash runs, so sandboxing adds enforcement by the operating system.",
     "why_not": {
       "A": "It duplicates a built-in capability and gives the team a server and tool definitions to maintain.",
-      "B": "In Claude Code a custom tool arrives through an MCP server, so this adds the same burden for a capability that already exists.",
+      "B": "A custom tool needs an MCP server or a plugin mod, so this adds code to maintain for a capability that already exists.",
       "D": "A skill is a reusable prompt-based workflow that runs through the existing Skill tool. It does not add a tool entry."
     },
     "source": "OUTSIDE",
-    "basis": "code.claude.com/docs/en/tools-reference: built-in Read, Edit, Write, Bash tools; custom tools come from an MCP server; skills run through the existing Skill tool, not a new tool entry.",
+    "basis": "code.claude.com/docs/en/tools-reference: built-in Read, Edit, Write, Bash tools; custom tools come from an MCP server; skills run through the existing Skill tool, not a new tool entry. code.claude.com/docs/en/permissions (fetched 2026-12-31): Read and Edit deny rules do not stop a script that opens files itself; the sandbox adds operating system limits.",
     "trap": "building a server, custom tool, or skill for a capability that the built-in tools already provide"
   }
 ]

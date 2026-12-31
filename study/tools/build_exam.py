@@ -31,6 +31,17 @@ def largest_remainder(weights: dict, n: int) -> dict:
     return base
 
 
+def skill_quotas(wanted: dict, n: int) -> dict:
+    """Domain totals first, then split inside each domain, so skill rounding never moves items between domains."""
+    domains = {}
+    for s, w in wanted.items():
+        domains[domain_of(s)] = domains.get(domain_of(s), 0) + w
+    out = {}
+    for d, k in largest_remainder({d: round(w, 2) for d, w in sorted(domains.items())}, n).items():
+        out.update(largest_remainder({s: w for s, w in wanted.items() if domain_of(s) == d}, k))
+    return out
+
+
 def load_bank(root: str, only: str = "") -> list:
     bank = []
     keep = set(only.split(",")) if only else None
@@ -82,7 +93,7 @@ def main() -> int:
     if args.skills:
         keep = set(args.skills.split(","))
         wanted = {s: w for s, w in wanted.items() if s in keep}
-    targets = largest_remainder(wanted, args.n)
+    targets = skill_quotas(wanted, args.n)
 
     by_skill = {}
     for q in pool:

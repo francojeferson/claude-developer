@@ -196,7 +196,7 @@ Source: Anthropic Exam Guide v1.1, effective 7 Dec 2026. The guide publishes dom
 - The Python SDK retries connection errors, 408, 409, 429, and >=500 with exponential backoff. The default is `max_retries=2`; `0` turns retries off. `[api-facts]`
 - In custom retry code, do not retry 4xx errors other than 429. Fix the request. `[api-facts]`
 - The default request timeout is 10 minutes. On timeout, the SDK raises `APITimeoutError` and retries per `max_retries`. `[api-facts]`
-- `errored`, error type `invalid_request` → Validation error: fix the request, then retry. `[api-facts]`
+- `errored`, error type `invalid_request_error` → Validation error: fix the request, then retry. `[api-facts]`
 - An official SDK is a thin convenience layer over the same REST API. It handles auth, request building, retries, and parsing. Same API, same model. (S05) `[m1]`
 - Batch suits offline pipelines, eval runs, and bulk jobs where nobody waits. A synchronous loop at that volume hits rate limits. (S05, S06, S07) `[m1]`
 - A stream ending is not a message completing. Only `message_stop` means the message is whole. (S11) `[m2a]`
@@ -405,7 +405,7 @@ Source: Anthropic Exam Guide v1.1, effective 7 Dec 2026. The guide publishes dom
 
 - `refusal` → Claude refused for safety reasons. → Run no tools from this turn. Distrust schema output. Read `stop_details`. `[api-facts]`
 - A truncated tool input usually parses as a valid partial object. The `max_tokens` stop reason is what catches it. `[api-facts]`
-- Structured outputs constrain the response to a JSON schema and guarantee valid, parseable output. `[api-facts]`
+- Structured outputs constrain the response to a JSON schema, so a response that finishes normally (`end_turn`) is valid and parseable. `[api-facts]`
 - JSON outputs use `output_config.format`. Strict tool use (`strict: true`) guarantees schema-valid tool arguments. `[api-facts]`
 - Python: `client.messages.parse(..., output_format=Model)` validates the reply against a Pydantic model. Read `response.parsed_output`. `[api-facts]`
 - Every object needs `additionalProperties: false`. Unsupported: recursive schemas, `minimum`/`maximum`, `minLength`/`maxLength`, and complex array constraints. `[api-facts]`

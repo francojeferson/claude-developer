@@ -188,7 +188,7 @@ Legend: `[ID]` = blueprint skill. ★ = very likely tested. (beta) and (model-sp
 | [ID] Result type | What to do |
 |---|---|
 | [2.1] `succeeded` | Read `result.message`. |
-| [2.4] ★ `errored`, error type `invalid_request` | Validation error: fix the request, then retry. |
+| [2.4] ★ `errored`, error type `invalid_request_error` | Validation error: fix the request, then retry. |
 | [2.4] `errored`, other error type | Server error: safe to retry. |
 | [2.1] `canceled` | The request was canceled. |
 | [4.1] ★ `expired` | Resubmit. |
@@ -197,7 +197,7 @@ Legend: `[ID]` = blueprint skill. ★ = very likely tested. (beta) and (model-sp
 
 ## Structured outputs, refusals, and output validation
 
-- [6.3] ★ Structured outputs constrain the response to a JSON schema and guarantee valid, parseable output.
+- [6.3] ★ Structured outputs constrain the response to a JSON schema, so a response that finishes normally (`end_turn`) is valid and parseable.
 - [6.3] ★ JSON outputs use `output_config.format`. Strict tool use (`strict: true`) guarantees schema-valid tool arguments.
 - [6.3] ★ Python: `client.messages.parse(..., output_format=Model)` validates the reply against a Pydantic model. Read `response.parsed_output`.
 - [6.3] Raw form: `output_config={"format": {"type": "json_schema", "schema": {...}}}`. The first block is then text with valid JSON.

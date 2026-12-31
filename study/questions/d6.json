@@ -12,7 +12,7 @@
       "D": "Add a second pass that asks the model to re-read its answer and fix any doubtful quote."
     },
     "answer": ["C"],
-    "why": "With `citations.enabled` on each `document` block, the API parses citations into location pointers and extracts `cited_text` itself, so the pointers are guaranteed to be valid. A quote that the model types in free text has no such guarantee.",
+    "why": "With `citations.enabled` on each `document` block, the API parses citations into location pointers and extracts `cited_text` itself, so the pointers are guaranteed to be valid. A quote that the model types in free text has no such guarantee. The guarantee covers cited passages only, so treat a claim without a citation as unverified.",
     "why_not": {
       "A": "A prompt rule is an instruction. It adds no check that a quote exists in a policy.",
       "B": "Model size and temperature give a free-text quote no verifiable pointer.",
@@ -309,12 +309,12 @@
     "options": {
       "A": "Issue each service its own key, so that every key's usage is separate.",
       "B": "Have each service log its token counts, and add up the logs once a month.",
-      "C": "Have a monitoring job read the Usage and Cost API with an Admin API key, filtered by API key.",
+      "C": "Have a monitoring job read the Usage and Cost Analytics API with an Admin API key, filtered by API key.",
       "D": "Store the Admin API key in every service so that each one can read its own usage.",
       "E": "Lower `max_tokens` on every service so that any future spike costs less."
     },
     "answer": ["A", "C"],
-    "why": "One key per service gives each key its own usage line. The Usage and Cost API filters and groups usage by API key, and it needs an Admin credential, so only the monitoring job holds it. A key scoped to one workspace cannot read it. That API is now marked legacy, and the Usage and Cost Analytics API is the newer one.",
+    "why": "One key per service gives each key its own usage line. The Usage and Cost Analytics API filters and groups usage by API key, and it needs an Admin credential, so only the monitoring job holds it. A key scoped to one workspace cannot read it.",
     "why_not": {
       "B": "Service logs miss requests that someone makes with a copied key, and a monthly sum finds a spike too late.",
       "D": "It spreads an organization-wide credential across four services, and one leak exposes member, workspace, and key management.",

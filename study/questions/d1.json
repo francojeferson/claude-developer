@@ -59,7 +59,7 @@
       "E": "Changing one config value in a file that the lead already has open and understands."
     },
     "answer": ["B", "D"],
-    "why": "B and D are self-contained exploration. The journey would clutter the lead's context, but the answer is short. The three services in D are also independent, so their subagents can run side by side.",
+    "why": "The archive search and the log reading are self-contained exploration. The journey would clutter the lead's context, but the answer is short. The three services in the log task are also independent, so their subagents can run side by side.",
     "why_not": {
       "A": "Coupled steps wait on each other, so subagents add token cost without any parallel benefit.",
       "C": "A subagent starts with a clean context, and this step needs the lead's full context.",
